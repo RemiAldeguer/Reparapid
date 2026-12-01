@@ -173,6 +173,7 @@ export function createApplication({ databasePath, origin, distPath, production =
         try { filename = await realpath(expectedFilename); } catch { throw new HttpError(404, 'Fichier introuvable.'); }
         if (filename !== expectedFilename || !filename.startsWith(root + path.sep) || !(await stat(filename)).isFile()) throw new HttpError(404, 'Fichier introuvable.');
         const body = await readFile(filename);
+        if(asset.contentType==='text/html; charset=utf-8')for(const [name,value] of responseSecurityHeaders(secure,undefined,{siteTracking:true}))res.setHeader(name,value);
         res.writeHead(200, { 'Content-Type': asset.contentType, 'Content-Length': body.length });
         return res.end(req.method === 'HEAD' ? undefined : body);
       }

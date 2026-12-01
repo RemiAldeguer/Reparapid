@@ -132,7 +132,7 @@ async function handle(request, env, headers, url, secure, configured, context) {
     const assetUrl = new URL(request.url);
     assetUrl.pathname = permitted.pathname;
     const asset = await env.ASSETS.fetch(new Request(assetUrl, request));
-    const assetHeaders = responseSecurityHeaders(secure, asset.headers);
+    const assetHeaders = responseSecurityHeaders(secure, asset.headers,{siteTracking:asset.status===200&&permitted.contentType==='text/html; charset=utf-8'});
     if (asset.status === 200) assetHeaders.set('Content-Type', permitted.contentType);
     return new Response(request.method === 'HEAD' ? null : asset.body, {
       status: asset.status, statusText: asset.statusText, headers: assetHeaders,

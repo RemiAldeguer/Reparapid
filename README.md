@@ -10,7 +10,9 @@ Le domaine [reparapid.fr](https://reparapid.fr/) conserve son site WordPress. Au
 
 ## Politique de cookies
 
-La [politique de cookies](https://reparapid.aldeguer-remi.workers.dev/politique-de-cookies-ue/) est accessible depuis les pieds de page, le portail client principal et les pages juridiques. Elle détaille les deux cookies de connexion réellement utilisés, leur durée maximale de 8 heures, l’expiration d’accès après 30 minutes d’inactivité, la déconnexion, le stockage local ancien du magasin, les liens tiers et le contact VESTY GAMES 3 · Maxxi Games. Le code n’intègre pas de suivi publicitaire ou de mesure d’audience ; aucun panneau de choix pour des traceurs inexistants n’a été ajouté. La politique explique les cookies nécessaires et les réglages du navigateur, avec un lien vers la CNIL.
+La [politique de cookies](https://reparapid.aldeguer-remi.workers.dev/politique-de-cookies-ue/) détaille les sessions nécessaires et les outils facultatifs. Un panneau commun à l’accueil, aux pages vitrine et aux tutoriels propose **Tout refuser**, **Tout accepter** et **Personnaliser**, avec le même format pour accepter et refuser. Les choix indépendants **Statistiques Google Analytics 4** et **Clics et mouvements Microsoft Clarity** sont désactivés par défaut. Le bouton **Cookies** permet de les modifier ; le choix est conservé 180 jours.
+
+Les intégrations sont prêtes mais restent inactives sans leurs identifiants publics. Définir `PUBLIC_GA4_ID` et `PUBLIC_CLARITY_ID` dans l’environnement de compilation, puis reconstruire avec `PUBLIC_SITE_ORIGIN` correspondant à la cible. Aucun secret d’API n’est nécessaire. Les espaces client, formulaire et backoffice sont exclus ; les outils ne démarrent qu’après accord sur une page publique autorisée. [Configuration et recette des statistiques](docs/consentement-statistiques.md).
 
 Le chemin historique est conservé et la version de la politique est datée du 23 novembre 2026, indépendamment des CGV et des autres pages. Le champ facultatif `lastmod` du manifeste aligne sa date dans le HTML, le JSON-LD et le sitemap.
 
@@ -83,7 +85,7 @@ La section **Les réseaux de Maxxi Games** relie les comptes [Instagram du magas
 
 ## Préparer le remplacement de reparapid.fr
 
-L’[inventaire et le plan de migration](docs/seo/migration-reparapid.md) conservent **170 slugs de l’ancien site** : 31 pages/archives et 139 alias d’images. Le nouveau site sert 22 chemins HTML à l’identique, accueil compris, et neuf regroupements par redirection permanente 308. Les pages consoles, marques, smartphones, tablettes, atelier, blog et cookies sont de vrais documents HTML. Les images originales restent à archiver avant toute bascule ; leurs alias ne sont pas encore activés. Aucun DNS ni WordPress modifié.
+L’[inventaire et le plan de migration](docs/seo/migration-reparapid.md) conservent **170 slugs de l’ancien site** : 31 pages/archives et 139 alias d’images. Le nouveau site sert 22 chemins HTML à l’identique, accueil compris, et neuf regroupements par redirection permanente 308. Les pages consoles, marques, smartphones, tablettes, atelier, blog et cookies sont de vrais documents HTML. Les 139 médias originaux sont archivés et vérifiés en sauvegarde privée ; ils restent à servir sur la cible avant activation de leurs alias. Aucun DNS ni WordPress modifié.
 
 `src/legacy-site-manifest.mjs` déclare les chemins ; `src/legacy-site-pages.tsx` porte les contenus. Le générateur des guides produit aussi ces 21 pages, avec métadonnées propres et sitemap commun (145 URL). Les pages smartphones/tablettes orientent vers le contact magasin ; le formulaire de dossier reste consacré aux consoles.
 

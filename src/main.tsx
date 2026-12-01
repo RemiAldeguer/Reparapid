@@ -20,6 +20,7 @@ function RouteGate() {
   const [hash, setHash] = useState(window.location.hash);
   useEffect(() => {const update = () => setHash(window.location.hash); window.addEventListener('hashchange', update); return () => window.removeEventListener('hashchange', update);}, []);
   const route = hash.split('?')[0].replace(/\/$/, '');
+  if(document.documentElement.dataset.rpPrivacyReload==='1')return null;
   if (!route || route === '#' || route === '#/accueil') return <PublicHome/>;
   if (route === '#/demande-reparation') return <RepairIntake/>;
   if (route === '#/cgu') return <LegalPage kind="cgu"/>;

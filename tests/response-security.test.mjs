@@ -19,7 +19,7 @@ const hashes = {};
 const publicDocument = '<!doctype html><link rel="stylesheet" href="/assets/app-Abcd1234.css"><div id="root"></div><script src="/assets/app-Abcd1234.js" defer></script>';
 const privateFiles = ['.env', 'assets/app-Abcd1234.js.map', 'workshop.sqlite', 'clients.json', 'backup.html', 'export.sql', 'internal.js', 'notes.txt'];
 
-function assertResponseSecurity(response, {secure = true, upstreamVary = false} = {}) {
+function assertResponseSecurity(response, {secure = true, upstreamVary = false,siteTracking=false} = {}) {
   const headers = response.headers;
   assert.equal(headers.get('Cache-Control'), 'no-store');
   assert.equal(headers.get('Pragma'), 'no-cache');
@@ -36,15 +36,16 @@ function assertResponseSecurity(response, {secure = true, upstreamVary = false} 
   const policy = new Map(headers.get('Content-Security-Policy').split(';').map(part => {
     const [directive, ...sources] = part.trim().split(/\s+/); return [directive, sources];
   }));
-  assert.deepEqual(policy.get('script-src'), ["'self'"]);
+  assert.deepEqual(policy.get('script-src'), ["'self'",...(siteTracking?['https://www.googletagmanager.com','https://www.clarity.ms','https://scripts.clarity.ms']:[])]);
   assert.deepEqual(policy.get('script-src-attr'), ["'none'"]);
   assert.deepEqual(policy.get('style-src-elem'), ["'self'"]);
   assert.deepEqual(policy.get('style-src-attr'), ["'unsafe-inline'"]);
   for (const directive of ['object-src', 'base-uri', 'frame-ancestors', 'frame-src', 'media-src', 'worker-src']) {
     assert.deepEqual(policy.get(directive), ["'none'"]);
   }
-  assert.deepEqual(policy.get('connect-src'), ["'self'"]);
-  assert.deepEqual(policy.get('img-src'), ["'self'", 'data:', 'blob:']);
+  const collectors=siteTracking?['https://www.google-analytics.com','https://region1.google-analytics.com','https://*.clarity.ms']:[];
+  assert.deepEqual(policy.get('connect-src'), ["'self'",...collectors]);
+  assert.deepEqual(policy.get('img-src'), ["'self'", 'data:', 'blob:',...collectors]);
 }
 
 async function fixture(t, platform) {
@@ -123,10 +124,10 @@ for (const platform of ['node', 'worker']) {
     const f = await fixture(t, platform);
     for (const route of ['/', '/assets/app-Abcd1234.js', '/assets/app-Abcd1234.css']) {
       const result = await f.request(route); assert.equal(result.status, 200);
-      assertResponseSecurity(result.response, {upstreamVary: platform === 'worker'});
+      assertResponseSecurity(result.response, {upstreamVary: platform === 'worker',siteTracking:route==='/'});
       assert.ok(!result.text.includes('INTERNAL_')); assert.ok(!result.text.includes('42.5'));
     }
-    const head = await f.request('/', {method: 'HEAD'}); assert.equal(head.status, 200); assert.equal(head.text, ''); assertResponseSecurity(head.response);
+    const head = await f.request('/', {method: 'HEAD'}); assert.equal(head.status, 200); assert.equal(head.text, ''); assertResponseSecurity(head.response,{siteTracking:true});
     for (const filename of privateFiles) for (const method of ['GET', 'HEAD']) {
       const denied = await f.request('/' + filename, {method}); assert.equal(denied.status, 404); assertResponseSecurity(denied.response);
       assert.ok(!denied.text.includes('SYNTHETIC_PRIVATE_CONTENT'));
@@ -182,5 +183,5 @@ test('Worker rejects production HTTP while loopback development stays available 
   const blocked = await worker.fetch(new Request('http://public.example/'), env);
   assert.equal(blocked.status, 403); assertResponseSecurity(blocked, {secure: false});
   const local = await worker.fetch(new Request('http://127.0.0.1:8787/'), {...env, LOCAL_DEV: 'true'});
-  assert.equal(local.status, 200); assertResponseSecurity(local, {secure: false});
+  assert.equal(local.status, 200); assertResponseSecurity(local, {secure: false,siteTracking:true});
 });

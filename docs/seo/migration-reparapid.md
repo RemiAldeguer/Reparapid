@@ -70,9 +70,9 @@ Le blog conservé doit présenter les informations d’atelier et permettre d’
 
 Un contrôle ciblé du 22 novembre 2026 confirme que [l’ancienne URL `/accueil/`](https://reparapid.fr/accueil/) répond HTTP **301** vers `https://reparapid.fr/`, qui répond 200, en un seul saut. Cet alias technique de la page d’accueil est relevé **hors des 170 slugs de l’inventaire éditorial et médias**. La cible à conserver est `/`, avec une redirection permanente 308 sur le nouveau serveur. Ne pas le remplacer par une deuxième page d’accueil.
 
-## Bloqueur : fichiers médias non archivés
+## Archives médias locales : mise en ligne cible à valider
 
-Les **139 alias de pièces jointes** identifiés renvoient actuellement vers 139 fichiers originaux sous `/wp-content/uploads/`. Ils sont listés avec leur destination exacte dans l’inventaire. Aucun de ces fichiers n’a été archivé pour le nouvel hébergement dans cette tâche. **La bascule de `reparapid.fr` doit attendre leur préservation et leur contrôle.** Leurs éventuelles redirections sur le nouveau serveur restent désactivées jusque-là.
+Les **139 alias de pièces jointes** identifiés renvoyaient lors du relevé vers 139 fichiers originaux sous `/wp-content/uploads/`. Ils sont listés avec leur destination exacte dans l’inventaire. Le **23 novembre 2026**, les 139 fichiers ont été archivés hors dépôt avec contrôle de format, taille et SHA-256 : **138 images et une vidéo MP4**, pour 62 369 424 octets. Les copies et le manifeste sont dans le dossier privé `.backups/migration-ovh-2026-11-23/`. Ils ne sont pas encore servis par le nouvel hébergement. **La bascule de `reparapid.fr` doit attendre leur publication et leur contrôle sur la cible.** Leurs éventuelles redirections restent désactivées jusque-là. Voir la [préparation OVH](../migration-ovh.md).
 
 Des chemins comme `/ps5/`, `/xbox/`, `/sony-2/` ou `/nintendo-3/` sont des alias de médias WordPress, et non des pages de réparation de ces modèles. Les envoyer automatiquement vers un formulaire changerait leur destination réelle.
 

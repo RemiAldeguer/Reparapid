@@ -4,9 +4,23 @@ Copie indépendante créée le 12 octobre 2026. Les recettes de la vitrine Répa
 
 Validation initiale de l’import le **12 octobre 2026**, avec Node **24.19.0** : `npm ci`, compilation TypeScript/Vite et **434 tests réussis** (393 Node/domaine/API et 41 Cloudflare). Ce résultat décrit la copie avant le nouveau parcours public. Les tests API utilisent des serveurs temporaires et l’accès aux sockets locaux.
 
-Documentation mise à jour le **23 novembre 2026** ; les résultats ci-dessous restent rattachés à leur date de vérification. Pour la reprise détaillée, lire [CONTEXTE_PROJET.md](CONTEXTE_PROJET.md).
+Documentation mise à jour le **1er décembre 2026** ; les résultats ci-dessous restent rattachés à leur date de vérification. Pour la reprise détaillée, lire [CONTEXTE_PROJET.md](CONTEXTE_PROJET.md).
 
-## Résultat courant : accès bancaire et virement du diagnostic — 23 novembre 2026
+## Résultat courant : consentement et préparation des statistiques — 1er décembre 2026
+
+**787 tests réussis (721 Node/domaine/API + 66 Cloudflare)**, aucun échec ni test ignoré. TypeScript validé. Les douze tests `site-privacy` vérifient identifiants publics stricts, choix explicites et expiration à 180 jours, refus des URL privées ou inconnues, cookies de mesure séparés des sessions, absence de balise avant accord, indépendance des finalités, métadonnées publiques, consentement publicitaire refusé, retrait et suspension du routage avant affichage privé. Une mutation de la condition d’accord Analytics est détectée puis restaurée. Les tests Node/Worker contrôlent les CSP autorisant les fournisseurs uniquement sur l’HTML public réussi. La génération vérifie le bootstrap en premier dans le head et ses deux assets indépendants sur tous les documents.
+
+Le build isolé contient **133 modules / 160 fichiers publics**, avec le warning historique de bundle applicatif supérieur à 500 kB. Aucun schéma, contrat de réparation ou donnée D1 modifié. Les tests fournisseurs sont simulés : ils ne prouvent pas la réception dans des comptes Analytics ou Clarity. Les identifiants restent absents tant que ces projets ne sont pas créés et vérifiés.
+
+Recette navigateur sur SQLite en mémoire : panneau à l’accueil, choix par finalité conservé après rechargement, Tout accepter puis Tout refuser, réouverture et fermeture Échap. À 1280 px et 320 px réels, panneau et dialogue restent lisibles sans débordement horizontal ; le dialogue mobile défile et permet le refus. Politique à jour contrôlée à 320 px. L’article charge seulement le script autonome, sans bundle administratif. La connexion à l’espace client conserve le bouton Cookies, sans bannière initiale ni script fournisseur ; aucune erreur console observée sur cet écran. Aucun compte de réparation, dossier, paiement ou e-mail réel créé.
+
+Publication Cloudflare vérifiée sur **100 % du trafic** : les **160 fichiers publics** sont identiques au build par SHA-256, trois API privées refusent les accès anonymes en 401 et cinq fichiers sensibles/inconnus répondent 404. CSP/HSTS/nosniff et absence de cookie serveur anonyme contrôlées. Le panneau rouge/noir est visible sur l’accueil publié ; capture conservée hors dépôt. Les métadonnées de révision/génération D1 et les compteurs de notifications sont identiques avant/après. Aucun schéma ni secret serveur modifié ; aucune bascule OVH ou DNS.
+
+Une vérification ciblée finale de 29 tests contrôle aussi la régénération du site : un seul bootstrap, mêmes 160 fichiers et mêmes SHA-256, sans nouvelle publication nécessaire.
+
+Les comptes Analytics et Clarity restent à finaliser après validation du compte propriétaire et des conditions. Aucun identifiant fictif n’est déployé ; aucune réception de données dans ces services n’est annoncée.
+
+## Résultat précédent : accès bancaire et virement du diagnostic — 23 novembre 2026
 
 **775 tests réussis (709 Node/domaine/API + 66 Worker)**, aucun échec ni test ignoré. Les cinq nouveaux scénarios ont échoué avant correction : défaut bancaire absent d’un devis payant à retour gratuit, coordonnées masquées après acceptation et ancien accord vide non alimenté par le défaut privé. Les assertions vérifient ensuite propriété, absence de mutation en lecture, conservation des coordonnées déjà figées, libellé stable et arrêt de la demande de paiement après enregistrement par le magasin. L’objet interne de reçu reste absent du portail ; seul un booléen est projeté. Les branches existantes de gratuité, retour, rachat et archives restent testées.
 

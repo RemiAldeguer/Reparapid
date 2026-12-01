@@ -230,7 +230,7 @@ for (const platform of ['node', 'worker']) {
 
 test('a cookie policy update has its own consistent document and sitemap date', async () => {
   const page = legacyPages.find(item => item.pathname === '/politique-de-cookies-ue/');
-  assert.equal(page.lastmod, '2026-11-23');
+  assert.equal(page.lastmod, '2026-12-01');
   const xml = guideSitemap();
   const policyEntry = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].find(match => match[1].includes(GUIDE_ORIGIN + page.pathname))[1];
   assert.ok(policyEntry.includes(`<lastmod>${page.lastmod}</lastmod>`));
@@ -324,11 +324,18 @@ test('guide renderer emits complete indexable articles, honest metadata, visible
 
 test('guide generation uses a disposable build, supplies every exact public output and rejects symlinks before writing', async t => {
   const root = await directory(t);
-  await populate(root, 'index.html', '<!doctype html><link rel="stylesheet" crossorigin href="./assets/index-Abcd1234.css">');
+  await populate(root, 'index.html', '<!doctype html><html><head><link rel="stylesheet" crossorigin href="./assets/index-Abcd1234.css"></head><body></body></html>');
   await populate(root, 'assets/index-Abcd1234.css', '/* synthetic CSS */');
   const result = await generateRepairGuides(root);
   assert.equal(result.pages, pages.length + legacyPages.length);
   assert.equal(result.scripts.length, 1);
+  assert.match(result.privacy.script,/^\/assets\/site-consent-[a-f0-9]{8}\.js$/);
+  assert.match(result.privacy.stylesheet,/^\/assets\/site-consent-[a-f0-9]{8}\.css$/);
+  const privacySource=await readFile(path.join(root,result.privacy.script.slice(1)),'utf8');
+  assert.ok(privacySource.length<40000,'consent does not load the backoffice');
+  assert.ok(!/csrfToken|passwordHash|SYNTHETIC_PRIVATE_EXPORT/.test(privacySource));
+  const index=await readFile(path.join(root,'index.html'),'utf8');
+  assert.ok(index.includes(`<head><script src="${result.privacy.script}"></script>`),'guard runs before any application code');
   const searchScript = result.scripts[0];
   assert.match(searchScript, /^\/assets\/guide-search-[a-f0-9]{8}\.js$/);
   assert.equal(publicAsset(searchScript).contentType, 'text/javascript; charset=utf-8');
@@ -336,13 +343,14 @@ test('guide generation uses a disposable build, supplies every exact public outp
   const searchSource = await readFile(path.join(root, searchScript.slice(1)), 'utf8');
   assert.ok(searchSource.length < 8000, 'public filtering does not load the administrative application');
   assert.ok(!/fetch\(|localStorage|sessionStorage|\/api\//.test(searchSource), 'search stays within the displayed public catalog');
-  assert.equal((await verifyPublicAssets(root, {guides: true})).length, generatedPublicFiles.length + 3);
+  assert.equal((await verifyPublicAssets(root, {guides: true})).length, generatedPublicFiles.length + 5);
   for (const page of pages) {
     const html = await readFile(path.join(root, page.filename), 'utf8');
     assert.ok(html.includes(`rel="canonical" href="${GUIDE_ORIGIN + page.pathname}"`));
     assert.ok(html.includes('href="/assets/index-Abcd1234.css"'));
     const scripts = [...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map(match => match[1]);
-    assert.deepEqual(scripts, page.slug ? [] : [searchScript], 'only catalogs receive their independent search script');
+    assert.deepEqual(scripts, [result.privacy.script,...(page.slug ? [] : [searchScript])], 'all pages receive consent; only catalogs receive search');
+    assert.ok(html.includes(`href="${result.privacy.stylesheet}"`));
   }
   const legacyTitles = new Set(), legacyDescriptions = new Set();
   for (const page of legacyPages) {
@@ -351,7 +359,7 @@ test('guide generation uses a disposable build, supplies every exact public outp
     assert.equal((html.match(/<h1\b/g) || []).length, 1, page.pathname);
     assert.ok(html.includes(`rel="canonical" href="${GUIDE_ORIGIN + page.pathname}"`), page.pathname);
     assert.ok(html.includes('href="/assets/index-Abcd1234.css"'), page.pathname);
-    assert.ok(!/<script[^>]+(?:src=|type="module")/.test(html), page.pathname);
+    assert.deepEqual([...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map(match=>match[1]),[result.privacy.script],page.pathname);
     const title = /<title>([^<]+)<\/title>/.exec(html)?.[1];
     const description = /<meta name="description" content="([^"]+)"/.exec(html)?.[1];
     assert.ok(title, page.pathname);
@@ -370,6 +378,9 @@ test('guide generation uses a disposable build, supplies every exact public outp
   const robots = await readFile(path.join(root, 'robots.txt'), 'utf8');
   assert.ok(robots.includes(`Sitemap: ${GUIDE_ORIGIN}/sitemap.xml`));
   assert.ok(robots.includes('Disallow: /api/'));
+  await generateRepairGuides(root);
+  assert.equal(await readFile(path.join(root,'index.html'),'utf8'),index,'regenerating never duplicates consent');
+  assert.equal((await verifyPublicAssets(root,{guides:true})).length,generatedPublicFiles.length+5);
   const outside = await directory(t);
   await populate(outside, 'private.txt', 'SYNTHETIC_PRIVATE_EXPORT');
   await rm(path.join(root, 'robots.txt'));
