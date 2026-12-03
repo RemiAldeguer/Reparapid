@@ -9,6 +9,10 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const suiteDirectory=path.join(root,'tests/ovh-php');
 
+export function normalizeMysqlTestEnvironment(source){
+  return {...source,OVH_MYSQL_TEST_USER:source.OVH_MYSQL_TEST_USER||'root',OVH_MYSQL_TEST_PASSWORD:source.OVH_MYSQL_TEST_PASSWORD??''};
+}
+
 export function validateMysqlTarget(dsn){
   const match=/^mysql:host=127\.0\.0\.1;port=([0-9]{1,5});charset=utf8mb4$/.exec(dsn);
   if(!match||Number(match[1])<1||Number(match[1])>65535)throw Error('MySQL de test doit viser explicitement 127.0.0.1, un port valide et aucun schéma existant.');
@@ -70,7 +74,7 @@ async function databaseController(php,env){
 }
 
 export async function main(){
-  const env={...process.env};
+  const env=normalizeMysqlTestEnvironment(process.env);
   if(env.OVH_MYSQL_TEST_DSN){
     const match=/^mysql:host=127\.0\.0\.1;port=([0-9]{1,5});dbname=reparapid_test_[a-z0-9_]+;charset=utf8mb4$/.exec(env.OVH_MYSQL_TEST_DSN);
     if(!match)throw Error('OVH_MYSQL_TEST_DSN doit être une cible locale de test ; aucun schéma fourni ne sera réutilisé.');

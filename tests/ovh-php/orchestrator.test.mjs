@@ -2,7 +2,19 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {validateMysqlTarget, databaseName, discoverSuites} from '../../scripts/test-ovh-php.mjs';
+import {validateMysqlTarget, databaseName, discoverSuites, normalizeMysqlTestEnvironment} from '../../scripts/test-ovh-php.mjs';
+
+test('MySQL credentials default consistently without mutating their source',()=>{
+  const source=Object.freeze({PHP_BINARY:'synthetic-php'});
+  const normalized=normalizeMysqlTestEnvironment(source);
+  assert.notEqual(normalized,source);assert.equal(normalized.OVH_MYSQL_TEST_USER,'root');assert.equal(normalized.OVH_MYSQL_TEST_PASSWORD,'');assert.deepEqual(source,{PHP_BINARY:'synthetic-php'});
+});
+
+test('MySQL credentials keep explicit fixture values without mutating their source',()=>{
+  const source=Object.freeze({OVH_MYSQL_TEST_USER:'fixture_user',OVH_MYSQL_TEST_PASSWORD:'SYNTHETIC_LOCAL_TEST_PASSWORD',PHP_BINARY:'synthetic-php'});
+  const normalized=normalizeMysqlTestEnvironment(source);
+  assert.notEqual(normalized,source);assert.deepEqual(normalized,source);assert.equal(normalized.OVH_MYSQL_TEST_USER,'fixture_user');assert.equal(normalized.OVH_MYSQL_TEST_PASSWORD,'SYNTHETIC_LOCAL_TEST_PASSWORD');
+});
 
 test('PHP orchestration refuses remote endpoints, existing schemas and ambiguous DSNs before connecting',()=>{
   assert.equal(validateMysqlTarget('mysql:host=127.0.0.1;port=33079;charset=utf8mb4'),'mysql:host=127.0.0.1;port=33079;charset=utf8mb4');
