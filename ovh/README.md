@@ -22,6 +22,12 @@ Le fichier `.ovhconfig` de la cible demande PHP 8.4/Stable64. OVH autorise ce fi
 
 Le chargement de l’application **ne crée ni table ni compte**. Le schéma et l’import des données exigent une cible contrôlée et une sauvegarde préalable. `release-files.json` contient les empreintes des fichiers du paquet ; il ne remplace pas la sauvegarde des données. Recréer le paquet après une modification de source.
 
+## Connexion MySQL vérifiée
+
+L’application, le CRON et l’import de snapshot utilisent la même connexion PDO. Hors boucle locale, `database.tlsCaFile` est obligatoire : chemin absolu canonique d’un fichier PEM contenant l’autorité de certification officiellement fournie et authentifiée auprès de l’hébergeur. Ce fichier doit rester hors de `public/`, lisible, sans lien symbolique et sans droit d’écriture pour le groupe ou les autres utilisateurs. Le nom `host` du DSN doit correspondre au certificat serveur. Ne pas utiliser un certificat récupéré sur la connexion comme preuve de confiance. L’exemple laisse le chemin vide et refuse donc toute connexion distante tant que la configuration vérifiée manque.
+
+Le pilote **mysqlnd et OpenSSL** sont requis pour TLS. Les options CA et vérification du certificat sont fixées avant le constructeur PDO, sans réglage permettant de désactiver la vérification. La connexion doit ensuite annoncer un `Ssl_cipher` non vide avant toute requête métier ou d’import. Le DSN n’accepte que `host`, `port`, `dbname`, `charset=utf8mb4` ou un `unix_socket` explicite, sans doublons ni options libres. Seuls `127.0.0.1`, `::1` et un socket Unix réel au chemin canonique peuvent omettre la CA pour les tests locaux ; une CA fournie active TLS même en boucle locale. `localhost` est refusé pour éviter un choix implicite de socket. Ces contrôles ne prouvent pas la validité du certificat d’une cible réelle : recetter sa chaîne et son nom avant d’y transmettre des identifiants. [Options PDO MySQL](https://www.php.net/manual/en/class.pdo-mysql.php), [syntaxe du DSN](https://www.php.net/manual/en/ref.pdo-mysql.connection.php).
+
 ## Médias historiques
 
 L’option `--legacy-media=/chemin/manifeste-prive.json` ajoute seulement des médias explicitement vérifiés. Le format est :
@@ -54,6 +60,14 @@ Cette commande découvre toutes les suites `*-test.php` et `*.test.mjs` de `test
 
 L’orchestrateur attribue lui-même les noms `reparapid_test_*` avec un suffixe aléatoire. Il refuse les serveurs non locaux, les collisions et les schémas déjà présents ; il ne nettoie que ses propres bases. La suite d’import réserve aussi une base de rollback neuve. Les données, mots de passe et transports de mail sont fictifs ; aucun appel Resend réel n’est nécessaire. Un runtime manquant, une erreur ou un test ignoré interrompt la recette avec un code non nul. `OVH_MYSQL_TEST_DSN` sert aux suites individuelles ; si cette variable est déjà présente au lancement de l’orchestrateur, sa cible doit être locale/de test et son nom n’est jamais réutilisé.
 
-`npm test` conserve les tests canoniques Node/Worker. Les deux commandes sont distinctes et nécessaires pour vérifier le port sans affaiblir les contrats d’origine. Un succès local ne prouve ni l’installation des extensions sur OVH, ni une livraison réelle d’e-mail, ni une bascule de domaine.
+Les contrôles réels du transport TLS disposent d’une commande distincte, avec PHP/mysqlnd, OpenSSL et un binaire MySQL local :
+
+```sh
+OVH_MYSQLD_BINARY=/chemin/mysql/bin/mysqld PHP_BINARY=/chemin/php npm run test:ovh-php:tls
+```
+
+Elle crée des autorités, certificats et serveurs MySQL jetables uniquement en boucle locale, puis vérifie la connexion chiffrée valide et le refus d’une mauvaise CA, d’un mauvais nom ou d’un serveur sans TLS. Elle arrête ses serveurs et retire ses fichiers temporaires ; aucune base existante ni service distant n’est utilisé. Une dépendance manquante ou un contrôle échoué interrompt la commande, sans test ignoré.
+
+`npm test` conserve les tests canoniques Node/Worker. Ces commandes sont distinctes et nécessaires pour vérifier le port sans affaiblir les contrats d’origine. Un succès local ne prouve ni l’installation des extensions sur OVH, ni une livraison réelle d’e-mail, ni une bascule de domaine.
 
 La publication du paquet seul ne prouve pas une migration terminée. Les accès de déploiement, les extensions et limites réelles OVH, les sauvegardes WordPress/base, l’import final, le HTTPS, le domaine et les parcours complets doivent être vérifiés avant bascule.
