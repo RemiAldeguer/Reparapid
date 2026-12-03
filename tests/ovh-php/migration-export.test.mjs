@@ -1,0 +1,54 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtemp,readFile,writeFile,stat,access,copyFile} from 'node:fs/promises';
+import {DatabaseSync} from 'node:sqlite';
+import {createHash} from 'node:crypto';
+import {spawnSync} from 'node:child_process';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {createD1Snapshot} from '../../ovh/scripts/export-d1-snapshot.mjs';
+import {migrationFixture,tenantId} from './migration-fixture.mjs';
+
+const root=fileURLToPath(new URL('../../',import.meta.url));
+const directory=await mkdtemp('/private/tmp/reparapid-migration-fixtures-');
+const {filename,sqlFile}=migrationFixture(directory);
+const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
+const cli=(input,output)=>spawnSync(process.execPath,['--experimental-strip-types',path.join(root,'ovh/scripts/export-d1-snapshot.mjs'),'--input',input,'--output',output],{encoding:'utf8'});
+
+test('SQLite and SQL snapshots preserve every workshop/account/outbox while dropping old sessions and claims',async()=>{
+  const before=sha(await readFile(filename));
+  const sqlite=await createD1Snapshot(filename,{now:1800000000000}),sql=await createD1Snapshot(sqlFile,{now:1800000000000});
+  assert.deepEqual(sql,sqlite);assert.equal(sql.format,'reparapid-ovh-snapshot');assert.equal(sql.version,1);
+  assert.deepEqual(sql.workshops.map(w=>w.workshopId),['root',tenantId]);
+  assert.deepEqual(sql.workshops.map(w=>w.store.revision),[7,11]);
+  assert.deepEqual(sql.registrationRequests.map(r=>r.status),['pending','rejected']);
+  for(const workshop of sql.workshops){
+    assert.equal(workshop.clientAccounts.length,1);assert.equal(workshop.notifications.length,3);
+    assert.deepEqual(workshop.notifications.map(n=>n.status),['pending','sent','failed']);
+    assert.ok(workshop.notifications.every(n=>n.claim_token===''&&n.lease_until===0));
+  }
+  const serialized=JSON.stringify(sql);
+  for(const secret of ['old-admin-session','old-client-session','old-admin-csrf','old-client-csrf','old-claim'])assert.ok(!serialized.includes(secret));
+  assert.equal(sha(await readFile(filename)),before,'Source DB changed');
+});
+test('SQL imports cannot attach a file or create triggers',async()=>{
+  const original=await readFile(sqlFile,'utf8'),attached=path.join(directory,'must-not-exist.sqlite');
+  for(const [i,payload] of ["ATTACH DATABASE '"+attached+"' AS leak;",'CREATE TRIGGER leak AFTER INSERT ON admin BEGIN SELECT 1; END;'].entries()){
+    const bad=path.join(directory,'bad-'+i+'.sql');await writeFile(bad,original+'\n'+payload);
+    await assert.rejects(createD1Snapshot(bad));
+  }
+  await assert.rejects(access(attached));
+});
+test('untrusted SQLite generated columns cannot execute arbitrary functions during export',async()=>{
+  const generated=path.join(directory,'generated.sqlite');await copyFile(filename,generated);
+  const db=new DatabaseSync(generated);
+  try{db.exec('ALTER TABLE admin ADD COLUMN derived TEXT GENERATED ALWAYS AS(hex(zeroblob(1024))) VIRTUAL');}finally{db.close();}
+  await assert.rejects(createD1Snapshot(generated));
+});
+test('CLI output is exclusive/private and never prints account or customer data',async()=>{
+  const output=path.join(directory,'private-snapshot.json'),result=cli(filename,output);
+  assert.equal(result.status,0,result.stderr);assert.ok(!/example\.invalid|scrypt\$|Client fictif/.test(result.stdout));
+  assert.equal((await stat(output)).mode&0o777,0o600);
+  const before=await readFile(output);assert.notEqual(cli(filename,output).status,0);assert.deepEqual(await readFile(output),before);
+  const forbidden=path.join(root,'docs','migration-private-fixture.json');assert.notEqual(cli(filename,forbidden).status,0);await assert.rejects(access(forbidden));
+});
