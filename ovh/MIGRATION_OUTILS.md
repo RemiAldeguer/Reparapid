@@ -50,6 +50,8 @@ Les gardes d’authentification doivent faire des lectures `FOR UPDATE` des sess
 
 ## Recette sur données fictives
 
+Le frontcontroller vérifie le chemin, Host, HTTPS et l’origine API avant d’ouvrir `php://input`. Les tailles déclarées excessives, formats non JSON et encodages refusés sont rejetés avant lecture. La lecture restante est bornée par route : 20 Mio pour PUT/store, 48 Kio pour les admissions et diagnostics administrateur, 16 Kio pour les préférences, 8 Kio pour les récupérations, 4 Kio pour l’authentification/autres routes et 1 Kio pour les décisions client/documents/pièces. Un corps sans taille déclarée reste contrôlé à la lecture. Le PUT/store anonyme peut encore allouer jusqu’à sa borne de 20 Mio avant authentification ; il n’accorde aucun accès et sa validation métier exige ensuite la session et le CSRF. Ces contrôles applicatifs ne changent pas le buffering préalable du serveur web OVH.
+
 Les tests CLI n’utilisent pas PHPUnit. Les tests de stockage et migration exigent un DSN de boucle locale vers un schéma **vide** nommé `reparapid_test_*`. Ils refusent une cible distante ou non vide. Ils ne suppriment aucune base existante.
 
 ```sh
