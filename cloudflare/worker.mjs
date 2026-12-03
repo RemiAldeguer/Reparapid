@@ -118,6 +118,8 @@ const userView = (row, workshopId) => ({
   user: { email: row.email, role: workshopId ? 'admin' : 'super_admin', workshopId }, csrfToken: row.csrf, expiresAt: row.expires_at,
 });
 
+const isMigrationReadOnly = env => env.MIGRATION_READ_ONLY === true || env.MIGRATION_READ_ONLY === 'true';
+
 async function handle(request, env, headers, url, secure, configured, context) {
   const pathname = url.pathname;
   if (!pathname.startsWith('/api/')) {
@@ -139,7 +141,7 @@ async function handle(request, env, headers, url, secure, configured, context) {
     });
   }
 
-  if (pathname === '/api/public/registrations' && request.method === 'POST' && env.WORKSHOP_REGISTRATION_ENABLED !== 'true') {
+  if (pathname === '/api/public/registrations' && request.method === 'POST' && env.WORKSHOP_REGISTRATION_ENABLED !== 'true' && !isMigrationReadOnly(env)) {
     throw new HttpError(404, 'Route introuvable.');
   }
   if (request.headers.get('Sec-Fetch-Site') === 'cross-site') {
@@ -150,6 +152,10 @@ async function handle(request, env, headers, url, secure, configured, context) {
   const origin = request.headers.get('Origin');
   if (mutation && (origin !== url.origin || (configured && origin !== configured))) {
     throw new HttpError(403, 'Origine non autorisée.');
+  }
+  if (mutation && isMigrationReadOnly(env)) {
+    headers.set('Retry-After', '60');
+    throw new HttpError(503, 'Le site est en cours de migration. Réessayez dans quelques instants.');
   }
   if (!env.DB) throw new HttpError(503, 'Service indisponible.');
   const platformDB = env.DB;
@@ -193,7 +199,7 @@ async function handle(request, env, headers, url, secure, configured, context) {
     if (declared !== workshopId) throw new HttpError(401, 'Connexion à cet atelier requise.');
   }
   if (workshopId) db = scopedDatabase(platformDB, workshopId, {kind: 'd1'});
-  await initWorkshop(db, {upgradeNotifications: !!workshopId});
+  if (!isMigrationReadOnly(env)) await initWorkshop(db, {upgradeNotifications: !!workshopId});
   const notificationRepo = d1NotificationRepository(db);
   const mailConfig = notificationConfiguration(env, {workshopId});
   const notificationView = store => notificationStoreView(store, {workshopId, publicIntakeSettings});
@@ -201,6 +207,7 @@ async function handle(request, env, headers, url, secure, configured, context) {
   const notificationsFor = (before, after, at) => mailConfig.configured
     ? repairNotifications(before, notificationView({...after, revision: before.revision + 1}), {origin: mailConfig.portalOrigin, workshopId, now: at}) : [];
   const dispatchNotifications = () => {
+    if (isMigrationReadOnly(env)) return;
     const task = deliverNotifications(notificationRepo, {config: mailConfig, readStore: readNotificationStore, limit: 2})
       .catch(error => console.error('Traitement des notifications interrompu.', error.name));
     if (context?.waitUntil) context.waitUntil(task);
@@ -720,12 +727,15 @@ export default {
     }
   },
   async scheduled(_controller, env) {
+    if (isMigrationReadOnly(env)) return;
     const config = notificationConfiguration(env);
     if (!env.DB || !config.serviceConfigured) return;
     await deliverNotifications(d1NotificationRepository(env.DB), {config,
       readStore: async () => notificationStoreView(await readWorkshop(env.DB), {publicIntakeSettings})});
+    if (isMigrationReadOnly(env)) return;
     const rows = (await env.DB.prepare('SELECT id FROM saas_workshops ORDER BY created_at').all()).results;
     for (const row of rows) {
+      if (isMigrationReadOnly(env)) break;
       const db = scopedDatabase(env.DB, row.id, {kind: 'd1'});
       await initWorkshop(db, {upgradeNotifications: true});
       await deliverNotifications(d1NotificationRepository(db), {config: notificationConfiguration(env, {workshopId: row.id}), readStore: () => readWorkshop(db), limit: 2});

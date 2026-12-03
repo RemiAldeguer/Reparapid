@@ -21,6 +21,11 @@ final class Application
         $this->accounts=new Accounts($db,$config,$this->clock);
     }
     private function now():int {return ($this->clock)();}
+    private function migrationReadOnly():bool
+    {
+        foreach([$this->config['MIGRATION_READ_ONLY']??false,$this->config['notificationEnv']['MIGRATION_READ_ONLY']??false,getenv('MIGRATION_READ_ONLY')] as $value)if($value===true||$value==='true')return true;
+        return false;
+    }
     private function store(string $wid='root'):array {return Domain::normalizeRepairStages($this->db->readWorkshop($wid)??throw new StoreNotFound());}
     private function body(Request $r,int $max=4096):array
     {
@@ -49,7 +54,11 @@ final class Application
     public function flushNotifications(int $limit=5):array
     {
         $results=[];
-        foreach(array_keys($this->pendingWorkshops) as $wid)$results[$wid]=$this->mail($wid)->deliver(fn()=>$this->mailView($this->store($wid),$wid),$limit);
+        if($this->migrationReadOnly()){$this->pendingWorkshops=[];return $results;}
+        foreach(array_keys($this->pendingWorkshops) as $wid){
+            if($this->migrationReadOnly())break;
+            $results[$wid]=$this->mail($wid)->deliver(fn()=>$this->mailView($this->store($wid),$wid),$limit);
+        }
         $this->pendingWorkshops=[];
         return $results;
     }
@@ -57,9 +66,11 @@ final class Application
     {
         $results=[];
         if($limit<1||$limit>20)throw new \InvalidArgumentException('Limite d’envoi invalide.');
+        if($this->migrationReadOnly())return $results;
         $rows=$this->db->query("SELECT workshop_id,MIN(next_attempt_at) AS due FROM rp_repair_notifications WHERE status='pending' AND next_attempt_at<=? GROUP BY workshop_id ORDER BY due,workshop_id LIMIT ?",[$this->now(),$limit])->fetchAll();
         $remaining=$limit;$workshops=count($rows);
         foreach($rows as $row){
+            if($this->migrationReadOnly())break;
             $wid=$row['workshop_id'];$budget=max(1,intdiv($remaining,$workshops--));
             $counts=$this->mail($wid)->deliver(fn()=>$this->mailView($this->store($wid),$wid),$budget);
             $results[$wid]=$counts;$remaining-=$counts['claimed'];
@@ -74,6 +85,7 @@ final class Application
                 return PublicAssets::response($r,$this->config['publicPath']??'', $this->config['assetManifest']??'',$this->secure);
             }
             $r->assertOrigin($this->config['origin']);
+            if($r->mutation()&&$this->migrationReadOnly())throw new HttpError(503,'Le site est en cours de migration. Réessayez dans quelques instants.',['Retry-After'=>'60']);
             if($r->path==='/api/public/registrations')throw new HttpError(404,'Route introuvable.');
             if(str_starts_with($r->path,'/api/public/repair-intake'))return $this->publicIntake($r);
             if($r->path==='/api/auth/login'&&$r->method==='POST')return $this->accounts->login($r,'admin');

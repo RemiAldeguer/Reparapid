@@ -60,7 +60,7 @@ function readJSON(req, max) {
 export function createApplication({ databasePath, origin, distPath, production = false, now = Date.now,
   sessionMs = 8 * HOUR, idleMs = HOUR / 2, notificationEnv = {}, notificationFetch = globalThis.fetch,
   notificationPollingMs = 60000, database, platformDatabase, workshopId = null, hashLimiter,
-  allowWorkshopRegistration = false } = {}) {
+  allowWorkshopRegistration = false, migrationReadOnly = false } = {}) {
   const url = new URL(origin);
   if (url.origin !== origin || url.username || url.password) throw new Error('APP_ORIGIN doit être une origine, sans chemin ni slash final.');
   const secure = url.protocol === 'https:';
@@ -68,12 +68,17 @@ export function createApplication({ databasePath, origin, distPath, production =
     throw new Error('HTTPS est obligatoire hors développement sur localhost.');
   }
   if (!['https:', 'http:'].includes(url.protocol)) throw new Error('Origine HTTP(S) requise.');
+  const isMigrationReadOnly = () => migrationReadOnly === true || migrationReadOnly === 'true' || notificationEnv.MIGRATION_READ_ONLY === true || notificationEnv.MIGRATION_READ_ONLY === 'true';
   const db = database || openDatabase(databasePath);
-  // Older tenant namespaces receive this additive extension on first use.
-  if (workshopId) db.exec(NOTIFICATION_PREFERENCES_SCHEMA);
+  // A frozen tenant read must not lazily insert notification preferences.
+  let notificationSchemaReady = !workshopId;
+  const ensureNotificationSchema = () => {
+    if (!notificationSchemaReady && !isMigrationReadOnly()) {db.exec(NOTIFICATION_PREFERENCES_SCHEMA); notificationSchemaReady = true;}
+  };
+  ensureNotificationSchema();
   const platformDB = platformDatabase || db, children = new Map();
   function child(id) {
-    if (!children.has(id)) children.set(id, createApplication({origin, distPath, production, now, sessionMs, idleMs, notificationEnv, notificationFetch, notificationPollingMs: 0, database: scopedDatabase(platformDB, id, {kind: 'node'}), platformDatabase: platformDB, workshopId: id, hashLimiter: withHash, allowWorkshopRegistration}));
+    if (!children.has(id)) children.set(id, createApplication({origin, distPath, production, now, sessionMs, idleMs, notificationEnv, notificationFetch, notificationPollingMs: 0, database: scopedDatabase(platformDB, id, {kind: 'node'}), platformDatabase: platformDB, workshopId: id, hashLimiter: withHash, allowWorkshopRegistration, migrationReadOnly}));
     return children.get(id);
   }
   const notificationRepo = nodeNotificationRepository(db);
@@ -86,6 +91,8 @@ export function createApplication({ databasePath, origin, distPath, production =
   }
   let notificationJob, notificationTimer, platformNotificationJob;
   const processOwnNotifications = () => {
+    if (isMigrationReadOnly()) return Promise.resolve();
+    ensureNotificationSchema();
     if (!notificationJob) notificationJob = deliverNotifications(notificationRepo, {
       config: mailConfig, readStore: () => notificationView(workshop()),
       fetch: notificationFetch, now,
@@ -93,14 +100,19 @@ export function createApplication({ databasePath, origin, distPath, production =
     return notificationJob;
   };
   const processNotifications = () => {
+    if (isMigrationReadOnly()) return Promise.resolve();
     if (workshopId) return processOwnNotifications();
     if (!platformNotificationJob) platformNotificationJob = (async () => {
       await processOwnNotifications();
-      if (mailConfig.serviceConfigured) for (const row of platformDB.prepare('SELECT id FROM saas_workshops ORDER BY created_at').all()) await child(row.id).processNotifications();
+      if (mailConfig.serviceConfigured && !isMigrationReadOnly()) for (const row of platformDB.prepare('SELECT id FROM saas_workshops ORDER BY created_at').all()) {
+        if (isMigrationReadOnly()) break;
+        await child(row.id).processNotifications();
+      }
     })().finally(() => {platformNotificationJob = undefined;});
     return platformNotificationJob;
   };
   const dispatchNotifications = () => {
+    if (isMigrationReadOnly()) return;
     void processNotifications().catch(error => console.error('Traitement des notifications interrompu.', error.name));
   };
   const cookieName = secure ? '__Host-clinique_session' : 'clinique_session';
@@ -177,12 +189,17 @@ export function createApplication({ databasePath, origin, distPath, production =
         res.writeHead(200, { 'Content-Type': asset.contentType, 'Content-Length': body.length });
         return res.end(req.method === 'HEAD' ? undefined : body);
       }
-      if (pathname === '/api/public/registrations' && req.method === 'POST' && allowWorkshopRegistration !== true) {
+      if (pathname === '/api/public/registrations' && req.method === 'POST' && allowWorkshopRegistration !== true && !isMigrationReadOnly()) {
         throw new HttpError(404, 'Route introuvable.');
       }
       if (req.headers['sec-fetch-site'] === 'cross-site') throw new HttpError(403, 'Requête intersite refusée.');
       const mutation = !['GET', 'HEAD', 'OPTIONS'].includes(req.method);
       if (mutation && req.headers.origin !== origin) throw new HttpError(403, 'Origine non autorisée.');
+      if (mutation && isMigrationReadOnly()) {
+        res.setHeader('Retry-After', '60');
+        throw new HttpError(503, 'Le site est en cours de migration. Réessayez dans quelques instants.');
+      }
+      ensureNotificationSchema();
       // Public intake always belongs to the root shop. An unrelated admin or
       // tenant cookie must not select a different workshop for these routes.
       if (pathname.startsWith('/api/public/repair-intake')) {
