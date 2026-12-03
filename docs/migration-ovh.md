@@ -16,6 +16,8 @@ Un build isolé pour `https://reparapid.fr` est prêt : **134 modules, 160 fichi
 
 La délégation technique vers le compte OVH personnel a été enregistrée et relue : une identité, domaine/zone DNS/hébergement seulement, avec le groupe d’actions techniques. Les droits de facturation et le compte principal sont préservés. Une sauvegarde SQL WordPress datée du 3 décembre a également été téléchargée et copiée en privé : gzip complet et empreinte vérifiés, 91 instructions de création de tables ; aucune restauration réelle effectuée.
 
+Une archive initiale des fichiers WordPress a été transférée et vérifiée : 39 504 fichiers réguliers, fichiers de configuration attendus présents et gzip complet. WordPress étant resté actif, `tar` signale une modification du répertoire `wp-content` pendant la lecture. Cette archive ne doit pas être présentée comme une copie finale cohérente ; refaire la sauvegarde après maîtrise des écritures à la bascule. Le premier paquet isolé uploadé a également révélé des métadonnées AppleDouble et des modes trop restrictifs : une archive propre sans métadonnées macOS est préparée, à extraire avec conservation des permissions puis à vérifier avant exposition. Aucun dossier du site public n’a été remplacé.
+
 La migration demeure inachevée : accès de déploiement et capacité PHP réelle de la cible à vérifier, sauvegarde intégrale des fichiers WordPress encore à réaliser, copie finale des données et configuration privée d’envoi à reprendre, puis recette avant bascule. Le WordPress et le Worker existants restent en service. Les accès privés, captures, archives et détails opérationnels restent hors du dépôt public.
 
 ## Sauvegardes initiales vérifiées au 1er décembre 2026
@@ -46,7 +48,7 @@ Dans OVH, relever les services du domaine et de l’hébergement, les capacités
 
 ## Bascule et retour arrière
 
-La bascule vient après validation de la cible. Éviter deux bases acceptant des écritures simultanées et deux consommateurs de la même file d’e-mails. Maîtriser les écritures et envois, réaliser la copie finale puis vérifier les comptes et dossiers avant ouverture.
+La bascule vient après validation de la cible. Éviter deux bases acceptant des écritures simultanées et deux consommateurs de la même file d’e-mails. Le flag privé `MIGRATION_READ_ONLY` est disponible sur Node, Worker et PHP, désactivé par défaut. Lorsqu’il vaut exactement `true` ou `'true'`, les mutations API répondent 503 et les nouveaux traitements d’e-mails ne démarrent plus. Les travaux déjà engagés peuvent encore finir : contrôler leur drainage, les leases et la stabilité des métadonnées avant la copie finale, sans se limiter à attendre un TTL fixe. Retirer le gel sur la cible seulement après import et vérification ; conserver la source maîtrisée pour éviter les doubles écritures.
 
 Modifier seulement les enregistrements web requis. Préserver MX, SPF, DKIM, DMARC et les vérifications existantes. Les DNS étant déjà chez OVH, ne pas les réinitialiser par défaut ; un changement d’hébergement ne requiert pas automatiquement un transfert de domaine. [Édition de la zone DNS OVH](https://docs.ovhcloud.com/fr/guides/web-cloud/domains/dns-zone-edit).
 

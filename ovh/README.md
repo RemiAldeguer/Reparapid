@@ -42,6 +42,8 @@ php app/bin/process-notifications.php private/config.php
 
 Choisir explicitement **PHP 8.4 ou supérieur** pour cette tâche, indépendamment de la version globale de l’ancien site. OVH mutualisé ne planifie les CRON qu’au plus une fois par heure : les reprises après erreur ou sans trafic peuvent donc être différées. Ne pas lancer deux consommateurs source/cible au moment de la migration. Aucun envoi réel n’est nécessaire à la recette. [Limites CRON OVH](https://docs.ovhcloud.com/fr/guides/web-cloud/web-hosting/cron-tasks).
 
+Pour le gel de bascule, `MIGRATION_READ_ONLY` vaut exactement `true` ou la chaîne `'true'`. Le réglage privé bloque les mutations API en 503 avec `Retry-After: 60`, ainsi que les nouveaux lots d’e-mails, sans effacer la file. Node et Worker prennent aussi en charge ce flag ; PHP le lit dans la configuration privée, son environnement de notification ou l’environnement du processus. Son défaut reste désactivé. Les requêtes et lots déjà engagés sous l’ancienne configuration peuvent finir : confirmer leur drainage et la stabilité des données et leases avant l’export final. Le TTL d’un lease ne suffit pas à lui seul à établir cette fin globale.
+
 ## Recette locale
 
 ```sh
