@@ -4,6 +4,7 @@ declare(strict_types=1);
 use Reparapid\Ovh\Database;
 use Reparapid\Ovh\Migration;
 use function Reparapid\Ovh\loadConfiguration;
+use function Reparapid\Ovh\connectDatabase;
 
 if(PHP_SAPI!=='cli'){http_response_code(404);exit;}
 require_once __DIR__.'/../src/Configuration.php';
@@ -17,8 +18,7 @@ try{
     if(str_starts_with($input,$config['publicPath'].'/'))throw new RuntimeException('Le snapshot ne doit pas être publié.');
     $snapshot=json_decode(file_get_contents($input),false,flags:JSON_THROW_ON_ERROR);
     if(!$snapshot instanceof stdClass)throw new RuntimeException('Snapshot invalide.');
-    $dbConfig=$config['database'];
-    $pdo=new PDO($dbConfig['dsn'],$dbConfig['user'],$dbConfig['password'],[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_PERSISTENT=>false,Pdo\Mysql::ATTR_MULTI_STATEMENTS=>false]);
+    $pdo=connectDatabase($config);
     Migration::import(new Database($pdo),get_object_vars($snapshot));
     fwrite(STDOUT,"Import privé terminé. Aucun e-mail envoyé.\n");
 }catch(Throwable){fwrite(STDERR,"Import refusé : vérifier le snapshot privé, la configuration et la cible vide.\n");exit(1);}

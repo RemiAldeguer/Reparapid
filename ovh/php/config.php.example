@@ -11,6 +11,9 @@ return [
         'dsn'=>'mysql:host=MYSQL_HOST;dbname=MYSQL_DATABASE;charset=utf8mb4',
         'user'=>'MYSQL_USER',
         'password'=>'',
+        // Required for any remote MySQL host: official CA obtained/authenticated
+        // out of band, absolute canonical PEM path outside public/. Never disable TLS.
+        'tlsCaFile'=>'',
     ],
     'notificationEnv'=>[
         'RESEND_API_KEY'=>'',

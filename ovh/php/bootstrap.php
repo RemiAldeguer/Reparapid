@@ -16,11 +16,7 @@ require_once __DIR__.'/src/PublicAssets.php';
 
 function applicationFromConfiguration(array $config): Application {
     require_once __DIR__.'/src/Application.php';
-    $mysqlMultipleStatements=defined('Pdo\\Mysql::ATTR_MULTI_STATEMENTS')?constant('Pdo\\Mysql::ATTR_MULTI_STATEMENTS'):constant('PDO::MYSQL_ATTR_MULTI_STATEMENTS');
-    $pdo=new \PDO($config['database']['dsn'],$config['database']['user'],$config['database']['password'],[
-        \PDO::ATTR_ERRMODE=>\PDO::ERRMODE_EXCEPTION,\PDO::ATTR_EMULATE_PREPARES=>false,
-        \PDO::ATTR_DEFAULT_FETCH_MODE=>\PDO::FETCH_ASSOC,$mysqlMultipleStatements=>false,
-    ]);
+    $pdo=connectDatabase($config);
     return new Application(new Database($pdo),$config);
 }
 function loadApplication(string $configPath): Application {return applicationFromConfiguration(loadConfiguration($configPath));}
