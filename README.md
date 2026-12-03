@@ -18,6 +18,8 @@ Le chemin historique est conservé et la version de la politique est datée du 2
 
 ## Préparation du remplacement de reparapid.fr
 
+La cible retenue réutilise **l’hébergement OVH PRO existant**, avec un backend PHP/MySQL en cours de recette. Le portage, les outils de transfert et la construction du paquet sont dans [ovh/README.md](ovh/README.md). L’API Node et le Worker restent les références de comparaison et la production actuelle reste en service. La validation locale ne signifie pas que le domaine a basculé ; sauvegarde WordPress, accès de déploiement, configuration privée et recette OVH restent nécessaires.
+
 Le relevé du 22 novembre 2026 récupère **170 anciennes URL** : 22 chemins HTML conservés, 9 regroupements par redirection permanente et 139 alias de médias inventoriés. Les 21 pages statiques ajoutées au nouveau site gardent les slugs consoles, smartphones, tablettes et atelier ; leurs métadonnées, leur contenu et leurs liens restent spécifiques à leur sujet. Les smartphones et tablettes orientent vers le contact du magasin, le formulaire actuel étant réservé aux consoles.
 
 [Inventaire JSON](docs/seo/anciens-slugs-2026-11-22.json), [CSV](docs/seo/anciens-slugs-2026-11-22.csv) et [procédure de migration](docs/seo/migration-reparapid.md). Le relevé ne remplace pas Search Console ni les journaux historiques. **Les 139 fichiers médias doivent être préservés avant la bascule.** Aucune modification DNS ou WordPress n’a été effectuée.

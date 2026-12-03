@@ -2,7 +2,23 @@
 
 Préparation commencée le **23 novembre 2026**. L’utilisateur souhaite conserver **l’offre OVH déjà souscrite** et remplacer l’ancien site sur `https://reparapid.fr/`. L’offre et les accès doivent être relevés dans l’espace client avant de choisir le déploiement. Aucun nouvel abonnement n’est autorisé par cette préparation.
 
-## État vérifié au 1er décembre 2026
+## Vérification du 3 décembre 2026
+
+L’utilisateur confirme une cible **entièrement hébergée chez OVH**, après adaptation et avant bascule. L’espace client est accessible. L’offre existante est **PRO mutualisée**, avec PHP 8.0 global, SSH/SFTP actifs et une base utilisée sur dix disponibles. Aucun VPS n’a été relevé dans les services présentés. La liste officielle des [langages du mutualisé](https://docs.ovhcloud.com/fr/guides/web-cloud/web-hosting/web-hosting-main-info) ne fournit pas le serveur Node permanent dont l’application a besoin.
+
+L’utilisateur a tranché : **conserver strictement l’infrastructure PRO actuelle et adapter le backend en PHP/MySQL**. Aucun VPS ni nouvel abonnement ne doit être commandé. Un dépôt de fichiers statiques ne suffirait pas aux comptes, dossiers, diagnostics, paiements et e-mails.
+
+L’adaptation sous `ovh/php/` possède désormais le domaine, l’API, les comptes et les notifications. Les contrôles locaux réels prouvent la compatibilité des deux profils de mots de passe existants via Sodium, les transactions MySQL/InnoDB, le contrôle des révisions et l’isolation des ateliers. Des tests différentiels comparent les règles PHP aux sources TypeScript/Node canoniques ; des scénarios HTTP composés traversent les diagnostics, choix clients, virements et récupérations avec un fournisseur simulé. Cette validation locale ne constitue pas encore une recette sur l’hébergement OVH. Les outils de transfert de données restent utilisés uniquement sur des données fictives. Voir [le paquet et son exploitation](../ovh/README.md) et [l’export/import hors ligne](../ovh/MIGRATION_OUTILS.md).
+
+La zone DNS complète a été copiée depuis le mode textuel OVH dans une sauvegarde locale privée, puis la fenêtre a été annulée sans soumission. La copie contient SOA, NS, trois MX, les entrées web A/AAAA, TXT, SRV et CNAME. Aucun enregistrement ni serveur DNS n’a été modifié. Préserver les entrées de messagerie lors de la future bascule.
+
+Un build isolé pour `https://reparapid.fr` est prêt : **134 modules, 160 fichiers publics, 145 documents HTML**. Canonical, `og:url`, sitemap, JSON-LD, liens internes et références d’assets sont contrôlés. Les identifiants GA4/Clarity restent vides. Ce paquet reste **non publié** et exige l’API du projet ; il ne constitue pas un backend OVH. Les correctifs de routage/confidentialité et de dépendance préparés localement ne sont pas encore synchronisés ni annoncés comme publiés.
+
+La délégation technique vers le compte OVH personnel a été enregistrée et relue : une identité, domaine/zone DNS/hébergement seulement, avec le groupe d’actions techniques. Les droits de facturation et le compte principal sont préservés. Une sauvegarde SQL WordPress datée du 3 décembre a également été téléchargée et copiée en privé : gzip complet et empreinte vérifiés, 91 instructions de création de tables ; aucune restauration réelle effectuée.
+
+La migration demeure inachevée : accès de déploiement et capacité PHP réelle de la cible à vérifier, sauvegarde intégrale des fichiers WordPress encore à réaliser, copie finale des données et configuration privée d’envoi à reprendre, puis recette avant bascule. Le WordPress et le Worker existants restent en service. Les accès privés, captures, archives et détails opérationnels restent hors du dépôt public.
+
+## Sauvegardes initiales vérifiées au 1er décembre 2026
 
 - L’ancien domaine utilise des DNS et une messagerie OVH. Un relevé DNS public partiel est sauvegardé ; il ne remplace pas un export complet de zone depuis le compte.
 - La nouvelle application reste publiée sur son Worker Cloudflare et sa D1 dédiée. Aucun DNS, contenu WordPress, secret d’envoi ou dossier de production n’a été modifié.
@@ -22,7 +38,7 @@ Dans OVH, relever les services du domaine et de l’hébergement, les capacités
 
 1. Sauvegarder intégralement WordPress et sa base depuis les accès autorisés ; l’archive des médias publics ne remplace pas cette sauvegarde. Exporter la zone DNS complète et relever les valeurs utiles au retour arrière.
 2. Déployer la version complète sur une cible de recette adaptée à l’offre, avec les secrets hors des fichiers web et les données hors de la racine publique. Vérifier HTTPS, redémarrage, permissions du stockage et sauvegardes.
-3. Si le serveur Node est utilisé, préparer et tester la conversion D1 vers SQLite : Store fragmenté, comptes et empreintes de mots de passe, préférences, notifications et autres tables nécessaires. Les profils scrypt de Node et Worker sont différents ; copier les empreintes sans prise en charge explicite ne permet pas de conserver la connexion. Ne jamais demander les mots de passe clients ni réinitialiser leurs comptes pour contourner ce problème. Prévoir de nouvelles sessions sur le domaine final.
+3. Exporter le dump D1 cohérent via `ovh/scripts/export-d1-snapshot.mjs`, puis importer le snapshot privé dans une nouvelle base MySQL/InnoDB dédiée, avec le schéma `ovh/php/schema.sql`. Les outils refusent une cible déjà peuplée, conservent les révisions, comptes, profils scrypt et historiques, et réalisent l’import dans une transaction. Ne jamais demander les mots de passe clients ni réinitialiser leurs comptes pour contourner ce transfert. Prévoir de nouvelles sessions sur le domaine final. Les liens contenus dans les notifications déjà enregistrées restent historiques ; traiter les éventuels messages encore en attente avant réactivation du consommateur.
 4. Préparer `PUBLIC_SITE_ORIGIN=https://reparapid.fr`, `APP_ORIGIN` et `MAIL_PORTAL_ORIGIN` pour la cible. La clé Resend n’appartient pas à l’export D1 : la configurer directement dans les secrets du nouvel hébergement, sans la placer dans le chat. Conserver le routage privé de test tant que l’utilisateur n’a pas demandé sa levée.
 5. Reprendre les identifiants publics GA4 et Clarity dans l’environnement de build, reconstruire pour le domaine final et revalider le consentement avant toute collecte. Les choix sont propres à chaque origine : une préférence workers.dev ne se transfère pas automatiquement au domaine.
 6. Mettre en ligne et contrôler les anciens chemins et les médias selon le [plan SEO](seo/migration-reparapid.md). Préserver les vrais 404 et éviter une redirection générique de tous les anciens chemins vers l’accueil.
@@ -36,4 +52,4 @@ Modifier seulement les enregistrements web requis. Préserver MX, SPF, DKIM, DMA
 
 Après bascule : contrôler les réponses publiques, API privées, certificat, canonical, sitemap, anciennes URL, médias, stockage et envois. Conserver l’ancien hébergement et les sauvegardes pour retour arrière. Toute reprise d’écritures sur la cible doit être prise en compte avant un retour vers la base précédente ; une restauration aveugle ferait perdre les nouveaux dossiers. Suivre le [guide Google de changement d’hébergement](https://developers.google.com/search/docs/crawling-indexing/site-move-no-url-changes).
 
-**Migration non terminée à ce stade :** accès au compte OVH et capacités de l’offre à vérifier, sauvegarde complète WordPress à effectuer, cible à installer et bascule à valider. Les archives locales sont vérifiées ; elles ne sont pas encore une publication sur OVH.
+**Migration non terminée à ce stade :** accès de déploiement et capacités PHP réelles à vérifier, sauvegarde complète des fichiers WordPress à effectuer, cible à installer et bascule à valider. Les archives locales et la copie SQL sont vérifiées ; elles ne sont pas encore une publication sur OVH.

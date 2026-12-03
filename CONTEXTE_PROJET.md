@@ -1,6 +1,6 @@
 # Réparapid — guide de reprise public
 
-Mise à jour : **1er décembre 2026**, fuseau **Europe/Paris**.
+Mise à jour : **3 décembre 2026**, fuseau **Europe/Paris**.
 
 Lire aussi [README.md](README.md), [TESTS.md](TESTS.md), les instructions AGENTS de la session et les documents référencés ci-dessous. Le code est la référence en cas de divergence. L’historique détaillé d’exploitation est conservé dans une copie locale privée, ignorée par Git ; ne pas le republier avec les sources.
 
@@ -26,6 +26,7 @@ Réparapid est la vitrine et l’outil de réparation de **Maxxi Games**, exploi
 | Routage et application | `src/main.tsx`, `src/App.tsx` |
 | Vitrine, formulaire et portail | `src/public-home.tsx`, `src/repair-intake.tsx`, `src/client-portal.tsx` |
 | Serveur Node et Worker | `server/application.mjs`, `cloudflare/worker.mjs` |
+| Cible OVH PRO PHP/MySQL, en recette | `ovh/php/`, [construction et exploitation](ovh/README.md), [transfert D1](ovh/MIGRATION_OUTILS.md) |
 | Contrats des propositions et restitutions | modules de propositions/récupération du domaine et de `server/` |
 | E-mails et préférences | modules `server/notification-*` et `server/repair-notifications.mjs` |
 | SEO et pages historiques | `src/repair-guides-manifest.mjs`, `src/legacy-site-manifest.mjs`, `scripts/generate-repair-guides.mjs` |
@@ -34,7 +35,7 @@ Réparapid est la vitrine et l’outil de réparation de **Maxxi Games**, exploi
 
 ## Invariants techniques
 
-Adapter Node et Worker ensemble quand un contrat serveur change. Conserver l’isolation des ateliers, les projections limitées du portail, les contrôles de propriétaire, sessions, CSRF et sauvegardes atomiques avec révision. Ne pas exporter les notes ou objets de paiement internes vers le portail.
+Adapter Node et Worker ensemble quand un contrat serveur change, ainsi que la cible PHP lorsqu’elle implémente ce contrat ; maintenir les tests différentiels. Conserver l’isolation des ateliers, les projections limitées du portail, les contrôles de propriétaire, sessions, CSRF et sauvegardes atomiques avec révision. Ne pas exporter les notes ou objets de paiement internes vers le portail.
 
 Distinguer coût courant/reçu, stock/pièce client, disponible/livré et zéro/valeur absente. Ne pas déplacer une règle métier dans l’interface pour contourner le domaine. Ne jamais réinitialiser une production pour une recette : les tests utilisent des bases temporaires et des données fictives. SQLite local, D1 locale et D1 distante sont indépendants.
 
@@ -57,6 +58,10 @@ Le suivi est limité à une liste positive de pages publiques. Formulaire, compt
 Les chemins historiques sont inventoriés dans [le plan SEO](docs/seo/migration-reparapid.md). Conserver les pages canoniques et les redirections précises ; ne pas rediriger toutes les URL inconnues vers l’accueil. Les alias médias ne s’activent qu’une fois les fichiers effectivement servis et vérifiés sur la cible. `PUBLIC_SITE_ORIGIN` doit aligner canonical, sitemap et liens de la publication.
 
 L’utilisateur demande de réutiliser **l’offre OVH déjà souscrite**. La migration n’est pas prête à basculer : vérifier le service et ses accès, sauvegarder WordPress et sa base ainsi que la zone DNS complète, installer la cible et valider sa recette. Des sauvegardes initiales privées existent ; refaire une copie finale maîtrisée au moment de la bascule. Aucun achat ni changement DNS dans cette préparation.
+
+Le 3 décembre, le compte OVH est accessible et l’utilisateur confirme une cible **100 % OVH**, puis précise : **conserver l’infrastructure PRO actuelle et adapter le backend en PHP/MySQL**. Aucun VPS ni nouvel abonnement. Le portage sous `ovh/php/` contient le domaine, l’API, les sessions, les projections client, les virements et l’outbox ; `ovh/scripts/` prépare les données et le paquet. Les tests de `tests/ovh-php/` utilisent PHP autonome et MySQL temporaires, sans e-mail réel. Sodium conserve les deux profils d’empreintes scrypt ; l’export/import conserve comptes et historiques mais exclut les anciennes sessions. Les inscriptions de nouveaux ateliers restent désactivées et leurs anciennes routes de revue ne sont pas proposées par cette cible.
+
+Le paquet sépare strictement `public/`, `app/` et `private/`. Sa configuration demande PHP 8.4+ 64 bits uniquement sur la nouvelle cible, sans modifier le PHP global de WordPress. Le consommateur post-réponse et le CRON utilisent des lots bornés ; le CRON mutualisé OVH est au mieux horaire. La compatibilité et les limites réelles de l’hébergement, les accès de déploiement, la sauvegarde complète des fichiers WordPress et la recette sur OVH restent à vérifier avant bascule. La zone DNS complète et une sauvegarde SQL WordPress du 3 décembre sont copiées en privé ; l’intégrité gzip de cette dernière est vérifiée, sans restauration de base réelle. Un build pour `https://reparapid.fr` et ses 145 documents HTML est vérifié mais non publié. Ne pas annoncer de migration terminée. La délégation technique vers le compte OVH personnel a été créée après confirmation explicite : une identité, trois ressources (domaine, DNS et hébergement), groupe d’actions techniques, sans droits de facturation. Les accès OVH sont distincts des comptes du backoffice Réparapid.
 
 Ne pas supposer qu’un hébergement statique peut exécuter l’API. La conversion Node/SQLite doit préserver les comptes et les données du Worker, dont les formats et profils d’authentification diffèrent. Éviter les doubles écritures et doubles envois d’e-mails ; conserver un retour arrière. [Procédure OVH](docs/migration-ovh.md).
 
