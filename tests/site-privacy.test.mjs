@@ -5,6 +5,7 @@ import {createSiteTracking,clearTrackingCookies} from '../src/site-tracking.mjs'
 import {build} from 'esbuild';
 import vm from 'node:vm';
 import {fileURLToPath} from 'node:url';
+import {readFile} from 'node:fs/promises';
 
 const at=Date.UTC(2026,11,1),origin='https://reparapid.example';
 test('Tracking identifiers are optional and strict public values, never arbitrary script URLs',()=>{
@@ -123,4 +124,41 @@ test('Private-first documents reload before returning to public pages; public an
   assert.equal(privateFirst.fire('hashchange'),true);assert.equal(privateFirst.replacements.length,1);
   const publicOnly=await navigationFixture(origin+'/#/accueil');publicOnly.location.hash='#rp-contact';
   assert.equal(publicOnly.fire('hashchange'),false);assert.equal(publicOnly.replacements.length,0);
+});
+
+let routeBundle;
+async function renderedRoute(hash,reloading=false){
+  routeBundle??=(async()=>{
+    const root=fileURLToPath(new URL('../',import.meta.url));
+    const source=await readFile(new URL('../src/main.tsx',import.meta.url),'utf8');
+    const components={'./App':'export function App(){};export function ErrorBoundary(){};',
+      './auth':'export function AuthGate(){};','./client-portal':'export function ClientPortal(){};',
+      './public-home':'export function PublicHome(){};','./repair-intake':'export function RepairIntake(){};',
+      './legal-pages':'export function LegalPage(){};',
+      'react-dom/client':'export const createRoot=()=>({render(){}});',
+      react:'export default {createElement(type,props,...children){return {type:type.name,props,children};}};export const useState=value=>[value,()=>{}];export const useEffect=()=>{};'};
+    const result=await build({absWorkingDir:root,stdin:{contents:source+'\nexport {RouteGate};',resolveDir:root+'/src',loader:'tsx'},
+      bundle:true,write:false,format:'iife',globalName:'routeFixture',jsx:'transform',loader:{'.css':'empty'},
+      plugins:[{name:'isolate-page-components',setup(plugin){
+        plugin.onResolve({filter:/^(react|react-dom\/client|\.\/(App|auth|client-portal|public-home|repair-intake|legal-pages))$/},args=>({path:args.path,namespace:'pages'}));
+        plugin.onLoad({filter:/.*/,namespace:'pages'},args=>({contents:components[args.path],loader:'js'}));
+      }}]});
+    return result.outputFiles[0].text;
+  })();
+  const context={window:{location:{hash}},document:{getElementById:()=>({}),documentElement:{dataset:reloading?{rpPrivacyReload:'1'}:{}}}};
+  vm.runInNewContext(await routeBundle,context);
+  return context.routeFixture.RouteGate();
+}
+test('Every root fragment eligible for tracking renders the public home, never an authenticated page',async()=>{
+  for(const hash of ['','#','#/accueil','#rp-main','#rp-how','#rp-contact','#rp-social','#rp-reviews','#/accueil?section=rp-contact']){
+    assert.ok(trackingPage(origin+'/'+hash,origin),hash);
+    assert.equal((await renderedRoute(hash)).type,'PublicHome',hash||'root');
+  }
+});
+test('Private route components remain excluded, and a privacy reload suppresses rendering',async()=>{
+  for(const [hash,component] of [['#/connexion','AuthGate'],['#/dashboard','AuthGate'],['#/espace-client','ClientPortal'],['#/demande-reparation','RepairIntake'],['#rp-how-unknown','AuthGate']]){
+    assert.equal(trackingPage(origin+'/'+hash,origin),null);
+    assert.equal((await renderedRoute(hash)).type,component);
+  }
+  assert.equal(await renderedRoute('#/espace-client',true),null);
 });

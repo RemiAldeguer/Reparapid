@@ -1,12 +1,12 @@
 import {resolvePublicSiteOrigin,DEFAULT_PUBLIC_SITE_ORIGIN} from './public-site-origin.mjs';
 import {guideCatalog,guideCollections,guideManifest} from './repair-guides-manifest.mjs';
 import {legacyPages} from './legacy-site-manifest.mjs';
+import {isPublicHomeRoute} from './public-home-route.mjs';
 
 export const CONSENT_KEY='reparapid:cookie-choices:v1';
 export const CONSENT_VERSION=1;
 export const CONSENT_DURATION=180*24*60*60*1000;
 const pages=new Map([guideCatalog,...guideCollections,...guideManifest,...legacyPages].map(page=>[page.pathname,page]));
-const homeAnchors=new Set(['','#','#/accueil','#rp-main','#rp-how','#rp-contact','#rp-social','#rp-reviews']);
 const publicAnchors=new Set(['','#rg-main','#rl-main']);
 
 export function trackingConfiguration(env={}){
@@ -36,7 +36,7 @@ export function trackingPage(input,origin){
   const local=url.protocol==='http:'&&['127.0.0.1','localhost','[::1]'].includes(url.hostname);
   if(url.protocol!=='https:'&&!local||url.origin!==origin||url.username||url.password||url.search)return null;
   if(url.pathname==='/'||url.pathname==='/index.html'){
-    let allowed=homeAnchors.has(url.hash);
+    let allowed=isPublicHomeRoute(url.hash)&&!url.hash.includes('?');
     if(url.hash.startsWith('#/accueil?')){
       const query=new URLSearchParams(url.hash.slice('#/accueil?'.length));
       allowed=[...query.keys()].length===1&&query.has('section')&&['rp-how','rp-contact','rp-social','rp-reviews'].includes(query.get('section'));

@@ -13,6 +13,7 @@ import {ClientPortal} from './client-portal';
 import {PublicHome} from './public-home';
 import {RepairIntake} from './repair-intake';
 import {LegalPage} from './legal-pages';
+import {isPublicHomeRoute} from './public-home-route.mjs';
 import './select-controls.css';
 const root=document.getElementById('root');
 if(!root)throw new Error('Élément racine introuvable.');
@@ -21,7 +22,7 @@ function RouteGate() {
   useEffect(() => {const update = () => setHash(window.location.hash); window.addEventListener('hashchange', update); return () => window.removeEventListener('hashchange', update);}, []);
   const route = hash.split('?')[0].replace(/\/$/, '');
   if(document.documentElement.dataset.rpPrivacyReload==='1')return null;
-  if (!route || route === '#' || route === '#/accueil') return <PublicHome/>;
+  if (isPublicHomeRoute(hash)) return <PublicHome/>;
   if (route === '#/demande-reparation') return <RepairIntake/>;
   if (route === '#/cgu') return <LegalPage kind="cgu"/>;
   if (route === '#/cgv') return <LegalPage kind="cgv"/>;
