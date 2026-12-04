@@ -42,6 +42,20 @@ test('Every lifecycle email has an isolated synthetic preview for both audiences
   }
 });
 
+test('live routing notice explains the client and shop separation without displaying a test mode', async () => {
+  const compiled = await build({entryPoints: ['src/email-notifications.tsx'], bundle: true, write: false, platform: 'node', format: 'cjs', jsx: 'automatic', external: ['react', 'react-dom'], loader: {'.css': 'empty'}, logLevel: 'silent'});
+  const imported = {exports: {}};
+  new Function('require', 'module', 'exports', compiled.outputFiles[0].text)(createRequire(import.meta.url), imported, imported.exports);
+  const render = summary => renderToStaticMarkup(React.createElement(imported.exports.NotificationRoutingNotice, {summary}));
+  const live = render({testRecipients: [], shopRecipients: ['admin-one@example.invalid', 'admin-two@example.invalid']});
+  assert.match(live, /Destinataires séparés/); assert.match(live, /sans copie au magasin/);
+  assert.match(live, /admin-one@example.invalid/); assert.match(live, /admin-two@example.invalid/);
+  assert.doesNotMatch(live, /Mode test/);
+  const legacy = render({shopRecipient: 'contact@example.invalid'}); assert.match(legacy, /contact@example.invalid/);
+  const test = render({testRecipients: ['test@example.invalid'], shopRecipients: ['admin@example.invalid']});
+  assert.match(test, /Mode test/); assert.doesNotMatch(test, /Destinataires séparés|admin@example.invalid/);
+});
+
 test('Previews use the production HTML and text renderer with fictitious data', () => {
   const preview = notificationPreview(query('diagnostic'));
   const rendered = renderRepairNotification({version: 2, audience: 'client', eventType: 'diagnostic',

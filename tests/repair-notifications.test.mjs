@@ -34,6 +34,57 @@ const changed = before => {
   return after;
 };
 
+test('New root notifications use Reparapid identity without editing imported workshop settings', () => {
+  const before = fixture(), after = changed(before);
+  after.settings.publicIntake = {email: 'shop@example.invalid'};
+  const snapshot = structuredClone(after);
+  const rows = repairNotifications(before, after, {...options, origin: 'https://reparapid.example.invalid'});
+  assert.equal(rows.length, 2);
+  for (const row of rows) {
+    const payload = JSON.parse(row.payload);
+    assert.equal(payload.workshopName, 'RépaRapid · Maxxi Games');
+    const message = renderRepairNotification(payload);
+    assert.ok(message.subject.startsWith('RépaRapid · Maxxi Games · '));
+    assert.doesNotMatch(JSON.stringify(message), /La Clinique Rétro/);
+  }
+  assert.deepEqual(after, snapshot);
+  assert.equal(after.settings.workshop, 'La Clinique Rétro');
+});
+
+test('Persisted root lifecycle and legacy payloads render the imported identity as Reparapid without mutating payloads', () => {
+  const common = {clientName: 'Camille', workshopName: 'La Clinique Rétro', consoleName: 'Sony PlayStation 5',
+    consoleCode: 'CON-EXEMPLE', repairCode: 'REP-EXEMPLE', oldStage: 'Réception', newStage: 'Diagnostic'};
+  const payloads = [
+    {...common, portalUrl: 'https://reparapid.example.invalid/#/espace-client'},
+    {...common, version: 2, audience: 'client', eventType: 'diagnostic', portalUrl: 'https://reparapid.example.invalid/#/espace-client'},
+    {...common, version: 2, audience: 'shop', eventType: 'diagnostic', portalUrl: 'https://reparapid.example.invalid/#/repairs/repair-a'},
+  ];
+  for (const payload of payloads) {
+    const snapshot = structuredClone(payload), message = renderRepairNotification(payload);
+    assert.equal(message.subject, 'RépaRapid · Maxxi Games · Sony PlayStation 5 : Diagnostic');
+    assert.match(message.text, /L’équipe de RépaRapid · Maxxi Games/);
+    assert.doesNotMatch(JSON.stringify(message), /La Clinique Rétro/);
+    assert.deepEqual(payload, snapshot);
+  }
+});
+
+test('Custom names and other workshops retain their own notification identity in projection and both renderers', () => {
+  const tenant = '11111111-1111-4111-8111-111111111111';
+  for (const workshopId of [undefined, tenant]) for (const name of ['Atelier personnalisé', 'La Clinique Rétro']) {
+    if (workshopId === undefined && name === 'La Clinique Rétro') continue;
+    const before = fixture(), after = changed(before); after.settings.workshop = name;
+    const [row] = repairNotifications(before, after, {...options, workshopId});
+    const projected = JSON.parse(row.payload);
+    assert.equal(projected.workshopName, name);
+    const {version, audience, eventType, ...legacy} = projected;
+    for (const payload of [projected, legacy]) {
+      const message = renderRepairNotification(payload);
+      assert.ok(message.subject.startsWith(name + ' · '));
+      assert.ok(message.text.includes('L’équipe de ' + name));
+    }
+  }
+});
+
 test('An existing repair stage transition creates one deterministic, minimal notification', () => {
   const before = fixture(), after = changed(before);
   const [row] = repairNotifications(before, after, options);
@@ -42,7 +93,7 @@ test('An existing repair stage transition creates one deterministic, minimal not
     recipient: 'camille@example.invalid',
     payload: JSON.stringify({
       version: 2, audience: 'client', eventType: 'reparation',
-      clientName: 'Camille', workshopName: 'La Clinique Rétro', consoleName: 'Nintendo DS Lite', consoleCode: 'CRT-001',
+      clientName: 'Camille', workshopName: 'RépaRapid · Maxxi Games', consoleName: 'Nintendo DS Lite', consoleCode: 'CRT-001',
       repairCode: 'REP-001', oldStage: 'Diagnostic', newStage: 'Réparation en cours', portalUrl: 'https://clinique.example/#/espace-client',
     }),
     created_at: options.now, next_attempt_at: options.now,

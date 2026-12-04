@@ -68,6 +68,66 @@ test('test routing validates one private address, stays optional and applies onl
   }
 });
 
+test('shop recipient CSV is private, bounded, normalized and isolated from other workshops', () => {
+  const expected = ['first@example.invalid', 'second@example.invalid'];
+  const configured = notificationConfiguration({...env, MAIL_SHOP_RECIPIENTS: ' First@Example.Invalid, second@example.invalid,FIRST@example.invalid '});
+  assert.equal(configured.configured, true);
+  assert.deepEqual(configured.shopRecipients, expected);
+  assert.deepEqual(notificationConfiguration(env).shopRecipients, []);
+  assert.deepEqual(notificationConfiguration({...env, MAIL_SHOP_RECIPIENTS: ''}).shopRecipients, []);
+  const five = Array.from({length: 5}, (_, i) => `admin-${i}@example.invalid`);
+  assert.deepEqual(notificationConfiguration({...env, MAIL_SHOP_RECIPIENTS: five.join(',')}).shopRecipients, five);
+  for (const candidate of [' ', ',', 'first@example.invalid,', 'first@example.invalid,,second@example.invalid',
+    'Name <first@example.invalid>', 'first@example.invalid\r\n', 'first@example.invalid,\tsecond@example.invalid',
+    [...five, 'sixth@example.invalid'].join(','), 'x'.repeat(4097), null, 42, [], undefined]) {
+    const root = notificationConfiguration({...env, MAIL_SHOP_RECIPIENTS: candidate});
+    assert.equal(root.configured, false);
+    assert.deepEqual(root.shopRecipients, []);
+    assert.ok(!root.issue.includes('first@example.invalid'));
+    const tenant = notificationConfiguration({...env, MAIL_SHOP_RECIPIENTS: candidate}, {workshopId: 'other-workshop'});
+    assert.equal(tenant.configured, true); assert.deepEqual(tenant.shopRecipients, []);
+  }
+});
+
+test('live shop recipients receive only shop messages while lifecycle and legacy client emails stay exclusive to the client', async t => {
+  const f = fixture(t, 0), sent = [], recipients = ['first@example.invalid', 'second@example.invalid', 'third@example.invalid'];
+  f.insert('client', {contents: lifecycle(f, 'client')});
+  f.insert('legacy-client');
+  f.insert('shop', {contents: lifecycle(f, 'shop'), recipient: 'shop@example.invalid'});
+  const routed = notificationConfiguration({...env, MAIL_SHOP_RECIPIENTS: recipients.join(',')});
+  const result = await f.send({config: routed, fetch: async (_url, options) => {
+    sent.push(JSON.parse(options.body)); return Response.json({id: `live-${sent.length}`});
+  }});
+  assert.equal(result.sent, 3);
+  assert.equal(sent.filter(body => JSON.stringify(body.to) === JSON.stringify(['client.a@example.invalid'])).length, 2);
+  assert.equal(sent.filter(body => JSON.stringify(body.to) === JSON.stringify(recipients)).length, 1);
+  assert.ok(sent.every(body => !body.cc && !body.bcc));
+  assert.equal(f.get('shop').recipient, 'shop@example.invalid');
+  const status = await notificationStatus(f.repo, routed, {readStore: async () => f.store});
+  assert.deepEqual(status.shopRecipients, recipients);
+  assert.equal(status.shopRecipient, 'shop@example.invalid');
+  assert.deepEqual(status.testRecipients, []);
+  assert.deepEqual((await notificationStatus(f.repo, config, {readStore: async () => f.store})).shopRecipients, ['shop@example.invalid']);
+});
+
+test('invalid shop routing stops before claims even with a valid test override', async t => {
+  const f = fixture(t); let calls = 0;
+  const routed = notificationConfiguration({...env, MAIL_SHOP_RECIPIENTS: 'first@example.invalid,', MAIL_TEST_RECIPIENT: 'test@example.invalid'});
+  const result = await f.send({config: routed, fetch: async () => {calls++; throw new Error('must not send');}});
+  assert.equal(result.claimed, 0); assert.equal(calls, 0); assert.equal(f.get().attempts, 0);
+});
+
+test('explicit test routing remains the sole recipient override for both audiences when shop recipients are configured', async t => {
+  const f = fixture(t, 0), sent = [];
+  f.insert('client', {contents: lifecycle(f, 'client')});
+  f.insert('shop', {contents: lifecycle(f, 'shop'), recipient: 'shop@example.invalid'});
+  const routed = notificationConfiguration({...env, MAIL_SHOP_RECIPIENTS: 'admin@example.invalid', MAIL_TEST_RECIPIENTS: 'test@example.invalid'});
+  assert.equal((await f.send({config: routed, fetch: async (_url, options) => {
+    sent.push(JSON.parse(options.body)); return Response.json({id: `test-${sent.length}`});
+  }})).sent, 2);
+  assert.ok(sent.every(body => JSON.stringify(body.to) === JSON.stringify(['test@example.invalid']) && !body.cc && !body.bcc));
+});
+
 test('CSV test routing normalizes a bounded distinct list and preserves the legacy address when both are set', () => {
   const expected = ['first@example.invalid', 'second@example.invalid'];
   for (const patch of [

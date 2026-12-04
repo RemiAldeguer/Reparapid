@@ -50,6 +50,31 @@ try {
  }
  $multiStatus=$multiService->status();expect($multiStatus['testRecipients']===['test@example.invalid','second@example.invalid']&&$multiStatus['testRecipient']==='test@example.invalid','status exposes full test routing with legacy field');
  expect($service->status()['testRecipients']===['test@example.invalid'],'legacy scalar status remains compatible');
+ $shopAddresses=['admin-one@example.invalid','admin-two@example.invalid','admin-three@example.invalid'];
+ $normalEnv=['RESEND_API_KEY'=>'synthetic-mail-test','MAIL_FROM'=>'RépaRapid <atelier@example.invalid>','APP_ORIGIN'=>'https://reparapid.example.invalid'];
+ $shopEnv=[...$normalEnv,'MAIL_SHOP_RECIPIENTS'=>implode(',',$shopAddresses)];
+ foreach([
+  ['normal',$shopEnv,null,['client@example.invalid'],$shopAddresses],
+  ['test-list',[...$shopEnv,'MAIL_TEST_RECIPIENTS'=>'test-one@example.invalid,test-two@example.invalid,test-three@example.invalid'],null,['test-one@example.invalid','test-two@example.invalid','test-three@example.invalid'],['test-one@example.invalid','test-two@example.invalid','test-three@example.invalid']],
+  ['test-legacy',[...$shopEnv,'MAIL_TEST_RECIPIENT'=>'test@example.invalid'],null,['test@example.invalid'],['test@example.invalid']],
+  ['contact-default',$normalEnv,null,['client@example.invalid'],['shop@example.invalid']],
+  ['tenant',[...$shopEnv,'MAIL_TEST_RECIPIENTS'=>'test-one@example.invalid,test-two@example.invalid'], $key,['client@example.invalid'],['shop@example.invalid']],
+ ] as [$case,$environment,$scope,$clientTo,$shopTo]){
+  $calls=[];$pdo->prepare('DELETE FROM rp_repair_notifications WHERE workshop_id=?')->execute([$key]);
+  $caseConfig=notificationConfiguration($environment,$scope);$caseService=new NotificationService($pdo,$caseConfig,$key,$transport,$clock);
+  $pdo->beginTransaction();$caseService->enqueue($before,$store);$pdo->commit();
+  if($case==='normal')foreach(['bad','admin@example.invalid,',' '] as $invalidCSV){
+   $invalidShop=new NotificationService($pdo,notificationConfiguration([...$shopEnv,'MAIL_SHOP_RECIPIENTS'=>$invalidCSV,'MAIL_TEST_RECIPIENT'=>'test@example.invalid']),$key,$transport,$clock);
+   $different=$store;$different['revision']=99;$pdo->beginTransaction();expect($invalidShop->enqueue($before,$different)===0,'invalid shop routing cannot enqueue even in test mode');$pdo->commit();
+   expect($invalidShop->deliver($read)['claimed']===0&&count($calls)===0&&$count()===2,'invalid shop routing cannot claim or fall back');
+  }
+  expect($caseService->deliver($read)['sent']===2&&count($calls)===2,$case.' delivers client and shop messages');
+  foreach($calls as $call){$audience=str_ends_with($call['headers']['Idempotency-Key'],':shop')?'shop':'client';expect($call['body']['to']===($audience==='shop'?$shopTo:$clientTo),$case.' routes audiences separately');expect(!isset($call['body']['cc'])&&!isset($call['body']['bcc']),'no administrative CC or BCC on customer messages');}
+  $caseStatus=$caseService->status();expect($caseStatus['shopRecipient']==='shop@example.invalid'&&!$caseStatus['shopRecipientMissing'],'business shop contact remains ownership anchor');
+  expect($caseStatus['shopRecipients']===($scope===null&&isset($environment['MAIL_SHOP_RECIPIENTS'])?$shopAddresses:['shop@example.invalid']),'status exposes configured or business shop recipients');
+  foreach($caseStatus['recent'] as $recent)expect($recent['to']===($recent['audience']==='shop'?'shop@example.invalid':'client@example.invalid'),'outbox retains original ownership recipients');
+ }
+
  $calls=[];$pdo->prepare('DELETE FROM rp_repair_notifications WHERE workshop_id=?')->execute([$key]);
  $pdo->beginTransaction();$service->enqueue($before,$store);$pdo->commit();
  try{$service->updatePreferences(['enabled'=>false],static fn()=>throw new NotificationError(401,'revoked'));throw new RuntimeException('revoked guard accepted');}catch(NotificationError $e){expect($e->status===401,'revoked guard status');}
@@ -73,7 +98,7 @@ try {
  $result=$retryService->deliver($read,1);$retryRow=$row();expect($result['pending']===1&&(int)$retryRow['attempts']===1&&(int)$retryRow['next_attempt_at']===$now+60000,'persistent bounded retry');
  $now+=60000;$responseStatus=200;$retryService->deliver($read,2);expect($retryCalls[0]['headers']['Idempotency-Key']===$retryCalls[1]['headers']['Idempotency-Key'],'retry reuses stable key');
  $status=$retryService->status();expect($status['counts']['sent']===2,'queue finished after retry');
- echo json_encode(['ok'=>true,'driver'=>$pdo->getAttribute(PDO::ATTR_DRIVER_NAME),'scenarios'=>['atomic enqueue','deduplication','test routing','multiple test recipients','invalid routing blocks delivery','revoked guard','pause cancellation','revision race','ownership cancellation','retry idempotency']],JSON_THROW_ON_ERROR);
+ echo json_encode(['ok'=>true,'driver'=>$pdo->getAttribute(PDO::ATTR_DRIVER_NAME),'scenarios'=>['atomic enqueue','deduplication','test routing','multiple test recipients','invalid routing blocks delivery','shop-client separation','shop defaults','test precedence','invalid shop routing','tenant shop isolation','revoked guard','pause cancellation','revision race','ownership cancellation','retry idempotency']],JSON_THROW_ON_ERROR);
 } finally {
  if($pdo->inTransaction())$pdo->rollBack();
  foreach(['rp_repair_notifications','rp_notification_preferences','rp_notification_settings','rp_workshop'] as $table){$q=$pdo->prepare('DELETE FROM '.$table.' WHERE workshop_id=?');$q->execute([$key]);}

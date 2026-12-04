@@ -6,6 +6,14 @@ Validation initiale de l’import le **12 octobre 2026**, avec Node **24.19.0** 
 
 Documentation mise à jour le **4 décembre 2026** ; les résultats ci-dessous restent rattachés à leur date de vérification. Pour la reprise détaillée, lire [CONTEXTE_PROJET.md](CONTEXTE_PROJET.md).
 
+## Séparation des e-mails clients et magasin — 4 décembre 2026
+
+**891 tests (814 Node/domaine/API et 77 Worker)** réussissent sans échec ni test ignoré. Les tests reproduits rouges puis verts couvrent le CSV magasin strict, les deux audiences, le client legacy, les priorités du mode test, les adresses effectives du DTO, la confidentialité et l’isolation. Le nom importé du magasin principal est corrigé lors de la projection et du rendu V2/legacy, sans toucher les noms personnalisés/ateliers distincts ou les données persistées. Les 22 premiers échecs API venaient de l’interdiction d’écouter sur localhost dans le bac à sable ; la suite complète avec les permissions adaptées est verte, sans affaiblissement des assertions.
+
+La recette PHP/MySQL complète passe **26/26 suites**, aucune ignorée, avec matrice différentielle Node/PHP et données fictives. Serveur dédié arrêté et datadir temporaire supprimé. TypeScript et build isolé de 147 modules réussissent (Vite : 1 min 29 s). Audit des 151 pages / 180 fichiers publics : aucun problème, 151 URL de sitemap et 138 liens `llms.txt` préservés.
+
+Recette CUA locale : bandeau **Destinataires séparés**, client sans copie magasin, deux boîtes magasin fictives, absence de mode test et mise en page lisible à **1280 et 320 px**, largeur de défilement identique au viewport et aucun message console d’erreur/alerte. Déconnexion, fermeture de l’onglet, restauration du viewport, arrêt du serveur et suppression de la base confirmés. Le transport extérieur est explicitement refusé ; aucun e-mail réel demandé. Publication/configuration OVH à contrôler après ces validations.
+
 ## Notifications de test à plusieurs destinataires — 4 décembre 2026
 
 **881 tests (805 Node/domaine/API et 76 Worker)** réussissent sans échec ni test ignoré. La recette PHP/MySQL complète passe **26/26 suites**, avec données fictives et un serveur temporaire arrêté/supprimé après exécution. TypeScript et build isolé de 147 modules réussissent ; Vite termine en 1 min 35 s. Les contrôles RED puis GREEN couvrent la liste CSV, normalisation/doublons/limites, conflits et types invalides, refus sans claim ni appel fournisseur, livraison simulée des deux audiences uniquement aux deux boîtes, absence de CC/BCC/client ajouté, isolation des ateliers et confidentialité des DTO. Le scalaire historique et les gardes de pause/propriété/préférences/CAS/retry restent couverts. Les adresses de la recette sont fictives et aucun fournisseur réel n’est appelé par ces tests.

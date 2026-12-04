@@ -173,7 +173,7 @@ export function repairNotifications(before, after, { origin, workshopId, now = D
     if (!newStage || events.some(event => !Object.hasOwn(eventLabels, event))) throw new Error('Statut de réparation inconnu.');
     const common = {
       clientName: client.name,
-      workshopName: after.settings.workshop,
+      workshopName: notificationWorkshopName(after.settings.workshop, workshopId),
       consoleName: `${console.brand} ${console.model}`.trim(),
       consoleCode: console.code,
       repairCode: repair.code,
@@ -208,9 +208,14 @@ export function repairNotifications(before, after, { origin, workshopId, now = D
 
 const line = value => String(value ?? '').replace(/[\u0000-\u001f\u007f]+/g, ' ').trim();
 
+// Rebrand only the imported root default; tenant and custom names remain theirs.
+function notificationWorkshopName(name, workshopId) {
+  return workshopId == null && line(name) === 'La Clinique Rétro' ? 'RépaRapid · Maxxi Games' : name;
+}
+
 function renderLifecycleNotification(payload) {
   const {audience, eventType, eventLabel} = notificationMetadata(payload);
-  const workshopName = line(payload.workshopName), consoleName = line(payload.consoleName);
+  const consoleName = line(payload.consoleName);
   const clientName = line(payload.clientName), consoleCode = line(payload.consoleCode), repairCode = line(payload.repairCode);
   let url;
   try {url = new URL(payload.portalUrl);} catch {throw new Error('Lien de suivi invalide.');}
@@ -219,6 +224,7 @@ function renderLifecycleNotification(payload) {
   let expectedURL;
   try {expectedURL = portalURL(url.origin, url.searchParams.get('atelier') || undefined, repairId);} catch {throw new Error('Lien de suivi invalide.');}
   if (expectedURL !== url.href) throw new Error('Lien de suivi invalide.');
+  const workshopName = line(notificationWorkshopName(payload.workshopName, url.searchParams.get('atelier')));
   const decision = {repair: 'La réparation proposée est acceptée.', return: 'Le retour de la console est demandé.', buyback: 'Le rachat pour pièces proposé est accepté.'};
   const descriptions = {
     created: payload.newStage === REPAIR_STAGE_LABELS['attente-envoi']
@@ -265,13 +271,14 @@ function renderLifecycleNotification(payload) {
 export function renderRepairNotification(payload) {
   if (payload?.version !== undefined) return renderLifecycleNotification(payload);
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) throw new Error('Message de notification invalide.');
-  const { clientName, workshopName, consoleName, consoleCode, repairCode, oldStage, newStage } =
+  const { clientName, workshopName: storedWorkshopName, consoleName, consoleCode, repairCode, oldStage, newStage } =
     Object.fromEntries(['clientName', 'workshopName', 'consoleName', 'consoleCode', 'repairCode', 'oldStage', 'newStage']
       .map(key => [key, line(payload[key])]));
   let url;
   try { url = new URL(payload.portalUrl); } catch { throw new Error('Lien de suivi invalide.'); }
   if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password ||
       portalURL(url.origin, url.searchParams.get('atelier') || undefined) !== url.href) throw new Error('Lien de suivi invalide.');
+  const workshopName = notificationWorkshopName(storedWorkshopName, url.searchParams.get('atelier'));
   const portalUrl = url.href;
   const subject = `${workshopName} · ${consoleName} : ${newStage}`;
   const text = [

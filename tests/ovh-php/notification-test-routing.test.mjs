@@ -24,3 +24,18 @@ test('PHP root test-routing configuration is ignored outside the root workshop',
   const value=configuration(changes,'11111111-2222-4333-8444-555555555555');assert.equal(value.configured,true);assert.deepEqual(value.testRecipients,[]);assert.equal(value.testRecipient,'');
  }
 });
+test('PHP shop CSV is root-only and uses the same strict normalized recipient-list contract',()=>{
+ for(const [changes,expected]of [[{},[]],[{MAIL_SHOP_RECIPIENTS:''},[]],[{MAIL_SHOP_RECIPIENTS:` ${first.toUpperCase()},${second},third@example.invalid,${first}`},[first,second,'third@example.invalid']],[{MAIL_SHOP_RECIPIENTS:Array(8).fill(first).join(',')},[first]],[{MAIL_SHOP_RECIPIENTS:Array.from({length:5},(_,i)=>`admin${i}@example.invalid`).join(',')},Array.from({length:5},(_,i)=>`admin${i}@example.invalid`)],[{MAIL_SHOP_RECIPIENTS:' '.repeat(4096-first.length)+first},[first]]]){
+  const value=configuration(changes);assert.equal(value.configured,true);assert.deepEqual(value.shopRecipients,expected);
+  const tenant=configuration(changes,'11111111-2222-4333-8444-555555555555');assert.equal(tenant.configured,true);assert.deepEqual(tenant.shopRecipients,[]);
+ }
+});
+test('PHP invalid shop routing stops the service even in test mode and preserves error precedence',()=>{
+ const issue='La liste des destinataires du magasin est invalide.';
+ for(const bad of [' ',null,[],false,`${first},`,`${first},,${second}`,`Name <${first}>`,`${first}\n`,`${first}\u0000`,' '.repeat(4097),Array.from({length:6},(_,i)=>`admin${i}@example.invalid`).join(',')]){
+  const value=configuration({MAIL_SHOP_RECIPIENTS:bad,MAIL_TEST_RECIPIENT:first});assert.equal(value.configured,false);assert.equal(value.serviceConfigured,true);assert.equal(value.issue,issue);assert.deepEqual(value.shopRecipients,[]);assert.deepEqual(value.testRecipients,[first]);
+  const tenant=configuration({MAIL_SHOP_RECIPIENTS:bad},'11111111-2222-4333-8444-555555555555');assert.equal(tenant.configured,true);assert.deepEqual(tenant.shopRecipients,[]);
+ }
+ const invalidTest=configuration({MAIL_SHOP_RECIPIENTS:'bad',MAIL_TEST_RECIPIENT:'bad'});assert.equal(invalidTest.issue,'L’adresse de redirection des e-mails de test est invalide.');
+ const missingKey=configuration({MAIL_SHOP_RECIPIENTS:'bad',RESEND_API_KEY:''});assert.equal(missingKey.issue,issue);
+});

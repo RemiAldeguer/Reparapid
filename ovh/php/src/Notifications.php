@@ -67,30 +67,40 @@ function notificationOrigin(string $input,bool $localOnlyHttp=false): string {
     $port=$url['port']??null;
     return $scheme.'://'.$host.($port!==null&&!(($scheme==='https'&&$port===443)||($scheme==='http'&&$port===80))?':'.$port:'');
 }
+function notificationRoutingRecipient(mixed $raw): string {
+    return is_string($raw)&&preg_match('//u',$raw)===1&&!preg_match('/[\x00-\x1f\x7f]/',$raw)?notificationRecipient($raw):'';
+}
+function notificationRecipientCSV(mixed $raw): ?array {
+    if(!is_string($raw)||preg_match('//u',$raw)!==1||notificationStringLength($raw)>4096||preg_match('/[\x00-\x1f\x7f]/',$raw))return null;
+    $recipients=[];
+    foreach(explode(',',$raw) as $part){
+        $recipient=notificationRoutingRecipient($part);if($recipient==='')return null;
+        if(!in_array($recipient,$recipients,true))$recipients[]=$recipient;
+        if(count($recipients)>5)return null;
+    }
+    return $recipients;
+}
 /** Test routing belongs only to the public shop; malformed routing never restores real recipients. */
 function notificationTestRouting(array $env,?string $workshopId): array {
     $empty=['testRecipient'=>'','testRecipients'=>[],'issue'=>''];
     if($workshopId!==null)return $empty;
     $singleRequested=array_key_exists('MAIL_TEST_RECIPIENT',$env)&&$env['MAIL_TEST_RECIPIENT']!=='';
     $multipleRequested=array_key_exists('MAIL_TEST_RECIPIENTS',$env)&&$env['MAIL_TEST_RECIPIENTS']!=='';
-    $address=static function(mixed $raw): string {
-        return is_string($raw)&&preg_match('//u',$raw)===1&&!preg_match('/[\x00-\x1f\x7f]/',$raw)?notificationRecipient($raw):'';
-    };
-    $single=$singleRequested?$address($env['MAIL_TEST_RECIPIENT']):'';
+    $single=$singleRequested?notificationRoutingRecipient($env['MAIL_TEST_RECIPIENT']):'';
     if($singleRequested&&$single==='')return [...$empty,'issue'=>'L’adresse de redirection des e-mails de test est invalide.'];
     $recipients=$singleRequested?[$single]:[];
     if($multipleRequested){
-        $raw=$env['MAIL_TEST_RECIPIENTS'];$invalid='La liste de redirection des e-mails de test est invalide.';
-        if(!is_string($raw)||preg_match('//u',$raw)!==1||notificationStringLength($raw)>4096||preg_match('/[\x00-\x1f\x7f]/',$raw))return [...$empty,'issue'=>$invalid];
-        $recipients=[];
-        foreach(explode(',',$raw) as $part){
-            $recipient=$address($part);if($recipient==='')return [...$empty,'issue'=>$invalid];
-            if(!in_array($recipient,$recipients,true))$recipients[]=$recipient;
-            if(count($recipients)>5)return [...$empty,'issue'=>$invalid];
-        }
+        $recipients=notificationRecipientCSV($env['MAIL_TEST_RECIPIENTS']);
+        if($recipients===null)return [...$empty,'issue'=>'La liste de redirection des e-mails de test est invalide.'];
         if($singleRequested&&!in_array($single,$recipients,true))return [...$empty,'issue'=>'Les adresses de redirection des e-mails de test sont incompatibles.'];
     }
     return ['testRecipient'=>$recipients[0]??'','testRecipients'=>$recipients,'issue'=>''];
+}
+function notificationShopRouting(array $env,?string $workshopId): array {
+    $empty=['shopRecipients'=>[],'issue'=>''];
+    if($workshopId!==null||!array_key_exists('MAIL_SHOP_RECIPIENTS',$env)||$env['MAIL_SHOP_RECIPIENTS']==='')return $empty;
+    $recipients=notificationRecipientCSV($env['MAIL_SHOP_RECIPIENTS']);
+    return $recipients===null?[...$empty,'issue'=>'La liste des destinataires du magasin est invalide.']:['shopRecipients'=>$recipients,'issue'=>''];
 }
 function notificationConfiguration(array $env=[],?string $workshopId=null): array {
     $value=static fn($input)=>is_string($input)?notificationTrim($input):'';
@@ -101,8 +111,8 @@ function notificationConfiguration(array $env=[],?string $workshopId=null): arra
     elseif(!$from)$serviceIssue='L’adresse d’expédition reste à configurer avec un domaine vérifié.';
     elseif($rawReply!==''&&!$reply)$serviceIssue='L’adresse de réponse est invalide.';
     elseif(!$origin)$serviceIssue='L’adresse de l’espace client reste à configurer.';
-    $routing=notificationTestRouting($env,$workshopId);$issue=$routing['issue']?:$serviceIssue;
-    return ['configured'=>$issue==='','serviceConfigured'=>$serviceIssue==='','provider'=>'resend','from'=>$from,'replyTo'=>$reply,'portalOrigin'=>$origin,'issue'=>$issue,'apiKey'=>$apiKey,'testRecipient'=>$routing['testRecipient'],'testRecipients'=>$routing['testRecipients']];
+    $routing=notificationTestRouting($env,$workshopId);$shopRouting=notificationShopRouting($env,$workshopId);$issue=$routing['issue']?:($shopRouting['issue']?:$serviceIssue);
+    return ['configured'=>$issue==='','serviceConfigured'=>$serviceIssue==='','provider'=>'resend','from'=>$from,'replyTo'=>$reply,'portalOrigin'=>$origin,'issue'=>$issue,'apiKey'=>$apiKey,'testRecipient'=>$routing['testRecipient'],'testRecipients'=>$routing['testRecipients'],'shopRecipients'=>$shopRouting['shopRecipients']];
 }
 function notificationMetadata(array $payload): array {
     if(!array_key_exists('version',$payload)){
@@ -152,7 +162,7 @@ function repairNotifications(array $before,array $after,array $options): array {
         $oldStage=($old['stage']??null)==='a-commander'?'attente-pieces':($old['stage']??'');$newStage=$repair['stage']==='a-commander'?'attente-pieces':$repair['stage'];
         if(!isset(REPAIR_STAGE_LABELS[$newStage]))throw new NotificationError(400,'Statut de réparation inconnu.');
         foreach($events as $event)if(!is_string($event)||!notificationEventLabel($event))throw new NotificationError(400,'Statut de réparation inconnu.');
-        $common=['clientName'=>$client['name'],'workshopName'=>$after['settings']['workshop'],'consoleName'=>trim($console['brand'].' '.$console['model']),'consoleCode'=>$console['code'],'repairCode'=>$repair['code'],'oldStage'=>REPAIR_STAGE_LABELS[$oldStage]??'','newStage'=>REPAIR_STAGE_LABELS[$newStage]];
+        $common=['clientName'=>$client['name'],'workshopName'=>notificationWorkshopName($after['settings']['workshop'],$workshopId===null),'consoleName'=>trim($console['brand'].' '.$console['model']),'consoleCode'=>$console['code'],'repairCode'=>$repair['code'],'oldStage'=>REPAIR_STAGE_LABELS[$oldStage]??'','newStage'=>REPAIR_STAGE_LABELS[$newStage]];
         foreach($events as $event)foreach(['client','shop'] as $audience){
             $recipient=notificationRecipient($audience==='client'?($client['email']??null):($after['settings']['publicIntake']['email']??null));if(!$recipient)continue;
             $payload=['version'=>2,'audience'=>$audience,'eventType'=>$event,...$common,'portalUrl'=>$audience==='client'?$clientUrl:notificationPortalURL($options['origin'],$workshopId,$repair['id'])];
@@ -167,6 +177,7 @@ function repairNotifications(array $before,array $after,array $options): array {
     return $rows;
 }
 function notificationLine(mixed $value): string {return notificationTrim(preg_replace('/[\x00-\x1f\x7f]+/u',' ',is_scalar($value)?(string)$value:''));}
+function notificationWorkshopName(mixed $name,bool $root): mixed {return $root&&notificationLine($name)==='La Clinique Rétro'?'RépaRapid · Maxxi Games':$name;}
 function notificationEsc(mixed $value): string {return htmlspecialchars(notificationLine($value),ENT_QUOTES|ENT_SUBSTITUTE|ENT_HTML5,'UTF-8');}
 function notificationValidatedURL(string $input,string $audience): array {
     $url=parse_url($input);if(!$url||!isset($url['scheme'],$url['host'])||isset($url['user'])||isset($url['pass'])||!in_array($url['path']??'',['','/'],true))throw new NotificationError(400,'Lien de suivi invalide.');
@@ -183,6 +194,7 @@ function renderRepairNotification(array $payload): array {
     $metadata=notificationMetadata($payload);$audience=$metadata['audience'];$event=$metadata['eventType'];$label=notificationLine($metadata['eventLabel']);
     $message=[];foreach(['workshopName','consoleName','clientName','consoleCode','repairCode','oldStage','newStage'] as $field)$message[$field]=notificationLine($payload[$field]??'');
     $url=notificationValidatedURL(is_string($payload['portalUrl']??null)?$payload['portalUrl']:'',$audience);
+    $message['workshopName']=notificationWorkshopName($message['workshopName'],$url['root']);
     if(!array_key_exists('version',$payload)){
         $subject=$message['workshopName'].' · '.$message['consoleName'].' : '.$message['newStage'];
         $text=implode("\n",['Bonjour '.$message['clientName'].',','','Le statut de la réparation de votre '.$message['consoleName'].' ('.$message['consoleCode'].') a changé.','Dossier : '.$message['repairCode'],'Ancien statut : '.$message['oldStage'],'Nouveau statut : '.$message['newStage'],'','Consultez le suivi de vos consoles dans votre espace client : '.$url['href'],'Si vous ne disposez pas encore d’un accès, contactez l’atelier.','','À bientôt,','L’équipe de '.$message['workshopName']]);
@@ -198,7 +210,7 @@ function renderRepairNotification(array $payload): array {
     if(array_key_exists($event,REPAIR_STAGE_LABELS))$lines[]='Nouveau statut : '.$label;
     $lines[]=$description;if($tracking!=='')$lines[]=$tracking;
     array_push($lines,'',$action.' : '.$url['href'],'','L’équipe de '.$message['workshopName']);
-    return ['subject'=>$subject,'text'=>implode("\n",$lines),'html'=>notificationEmail([...$message,...$payload,'subject'=>$subject,'greeting'=>$greeting,'eventLabel'=>$label,'description'=>$description,'audience'=>$audience,'tracking'=>$tracking,'url'=>$url,'eventType'=>$event])];
+    return ['subject'=>$subject,'text'=>implode("\n",$lines),'html'=>notificationEmail([...$message,...$payload,'workshopName'=>$message['workshopName'],'subject'=>$subject,'greeting'=>$greeting,'eventLabel'=>$label,'description'=>$description,'audience'=>$audience,'tracking'=>$tracking,'url'=>$url,'eventType'=>$event])];
 }
 function notificationDescription(string $event,array $payload): string {
     if(str_starts_with($event,'delivery-')&&!in_array($payload['deliveryMethod']??null,['pickup','shipping'],true))throw new NotificationError(400,'Message de récupération invalide.');
@@ -369,7 +381,10 @@ final class NotificationService {
                 $counts['cancelled']+=$this->cancelDisabled();$this->query("UPDATE rp_repair_notifications SET claim_token='',lease_until=0 WHERE workshop_id=? AND id=? AND claim_token=? AND status='pending'",[$this->workshopKey,$row['id'],$row['claim_token']]);break;
             }
             $row['attempts']=(int)$row['attempts']+1;
-            $body=['from'=>$this->config['from'],'to'=>($this->config['testRecipients']??[])?:[($this->config['testRecipient']??'')?:$row['recipient']],'subject'=>$message['subject'],'html'=>$message['html'],'text'=>$message['text']];if($this->config['replyTo'])$body['reply_to']=$this->config['replyTo'];
+            $testRecipients=($this->config['testRecipients']??[])?:(!empty($this->config['testRecipient'])?[$this->config['testRecipient']]:[]);
+            $shopRecipients=$this->config['shopRecipients']??[];
+            $to=$testRecipients?:((notificationMetadata($payload)['audience']==='shop'&&$shopRecipients)?$shopRecipients:[$row['recipient']]);
+            $body=['from'=>$this->config['from'],'to'=>$to,'subject'=>$message['subject'],'html'=>$message['html'],'text'=>$message['text']];if($this->config['replyTo'])$body['reply_to']=$this->config['replyTo'];
             try{
                 $response=($this->transport)(['url'=>'https://api.resend.com/emails','headers'=>['Content-Type'=>'application/json','Authorization'=>'Bearer '.$this->config['apiKey'],'Idempotency-Key'=>$row['id']],'body'=>$body]);
                 $status=(int)($response['status']??0);$data=$response['data']??null;
@@ -399,7 +414,7 @@ final class NotificationService {
         }
         if($readStore!==null)$store=$readStore();else{$row=$this->query('SELECT data FROM rp_workshop WHERE workshop_id=?',[$this->workshopKey])->fetch(PDO::FETCH_ASSOC);try{$store=json_decode($row['data']??'{}',true,512,JSON_THROW_ON_ERROR);}catch(Throwable){$store=[];}}
         $shop=notificationRecipient($store['settings']['publicIntake']['email']??null);
-        return ['configured'=>(bool)($this->config['configured']??false),'provider'=>'resend','sender'=>$this->config['from']??'','replyTo'=>$this->config['replyTo']??'','issue'=>$this->config['issue']??'','enabled'=>$state['enabled'],'counts'=>$counts,'testRecipient'=>$this->config['testRecipient']??'','testRecipients'=>($this->config['testRecipients']??[])?:(!empty($this->config['testRecipient'])?[$this->config['testRecipient']]:[]),'events'=>notificationEvents(),'preferences'=>$state['preferences'],'shopRecipient'=>$shop,'shopRecipientMissing'=>$shop==='','recent'=>$recent];
+        return ['configured'=>(bool)($this->config['configured']??false),'provider'=>'resend','sender'=>$this->config['from']??'','replyTo'=>$this->config['replyTo']??'','issue'=>$this->config['issue']??'','enabled'=>$state['enabled'],'counts'=>$counts,'testRecipient'=>$this->config['testRecipient']??'','testRecipients'=>($this->config['testRecipients']??[])?:(!empty($this->config['testRecipient'])?[$this->config['testRecipient']]:[]),'events'=>notificationEvents(),'preferences'=>$state['preferences'],'shopRecipient'=>$shop,'shopRecipients'=>($this->config['shopRecipients']??[])?:($shop!==''?[$shop]:[]),'shopRecipientMissing'=>$shop==='','recent'=>$recent];
     }
     public function updatePreferences(array $body,callable $guard,?callable $readStore=null): array {
         if(!$body||array_diff(array_keys($body),['enabled','preferences'])||array_key_exists('enabled',$body)&&!is_bool($body['enabled']))throw new NotificationError(400,'Activation des notifications invalide.');
