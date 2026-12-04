@@ -4,7 +4,29 @@ Copie indépendante créée le 12 octobre 2026. Les recettes de la vitrine Répa
 
 Validation initiale de l’import le **12 octobre 2026**, avec Node **24.19.0** : `npm ci`, compilation TypeScript/Vite et **434 tests réussis** (393 Node/domaine/API et 41 Cloudflare). Ce résultat décrit la copie avant le nouveau parcours public. Les tests API utilisent des serveurs temporaires et l’accès aux sockets locaux.
 
-Documentation mise à jour le **3 décembre 2026** ; les résultats ci-dessous restent rattachés à leur date de vérification. Pour la reprise détaillée, lire [CONTEXTE_PROJET.md](CONTEXTE_PROJET.md).
+Documentation mise à jour le **4 décembre 2026** ; les résultats ci-dessous restent rattachés à leur date de vérification. Pour la reprise détaillée, lire [CONTEXTE_PROJET.md](CONTEXTE_PROJET.md).
+
+## Bascule de production OVH — 4 décembre 2026
+
+Le nouveau site PHP/MySQL remplace WordPress sur **https://reparapid.fr**. Le paquet initial de **325 fichiers** a été contrôlé à distance ; les correctifs de publication du bootstrap CLI et de la réponse PHP sont vérifiés séparément. Après gel et drainage de la source Cloudflare, l’export final a été importé transactionnellement puis relu : contenu exact et révisions des ateliers, comptes et hachages, préférences, payloads, statuts et tentatives d’e-mail conservés ; sessions, limites et claims temporaires exclus. La cible OVH a été ouverte aux écritures après cette comparaison. Aucun compte réel réinitialisé et aucun nouveau dossier fictif créé en production pour cette validation.
+
+L’accueil et l’API publique répondent 200 ; les routes privées anonymes contrôlées répondent 401 `no-store`. `www` redirige en 308. Un contrôle HTTP/2 avec décompression a reproduit une erreur de protocole liée au `Content-Length` manuel non aligné sur la compression OVH. Après retrait de cet en-tête applicatif, GET compressé et HEAD réussissent ; le HTML décompressé a le SHA-256 du build. L’audit live valide **444/444 entrées d’assets par taille et SHA-256** : 300 directes et 144 via leur canonique après redirection. Les **604/604 formes de redirection** répondent 308 avec la destination exacte. Leur union contient **904 URL** ; les 144 entrées communes sont des alias `index.html`, pour lesquels le routeur privilégie la redirection. Cinq contrôles supplémentaires HTTP/2 avec gzip — accueil, script de recherche, JavaScript principal, CSS et catalogue de guides — répondent 200 sans erreur curl, avec le hash décompressé attendu et sans `Content-Length` applicatif.
+
+Les **18/18 contrôles de confidentialité** passent : huit API anonymes en 401 `no-store`, neuf chemins privés en 403/404 et une URL réellement inconnue en 404, sans redirection générique vers l’accueil. L’audit effectue 931 GET, au plus quatre à la fois, sans session, cookie ni mutation. Les résultats agrégés seuls sont documentés ; le rapport détaillé reste privé.
+
+La recette navigateur vérifie l’accueil chargé, le refus des cookies, la sélection d’une PS5 conduisant à l’étape 2 du formulaire et l’affichage de la connexion ; aucun message d’erreur console observé. Elle ne constitue pas une nouvelle connexion authentifiée avec un mot de passe de production : la conservation des empreintes est établie par la comparaison post-import. Les tests ciblés d’outils de migration, de redirection Cloudflare, d’émission PHP et des frontières HTTP réussissent ; les nombres des suites complètes antérieures restent attachés à leur date. Six tests ciblés de transfert et huit tests de redirection réussissent. Le test natif du frontcontroller réussit aussi : GET/HEAD, fichiers privés, Host/www, origine, type et taille du corps, erreurs API neutralisées. Un premier processus local bloqué a été arrêté ; le passage original a ensuite réussi sous une échéance de 18 secondes, sans blocage reproduit.
+
+L’ancien Worker est retiré du service applicatif et sa redirection est déployée sur 100 % du trafic : accueil et URL de guide avec paramètres en 308 vers reparapid.fr ; `/api/store` en 410 `no-store`. Le code n’accède plus à la D1 ; les assets et le CRON sont retirés de la configuration, tandis que le binding et la base source restent conservés. Les tests ciblés de `cloudflare/migration-redirect.mjs` couvrent aussi HEAD, les chemins `//`, le port, les identifiants d’URL, l’absence de lecture du corps et les invocations planifiées inertes.
+
+L’archive finale WordPress a été prise sous maintenance, avec sortie tar sans modification pendant la lecture. SHA-256 et CRC gzip jusqu’à EOF vérifiés ; chemins sans traversée et fichiers attendus présents. Un lien symbolique est conservé comme métadonnée sans être suivi. WordPress complet est isolé hors du chemin publié ; les DNS du domaine principal, de `www` et les MX restent inchangés. Aucun contenu de configuration ni donnée client n’est exposé par ces contrôles.
+
+**Limites actuelles :** les envois OVH restent désactivés, faute de clé Resend et d’expéditeur ; le destinataire privé de test est préservé. Analytics/Clarity restent sans identifiant actif. Cette recette de publication ne prouve ni réception d’e-mail, paiement, expédition ni parcours complet sur un nouveau dossier réel. Après des écritures OVH, tout retour arrière exige gel, sauvegarde et rapprochement des nouvelles données avant une reprise de la source.
+
+## Connexion MySQL compatible avec OVH — 4 décembre 2026
+
+À la demande explicite de l’utilisateur, le mode privé `database.tlsMode=encrypted` permet TLS sans vérifier l’identité du certificat. `verify-full` reste le défaut ; les autres règles de DSN, fichier CA, sessions, CSRF et isolation sont conservées. La régression est d’abord reproduite puis le mode ajouté. **19/19 suites PHP/MySQL**, aucun échec ni test ignoré, et **neuf contrôles TLS locaux** réussissent. Les quatre contrôles stricts précédents restent actifs ; les cas ajoutés prouvent le chiffrement avec une chaîne non approuvée ou un nom différent et le refus d’un serveur sans TLS. Une fixture de protocole observe une connexion et **zéro octet client d’authentification** lorsque `CLIENT_SSL` est absent, après fermeture effective des sockets. Serveurs, certificats et données de test sont temporaires et nettoyés.
+
+Le nouveau paquet transféré sur OVH présente **325 fichiers conformes** au manifeste ; les **18 fichiers PHP** passent le contrôle syntaxique de PHP 8.4.28. Son plan de connexion demande TLS et désactive seulement la vérification du certificat en mode explicite, sans tentative SQL pendant ce contrôle. L’audit des dépendances du 4 décembre retourne **zéro vulnérabilité déclarée**. Aucun nouvel envoi réel ni transfert de données clients de production ne découle de ces vérifications.
 
 ## Recette du port PHP/MySQL OVH — 3 décembre 2026
 
@@ -581,11 +603,11 @@ Navigateur intégré et serveur Node avec SQLite en mémoire et données fictive
 
 L’action Imprimer / Enregistrer en PDF s’appuie sur le dialogue du navigateur. La validation de l’aperçu et de cette commande ne signifie pas qu’un PDF a été automatiquement enregistré sur disque.
 
-## Déploiement
+## Déploiement initial Cloudflare — historique du 12 octobre 2026
 
 La nouvelle vitrine RépaRapid est publiée sur https://reparapid.aldeguer-remi.workers.dev et contrôlée le 12 octobre 2026 : le Worker sert le nouveau déploiement à 100 %, les SHA-256 du HTML, du JavaScript et du CSS correspondent au build, l’API publique renvoie les coordonnées du magasin et les routes privées renvoient 401 sans session. Le déploiement ne modifie aucun schéma ni aucune donnée de la D1 ; les quatre migrations de l’installation initiale restent suffisantes pour ce parcours.
 
-Le domaine [reparapid.fr](https://reparapid.fr/) conserve son site WordPress. Aucune modification DNS n’a été effectuée. Les coordonnées publiques du magasin proviennent de ce site ; aucune donnée client réelle n’a été utilisée pendant la recette. La connexion administrateur en production a été vérifiée après création du compte principal le **13 octobre 2026**, sans modifier l’atelier. Aucun paiement ni envoi de colis réel n’a été réalisé.
+À cette date, le domaine [reparapid.fr](https://reparapid.fr/) conservait son site WordPress et aucun DNS n’avait été modifié. Les coordonnées publiques du magasin provenaient de ce site ; aucune donnée client réelle n’avait été utilisée pendant cette recette. La connexion administrateur en production a été vérifiée après création du compte principal le **13 octobre 2026**, sans modifier l’atelier. Aucun paiement ni envoi de colis réel n’a été réalisé.
 
 Après publication, relever le Version ID Wrangler, vérifier la réponse de l’URL publique et comparer les références/hashes JS-CSS au build. Pour une modification API, vérifier les routes/protections concernées. GET /api/store et GET /api/admin/invoice-source doivent refuser une requête anonyme.
 
