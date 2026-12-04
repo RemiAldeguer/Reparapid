@@ -1,5 +1,7 @@
 # Tableau de bord SEO et marketing
 
+Statut : implémenté, testé et publié sur OVH le 4 décembre 2026.
+
 Demande : ajouter un véritable onglet dans l’administration du magasin Réparapid. Cette évolution accompagne la gestion des administrateurs en cours ; elle ne change pas les données des réparations.
 
 ## Comportement attendu

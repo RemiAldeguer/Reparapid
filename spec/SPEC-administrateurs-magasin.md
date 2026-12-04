@@ -1,6 +1,6 @@
 # Évolution : administrateurs du magasin — V1
 
-Statut : en cours, à la demande de l’utilisateur du 4 décembre 2026.
+Statut : implémenté, testé et publié sur OVH le 4 décembre 2026.
 
 ## Objectif
 

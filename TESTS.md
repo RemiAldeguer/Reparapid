@@ -22,6 +22,20 @@ Les API des trois serveurs autorisent le principal et les membres root, refusent
 
 La relecture indépendante de ces deux évolutions n’identifie aucun blocage restant. Les tests emploient uniquement des bases temporaires et des identités fictives ; le serveur MySQL de recette et ses données sont nettoyés. Aucun fournisseur Analytics/Clarity/Resend réel n’est appelé par ces tests. La présence d’une balise dans un build ne démontre ni sa réception ni l’indexation Google.
 
+## Publication des administrateurs et du dashboard — 4 décembre 2026
+
+Le code `bd58b04` est publié sur OVH, avec **329 fichiers** conformes au paquet. TypeScript, contrôle des sources publiques et build isolé réussissent : **141 modules**, **161 fichiers publics, dont 145 HTML**, les deux identifiants réels de balises et le snapshot technique attendus. Deux premières compilations ont été coupées par l’échéance opérationnelle de 120 secondes ; le pipeline complet réussit ensuite avec une échéance adaptée, dont Vite en 115 secondes. Aucun correctif source ni contrôle retiré pour cette reprise. Le warning de taille du bundle applicatif est conservé.
+
+La sauvegarde préalable des 13 tables est cohérente, en lecture seule et stockée hors du Web. La migration crée uniquement les deux tables d’administrateurs ; la vérification des empreintes historiques confirme leur conservation. La bascule atomique reprend la configuration avec seulement les deux chemins de release ajustés. Même base, mot de passe principal, clé d’envoi et routage exclusif de test ; aucune modification des DNS ni déploiement du Worker historique.
+
+La recette CUA du dashboard utilise uniquement des dossiers fictifs : passage de 30 à 90 jours avec mise à jour des compteurs et du graphique, bilan SEO et outils visibles, rendu à **1280, 390 et 320 px**, aucune largeur dépassant le document, aucune erreur/alerte console, iframe ou balise tierce. La vue privée est effacée à la déconnexion ; onglet fermé, viewport réinitialisé et serveur/base temporaires arrêtés. Une incohérence d’état dans la première fixture de démonstration a été corrigée en accord avec le domaine avant la recette ; aucune règle applicative n’a été assouplie.
+
+Sur le domaine réel, une session de vérification du principal confirme le mot de passe existant, la capacité de gestion de l’équipe, une liste contenant uniquement le principal et le DTO SEO avec les bons volumes et balises. Déconnexion puis refus 401 de cette session vérifiés. Aucun membre ou dossier fictif n’est créé en production ; aucun e-mail réel n’est envoyé pour cette recette.
+
+L’audit anonyme final exécute **930 GET** (au plus quatre simultanés) : **445/445 assets** conformes par taille/SHA-256 et en-têtes, **604/604 redirections 308** à destination exacte, **20/20 contrôles privés/inconnus**, **5/5 réponses HTTP/2 compressées** conformes. Aucun échec de transport, cookie envoyé ou corps privé conservé. Les détails d’exploitation et preuves restent locaux et privés.
+
+Le dashboard mesure les demandes reçues ; il n’importe pas de statistiques fournisseurs et ne démontre ni l’indexation Google ni les cartes de chaleur Clarity. Le retour à l’ancien code reste possible seulement après examen des nouveaux comptes éventuellement créés : leurs tables sont conservées, mais l’ancienne version ne reconnaîtrait pas leurs accès. Ne pas restaurer l’ancienne D1 pour ce retour.
+
 ## SEO/GEO et services externes — publication vérifiée le 4 décembre 2026
 
 Les nouvelles sources pré-rendent le véritable accueil sans API ni contenu caché réservé aux robots, avec métadonnées canoniques et identité de l’atelier partagée avec les articles et pages historiques. Les formulaires statiques sont désactivés avant JavaScript pour empêcher un repli natif transmettant des données personnelles dans l’URL. Les liens directs de téléphone/e-mail restent utilisables. `llms.txt` ne contient que 132 liens publics canoniques ; son origine, ses chemins, ses secrets et ses liens symboliques sont contrôlés. Les dates de publication des guides sont préservées. Seule la politique de cookies est révisée au 4 décembre pour refléter OVH et la redirection Cloudflare.
