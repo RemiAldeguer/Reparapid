@@ -81,7 +81,7 @@ final class Response
     {
         http_response_code($this->status);
         foreach($this->headers as $name=>$value)header($name.': '.$value);
-        header('Content-Length: '.strlen($this->body));
+        // The web server owns framing after compression or other output transforms.
         if(!$head)echo $this->body;
     }
 }

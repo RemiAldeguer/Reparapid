@@ -18,7 +18,8 @@ test('Packaged PHP entry serves only verified public bytes without database acce
  try{
   let response;for(let i=0;i<30;i++){try{response=await fetch(origin+'/');break;}catch{if(child.exitCode!==null)throw Error(logs);await new Promise(resolve=>setTimeout(resolve,30));}}
   assert.ok(response,logs);assert.equal(response.status,200);assert.ok((await response.text()).includes('fixture'));
-  const head=await fetch(origin+'/',{method:'HEAD'});assert.equal(head.status,200);assert.equal(await head.text(),'');assert.ok(Number(head.headers.get('content-length'))>0);
+  const head=await fetch(origin+'/',{method:'HEAD'});assert.equal(head.status,200);assert.equal(await head.text(),'');
+  for(const name of ['content-type','cache-control','content-security-policy','x-content-type-options','x-frame-options','referrer-policy','permissions-policy'])assert.equal(head.headers.get(name),response.headers.get(name),'HEAD preserves '+name);
   for(const name of ['/index.php','/.env','/dump.json','/unknown','/app/bootstrap.php','/private/config.php']){const result=await fetch(origin+name);assert.equal(result.status,404,name);}
   const withHost=(target,host)=>new Promise((resolve,reject)=>{const req=httpRequest({hostname:'127.0.0.1',port,path:target,headers:{Host:host}},res=>{res.resume();res.on('end',()=>resolve({status:res.statusCode,headers:res.headers}));});req.on('error',reject);req.end();});
   const wrong=await withHost('/','evil.invalid');assert.equal(wrong.status,400);
