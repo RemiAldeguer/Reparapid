@@ -8,7 +8,7 @@ require_once __DIR__.'/../../../ovh/php/src/Configuration.php';
 $root=getenv('OVH_TLS_TEST_ROOT');
 if(!is_string($root)||!is_dir($root)||!is_dir($root.'/public'))throw new RuntimeException('Le contrôleur TLS local est requis.');
 $ports=[];
-foreach(['VALID','WRONG_HOST','CLEARTEXT'] as $name){
+foreach(['VALID','WRONG_HOST','CLEARTEXT','PREAUTH'] as $name){
     $value=getenv('OVH_TLS_TEST_'.$name.'_PORT');
     if(!is_string($value)||!ctype_digit($value)||(int)$value<1||(int)$value>65535)throw new RuntimeException('Port de test local invalide.');
     $ports[$name]=(int)$value;
@@ -23,14 +23,14 @@ if(!is_array($cipher)||!is_string($cipher['Value']??null)||$cipher['Value']===''
 echo "ok - CA de test approuvée, nom SAN correspondant et chiffrement réel\n";
 $pdo=null;
 
+$assertPlainServer=static function(int $port)use($configuration):void{
+    $plain=$configuration($port,'ca');unset($plain['database']['tlsCaFile']);
+    $pdo=connectDatabase($plain);
+    $row=$pdo->query("SHOW SESSION STATUS LIKE 'Ssl_cipher'")->fetch(PDO::FETCH_ASSOC);
+    if(!is_array($row)||($row['Value']??null)!=='')throw new RuntimeException('Le serveur fictif sans TLS doit rester joignable sans chiffrement.');
+};
 foreach([['mauvaise CA',$ports['VALID'],'wrong-ca'],['mauvais nom',$ports['WRONG_HOST'],'ca'],['serveur sans TLS',$ports['CLEARTEXT'],'ca']] as [$label,$port,$ca]){
-    $assertPlainServer=static function()use($configuration,$port):void{
-        $plain=$configuration($port,'ca');unset($plain['database']['tlsCaFile']);
-        $pdo=connectDatabase($plain);
-        $row=$pdo->query("SHOW SESSION STATUS LIKE 'Ssl_cipher'")->fetch(PDO::FETCH_ASSOC);
-        if(!is_array($row)||($row['Value']??null)!=='')throw new RuntimeException('Le serveur fictif sans TLS doit rester joignable sans chiffrement.');
-    };
-    if($port===$ports['CLEARTEXT'])$assertPlainServer();
+    if($port===$ports['CLEARTEXT'])$assertPlainServer($port);
     $rejected=false;
     try{
         $unexpected=connectDatabase($configuration($port,$ca));
@@ -46,6 +46,34 @@ foreach([['mauvaise CA',$ports['VALID'],'wrong-ca'],['mauvais nom',$ports['WRONG
     }
     catch(Reparapid\Ovh\ConfigurationError){$rejected=true;}
     if(!$rejected)throw new RuntimeException('Connexion non refusée pour '.$label.'.');
-    if($port===$ports['CLEARTEXT'])$assertPlainServer();
+    if($port===$ports['CLEARTEXT'])$assertPlainServer($port);
     echo 'ok - '.$label." refusé sans désactivation de TLS\n";
+}
+
+$encryptedConfiguration=static function(int $port)use($configuration):array{
+    $config=$configuration($port,'ca');unset($config['database']['tlsCaFile']);
+    $config['database']['tlsMode']='encrypted';
+    return $config;
+};
+foreach([['chaîne autosignée non approuvée',$ports['VALID']],['nom de certificat différent',$ports['WRONG_HOST']]] as [$label,$port]){
+    $pdo=connectDatabase($encryptedConfiguration($port));
+    $cipher=$pdo->query("SHOW SESSION STATUS LIKE 'Ssl_cipher'")->fetch(PDO::FETCH_ASSOC);
+    if(!is_array($cipher)||!is_string($cipher['Value']??null)||$cipher['Value']==='')throw new RuntimeException('Le mode encrypted doit réellement chiffrer la connexion.');
+    $pdo=null;
+    echo 'ok - mode encrypted, '.$label.", chiffrement réel conservé\n";
+}
+foreach([['serveur MySQL réel sans TLS',$ports['CLEARTEXT']],['protocole sans CLIENT_SSL avant authentification',$ports['PREAUTH']]] as [$label,$port]){
+    if($port===$ports['CLEARTEXT'])$assertPlainServer($port);
+    $rejected=false;
+    try{
+        connectDatabase($encryptedConfiguration($port));
+        throw new RuntimeException('Le mode encrypted a accepté un serveur sans TLS.');
+    }catch(PDOException $error){
+        $description=strtolower($error->getMessage());
+        $rejected=str_contains($description,'ssl')||str_contains($description,'certificate')||str_contains($description,'tls')||(int)($error->errorInfo[1]??0)===2006;
+        if(!$rejected)throw new RuntimeException('Refus sans rapport avec TLS pour '.$label.' : '.$description);
+    }catch(Reparapid\Ovh\ConfigurationError){$rejected=true;}
+    if(!$rejected)throw new RuntimeException('Le mode encrypted doit refuser tout transport non chiffré.');
+    if($port===$ports['CLEARTEXT'])$assertPlainServer($port);
+    echo 'ok - mode encrypted, '.$label." refusé\n";
 }

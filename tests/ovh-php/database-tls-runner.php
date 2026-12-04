@@ -12,6 +12,7 @@ try {
             'emulated'=>$plan['options'][PDO::ATTR_EMULATE_PREPARES]??null,
             'multiStatements'=>$plan['options'][$attr('ATTR_MULTI_STATEMENTS')]??null,
             'ca'=>$plan['options'][$attr('ATTR_SSL_CA')]??null,
+            'cipher'=>$plan['options'][$attr('ATTR_SSL_CIPHER')]??null,
             'verify'=>$plan['options'][$attr('ATTR_SSL_VERIFY_SERVER_CERT')]??null];
     }
     echo json_encode($out,JSON_THROW_ON_ERROR);

@@ -11,8 +11,11 @@ return [
         'dsn'=>'mysql:host=MYSQL_HOST;dbname=MYSQL_DATABASE;charset=utf8mb4',
         'user'=>'MYSQL_USER',
         'password'=>'',
-        // Required for any remote MySQL host: official CA obtained/authenticated
-        // out of band, absolute canonical PEM path outside public/. Never disable TLS.
+        // Default: verify the remote server's certificate chain and hostname.
+        // Explicit alternative 'encrypted': require TLS without certificate identity checks.
+        'tlsMode'=>'verify-full',
+        // Required in remote verify-full mode: an authenticated official CA,
+        // as an absolute canonical PEM path outside public/.
         'tlsCaFile'=>'',
     ],
     'notificationEnv'=>[
