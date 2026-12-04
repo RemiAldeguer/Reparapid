@@ -12,7 +12,19 @@ Spécification du **1er décembre 2026** : préparer Google Analytics 4 pour l�
 
 ## Validation au 1er décembre 2026
 
-787 tests passent (721 Node/domaine/API et 66 Worker), dont douze scénarios de confidentialité. TypeScript et build de 160 fichiers publics validés. Recette des trois choix, mémorisation, Échap, accueil/tutoriel/espace client/politique, à 1280 et 320 px. Les fournisseurs sont simulés dans les tests. Les 160 assets publiés sont identiques au build, les routes privées restent protégées et les métadonnées D1 sont préservées. Les comptes externes ne sont pas finalisés : aucune collecte effective ni réception dans les tableaux de bord n’est encore validée. Voir TESTS.md pour les limites.
+787 tests passent (721 Node/domaine/API et 66 Worker), dont douze scénarios de confidentialité. TypeScript et build de 160 fichiers publics validés. Recette des trois choix, mémorisation, Échap, accueil/tutoriel/espace client/politique, à 1280 et 320 px. Les fournisseurs sont simulés dans les tests. Les 160 assets publiés sont identiques au build, les routes privées restent protégées et les métadonnées D1 sont préservées. À cette date, les comptes externes n’étaient pas finalisés ; ce résultat ne valide pas une collecte effective. Voir TESTS.md pour les limites.
+
+## État des projets au 4 décembre 2026
+
+La propriété GA4 et le projet Clarity sont créés pour le domaine final, après approbation des conditions par l’utilisateur. Leurs identifiants réels sont intégrés au petit bootstrap effectivement servi sur reparapid.fr. Ils ne sont pas reproduits dans la documentation ; aucune clé API n’est exposée.
+
+- GA4 : mesures améliorées du flux, signaux Google et fonctions publicitaires désactivés ; conservation des données utilisateur et événement à deux mois, réinitialisation de conservation désactivée et données géographiques précises désactivées. La détection automatique propre à la balise Google est également désactivée pour ses six catégories ; la version de configuration correspondante est publiée et son état Publiée a été contrôlé. Une simple sauvegarde avait initialement laissé ce changement en brouillon.
+- Clarity : masquage Strict sélectionné. Les signaux de consentement v2 et l’exclusion des pages privées restent assurés par l’intégration.
+- Sources intégrées : ancres des guides et collections autorisées exactement par page à partir du même catalogue que le rendu. Le skip link, les sommaires et les familles conservent leur périmètre public ; paramètres libres, fragments privés ou inconnus et ancres d’une autre page sont refusés. L’intégration transmet la seule URL canonique sans fragment.
+
+La recette réelle en production observe les scripts et les documents : aucun script tiers avec les deux finalités refusées, GA4 seul après le choix statistique, Clarity seul après le choix mouvements. Une ancre publique de guide conserve le document ; l’ouverture du formulaire et le retrait imposent un document neuf sans script tiers. Le retour au guide réapplique les choix. Aucune erreur ni alerte console observée ; les préférences sont remises à deux refus. Le contrôle n’utilise pas de moniteur réseau HTTP : ces observations ne prouvent pas exhaustivement l’absence de tout ping. Les tests automatisés des appels et fournisseurs restent simulés.
+
+GA4 confirme réellement des premières visites et événements `page_view` dans son temps réel. La déduplication exacte après publication de la configuration fournisseur n’a pas été retestée ; les observations antérieures et le cache éventuel ne permettent pas de la déclarer acquise. Aucun enregistrement n’est encore affiché dans Clarity au dernier contrôle ; les sessions, cartes de chaleur et leur contenu masqué restent à vérifier une fois disponibles. Voir [TESTS.md](../TESTS.md) pour les résultats de publication.
 
 ## Références de mise en œuvre
 
@@ -21,21 +33,23 @@ Spécification du **1er décembre 2026** : préparer Google Analytics 4 pour l�
 - [Microsoft : consentement Clarity v2](https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-consent-api-v2).
 - [Microsoft : masquage du contenu](https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-masking).
 
-La configuration des comptes, durées de conservation chez les fournisseurs et vérifications de collecte effective reste distincte de l’installation technique. Ne pas annoncer une propriété Analytics ou un projet Clarity créé sans vérification de leur compte.
+La présence d’une balise, le respect du consentement observé dans le navigateur et la réception chez le fournisseur sont des preuves distinctes. La réception est confirmée pour GA4 ; elle reste à confirmer pour les enregistrements Clarity.
 
 ## Activer les projets du magasin
 
 Les variables suivantes sont des identifiants publics de balises, pas des clés API. Elles sont lues par le générateur lors du build, puis incluses dans le petit script de consentement. Les modifier seulement dans les secrets d’exécution du Worker ne modifie pas les fichiers déjà construits.
 
-- `PUBLIC_SITE_ORIGIN` : origine HTTPS exacte de la cible, workers.dev actuellement, puis `https://reparapid.fr` lors de la bascule.
+- `PUBLIC_SITE_ORIGIN` : origine HTTPS exacte de la cible, `https://reparapid.fr` en production et désormais par défaut dans les sources.
 - `PUBLIC_GA4_ID` : identifiant de mesure du flux Web GA4, au format `G-…`.
 - `PUBLIC_CLARITY_ID` : identifiant du projet Web Clarity.
 
 Les valeurs absentes laissent le fournisseur inactif. Les valeurs invalides font échouer le build sans afficher la saisie. Ne pas ajouter de balise directe ou un second gestionnaire de consentement dans l’HTML : cela contournerait les gardes communs.
 
-Dans Google Analytics, créer ou sélectionner une propriété **Réparapid**, fuseau **France**, devise **EUR**, puis un flux Web du domaine final. Désactiver les mesures améliorées automatiques (historique, formulaires, recherches, liens) : l’intégration envoie elle-même les vues publiques normalisées. Garder les signaux Google et les fonctionnalités publicitaires désactivés ; limiter la conservation des données utilisateur au besoin du magasin, avec 2 mois comme point de départ. Dans Clarity, créer ou sélectionner le projet **Réparapid**, activer l’exigence de consentement et le masquage **Strict**. Ne pas ajouter d’identifiants clients, de variables de compte ou d’exclusion contournant les gardes de l’application.
+Pour une autre installation, créer ou sélectionner une propriété **Réparapid**, fuseau **France**, devise **EUR**, puis un flux Web du domaine final. Désactiver les mesures améliorées automatiques (historique, formulaires, recherches, liens) : l’intégration envoie elle-même les vues publiques normalisées. Garder les signaux Google et les fonctionnalités publicitaires désactivés ; limiter la conservation des données utilisateur et événement au besoin du magasin, avec deux mois comme point de départ et sans réinitialisation automatique. Dans Clarity, sélectionner le projet autorisé, activer l’exigence de consentement et le masquage **Strict**. Ne pas ajouter d’identifiants clients, de variables de compte ou d’exclusion contournant les gardes de l’application.
 
-Après configuration et reconstruction, contrôler en navigation de recette : aucun appel fournisseur avant choix ni après refus, uniquement le fournisseur de la finalité acceptée, vues GA4 dans le temps réel, cartes/interactions Clarity avec contenu masqué, arrêt au retrait et absence de chargement dans les espaces privés, y compris via précédent/suivant. Cette vérification réelle reste nécessaire : les tests locaux simulent les fournisseurs et ne prouvent pas la réception dans leurs comptes.
+**Deux réglages GA4 distincts à vérifier :** désactiver les mesures améliorées du flux Web, puis ouvrir les paramètres de la balise Google → **Gérer la détection automatique des événements**. Désactiver séparément historique/navigation, défilement, clics sortants, formulaires, vidéos et téléchargements. Enregistrer et rouvrir ces paramètres pour confirmer les six choix désactivés, puis vérifier s’ils constituent une modification en brouillon du conteneur associé. Dans ce cas, ouvrir sa présentation → **Envoyer** → **Publier et créer une version**, puis contrôler l’état **Publiée** de la version contenant ce changement. Une sauvegarde seule ne l’active pas. Le réglage du flux ne désactive pas nécessairement celui de la balise. Cette publication concerne la configuration fournisseur : elle ne demande ni script Tag Manager supplémentaire dans l’application ni nouveau build du site.
+
+À chaque changement de configuration et reconstruction, contrôler en navigation de recette : scripts présents selon le choix, vues GA4 dans le temps réel, cartes/interactions Clarity avec contenu masqué lorsqu’elles sont disponibles, arrêt au retrait et absence de chargement dans les espaces privés, y compris via précédent/suivant. Les tests locaux simulés ne prouvent pas à eux seuls la réception dans les comptes des fournisseurs. Une vérification exhaustive des appels réels exige un contrôle réseau distinct.
 
 ## Limites et retrait
 
