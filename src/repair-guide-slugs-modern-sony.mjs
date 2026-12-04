@@ -1,0 +1,18 @@
+export const sonyModernGuideSlugs = [
+  'ps5-mode-sans-echec-inaccessible',
+  'ps5-mise-a-jour-usb-sans-reinstallation',
+  'ps5-cache-base-donnees-menus-lents',
+  'ps5-ecran-noir-hdmi-resolution',
+  'ps5-hdr-120hz-vrr-image-instable',
+  'ps5-disque-non-lu-diagnostic',
+  'ps5-slim-pro-installer-lecteur-amovible',
+  'ps5-stockage-usb-non-reconnu',
+  'ps5-jeu-plante-sans-effacer-partie',
+  'ps5-telechargement-jeu-bloque',
+  'ps5-wifi-lan-connexion-diagnostic',
+  'ps5-plus-de-son-sortie-audio',
+  'dualsense-ps5-association-usb-bluetooth',
+  'dualsense-charge-usb-mode-repos',
+  'ps5-dualsense-micro-chat-vocal',
+  'ps5-jeu-cadenas-restaurer-licences',
+];
