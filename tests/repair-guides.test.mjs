@@ -79,9 +79,9 @@ test('build origin updates the homepage, static guide canonical and sitemap toge
   assert.equal(GUIDE_ORIGIN, process.env.PUBLIC_SITE_ORIGIN ? new URL(process.env.PUBLIC_SITE_ORIGIN).origin : 'https://reparapid.fr');
 });
 
-test('public guide manifest declares 120 distinct slugs, category pages and only known page aliases', () => {
-  assert.equal(guideManifest.length, 120);
-  assert.equal(new Set(guideManifest.map(page => page.slug)).size, 120);
+test('public guide manifest declares 168 distinct slugs, category pages and only known page aliases', () => {
+  assert.equal(guideManifest.length, 168);
+  assert.equal(new Set(guideManifest.map(page => page.slug)).size, 168);
   assert.equal(new Set(pages.map(page => page.pathname)).size, pages.length);
   assert.equal(new Set(pages.map(page => page.filename)).size, pages.length);
   assert.ok(guideManifest.every(page => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(page.slug)));
@@ -299,7 +299,7 @@ test('guide renderer emits complete indexable articles, honest metadata, visible
     assert.ok(html.includes('name="robots" content="index,follow"'));
     assert.ok(html.includes('data-console-kind=') || html.includes('data-guide-device='));
     assert.ok(html.includes(`dateTime="${page.publishedAt}"`) || html.includes(`datetime="${page.publishedAt}"`));
-    assert.ok(html.includes(page.publishedAt==='2026-10-13'?'13 octobre 2026':'14 octobre 2026'));
+    assert.ok(html.includes(({'2026-10-13':'13 octobre 2026','2026-10-14':'14 octobre 2026','2026-12-05':'5 décembre 2026'})[page.publishedAt]));
     if (guide.deviceType === 'smartphone') assert.ok(html.includes('href="/#/accueil?section=rp-contact"'));
     else assert.ok(html.includes('href="/#/demande-reparation'));
     assert.ok(html.includes('href="/guides/"'));
@@ -400,7 +400,7 @@ test('console and smartphone catalogs contain the right articles and distinct ca
   const phones = guides.filter(guide => guide.deviceType === 'smartphone');
   const consoles = guides.filter(guide => guide.deviceType !== 'smartphone');
   assert.equal(phones.length, 48);
-  assert.equal(consoles.length, 72);
+  assert.equal(consoles.length, 120);
   for (const page of guideCollections) {
     const html = renderer.renderGuideDocument({collection: page.collection, stylesheets: ['/assets/index-Abcd1234.css']});
     const wanted = page.collection === 'smartphones' ? phones : consoles;

@@ -39,8 +39,8 @@ test('console power troubleshooting excludes controller and accessory batteries'
  assert.ok(!power.some(guide=>guide.slug==='xbox-manette-series-piles-charge'));
  assert.ok(power.every(guide=>!/(?:manette|controller|elite)/.test(guide.slug)));
 });
-test('the existing 120-guide catalogue keeps valid same-family links with broader destination coverage',()=>{
- assert.equal(repairGuides.length,120);
+test('the expanded 168-guide catalogue keeps valid same-family links with broader destination coverage',()=>{
+ assert.equal(repairGuides.length,168);
  const previous=new Set(),next=new Set();
  const frozen=repairGuides.map(g=>Object.freeze({...g}));Object.freeze(frozen);
  for(const guide of frozen){

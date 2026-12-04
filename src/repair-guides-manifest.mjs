@@ -1,3 +1,6 @@
+import {sonyModernGuideSlugs} from './repair-guide-slugs-modern-sony.mjs';
+import {nintendoModernGuideSlugs} from './repair-guide-slugs-modern-nintendo.mjs';
+import {xboxDeckModernGuideSlugs} from './repair-guide-slugs-modern-xbox-deck.mjs';
 import {consoleGuideSlugs} from './repair-guide-slugs-consoles.mjs';
 import {iphoneGuideSlugs} from './repair-guide-slugs-iphone.mjs';
 import {androidGuideSlugs} from './repair-guide-slugs-android.mjs';
@@ -34,11 +37,14 @@ const slugs = [
   'steam-deck-bloque-charge-redemarrage',
 ];
 const originalSlugs = new Set(slugs);
-export const guideManifest = Object.freeze([...slugs, ...consoleGuideSlugs, ...iphoneGuideSlugs, ...androidGuideSlugs].map(slug => Object.freeze({
+export const RECENT_GUIDE_PUBLISHED_DATE = '2026-12-05';
+const recentSlugs = [...sonyModernGuideSlugs, ...nintendoModernGuideSlugs, ...xboxDeckModernGuideSlugs];
+const recent = new Set(recentSlugs);
+export const guideManifest = Object.freeze([...slugs, ...consoleGuideSlugs, ...iphoneGuideSlugs, ...androidGuideSlugs, ...recentSlugs].map(slug => Object.freeze({
   slug,
   pathname: `/guides/${slug}/`,
   filename: `guides/${slug}/index.html`,
-  publishedAt: originalSlugs.has(slug) ? GUIDE_PUBLISHED_DATE : '2026-10-14',
+  publishedAt: recent.has(slug) ? RECENT_GUIDE_PUBLISHED_DATE : originalSlugs.has(slug) ? GUIDE_PUBLISHED_DATE : '2026-10-14',
 })));
 const publicationDates = new Map(guideManifest.map(page => [page.slug, page.publishedAt]));
 export function guidePublishedDate(slug) {
@@ -46,9 +52,9 @@ export function guidePublishedDate(slug) {
   if (!date) throw new Error('Tutoriel inconnu.');
   return date;
 }
-export const guideCatalog = Object.freeze({pathname: '/guides/', filename: 'guides/index.html', lastmod: '2026-10-14'});
+export const guideCatalog = Object.freeze({pathname: '/guides/', filename: 'guides/index.html', lastmod: RECENT_GUIDE_PUBLISHED_DATE});
 
 export const guideCollections = Object.freeze([
-  Object.freeze({collection: 'consoles', pathname: '/guides/consoles/', filename: 'guides/consoles/index.html', lastmod: '2026-10-14'}),
+  Object.freeze({collection: 'consoles', pathname: '/guides/consoles/', filename: 'guides/consoles/index.html', lastmod: RECENT_GUIDE_PUBLISHED_DATE}),
   Object.freeze({collection: 'smartphones', pathname: '/guides/smartphones/', filename: 'guides/smartphones/index.html', lastmod: '2026-10-14'}),
 ]);
