@@ -1,0 +1,8 @@
+.intake-device-categories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0}
+.intake-device-categories>button{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:48px;padding:10px 8px;border:1px solid #d7cecc;border-radius:8px;background:#fff;color:#554743;font:600 12px/1.35 Arial,sans-serif;cursor:pointer}
+.intake-device-categories>button>svg{flex-shrink:0}
+.intake-device-categories>button[aria-pressed=true]{border-color:#a32720;background:#fff3ec;color:#96281f;box-shadow:inset 0 0 0 1px #a32720}
+.intake-device-categories>button:hover{border-color:#a32720;color:#96281f}
+.intake-device-categories>button:focus-visible{outline:2px solid #a32720;outline-offset:3px}
+.intake-device-categories>button:disabled{opacity:.6;cursor:default}
+@media(max-width:680px){.intake-device-categories{gap:6px}.intake-device-categories>button{flex-direction:column;gap:5px;min-height:64px;padding:9px 5px}}

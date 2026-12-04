@@ -22,6 +22,10 @@ test('homepage HTML contains the real visible service and workshop without JavaS
   for (const href of ['/guides/', '/consoles/', '/accueil/smartphones/', '/a-propos/', '/guides/ps5-bruit-ventilateur-nettoyage/']) assert.ok(html.includes(`href="${href}"`), href);
   assert.match(html, /type="search"/);
   assert.match(html, /value="ps5"/);
+  for (const label of ['Console','Téléphone','Accessoire']) assert.ok(html.includes(`>${label}</span>`));
+  const choices = [...html.matchAll(/<input[^>]*type="radio"[^>]*value="([^"]+)"/g)].map(match=>match[1]);
+  assert.deepEqual(choices.slice(0,4), ['ps5','switch-2','xbox-series','switch']);
+  assert.ok(!choices.includes('iphone-16') && !choices.includes('dualsense'), 'the default view stays on consoles');
   assert.ok(html.includes('href="/assets/index-Abcd1234.css"'));
   assert.ok(html.includes('src="/assets/index-Abcd1234.js"'));
   assert.doesNotMatch(html, /<noscript\b|Ancien accueil de secours|csrfToken|passwordHash|type="password"|\/api\//);

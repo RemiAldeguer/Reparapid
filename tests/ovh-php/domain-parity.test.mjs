@@ -21,6 +21,22 @@ test('PHP Store validation rejects malformed numeric, temporal, foreign-key and 
 });
 test('PHP bank settings enforce the canonical IBAN, text, whitelist and explicit null rules',()=>{for(const x of [bank,null,{},[],{...bank,iban:'fr14 2004 1010 0505 0001 3m02 606'},{...bank,bic:''},{...bank,secret:'forged'},{...bank,instructions:'x'.repeat(1001)},{...bank,beneficiary:'x\0y'}])parity('bank',x,d.validateBankTransferSettings);});
 test('PHP intake parser matches model-specific faults, strict whitelists, trim and UTF16 limits',()=>{for(const x of [intakeInput,{...intakeInput,description:'  Explication  '},{...intakeInput,selectedFaults:['La console ne s’allume plus','La console ne s’allume plus']},{...intakeInput,modelId:'other',customModel:'  Console de test  '},{...intakeInput,modelId:'ps5-digital',selectedFaults:['Les disques ne sont plus lus']},{...intakeInput,price:0},{...intakeInput,description:'😀'.repeat(1501)},{...intakeInput,selectedFaults:[],description:''},{...intakeInput,requestId:'invalid'},{...intakeInput,description:'x\0y'}])parity('intake',x,intake.validateIntakeInput);});
+test('PHP phone and accessory parsers preserve the model-derived type and reject cross-device faults or forged type fields',()=>{
+ for(const x of [
+  {...intakeInput,modelId:'iphone-16',selectedFaults:['Écran ou vitre cassés']},
+  {...intakeInput,modelId:'joy-con-2',selectedFaults:['Joystick qui bouge seul (drift)']},
+  {...intakeInput,modelId:'other-phone',customModel:'  Téléphone fictif hors catalogue  ',selectedFaults:['Le téléphone ne charge plus']},
+  {...intakeInput,modelId:'other-accessory',customModel:'  Accessoire fictif hors catalogue  ',selectedFaults:['Bouton ou gâchette défectueux']},
+  {...intakeInput,modelId:'other-phone',selectedFaults:['Le téléphone ne charge plus']},
+  {...intakeInput,modelId:'other-accessory',selectedFaults:['Bouton ou gâchette défectueux']},
+  {...intakeInput,modelId:'iphone-16',customModel:'Modèle imposé',selectedFaults:['Écran ou vitre cassés']},
+  {...intakeInput,modelId:'iphone-16'},
+  {...intakeInput,modelId:'joy-con-2',selectedFaults:['Écran ou vitre cassés']},
+  {...intakeInput,selectedFaults:['L’accessoire ne s’allume plus']},
+  {...intakeInput,modelId:'iphone-16',selectedFaults:['Écran ou vitre cassés'],deviceType:'smartphone'},
+  {...intakeInput,modelId:'joy-con-2',selectedFaults:['Joystick qui bouge seul (drift)'],deviceType:'accessory'},
+ ])parity('intake',x,intake.validateIntakeInput);
+});
 test('PHP delivery input matches pickup/shipping validation and rejects forged logistics',()=>{for(const x of [{method:'pickup',recipient:'',address:'',phone:''},{method:'shipping',recipient:'Client fictif',address:'Adresse fictive\nParis',phone:''},{method:'pickup',recipient:'Client',address:'',phone:''},{method:'shipping',recipient:'',address:'',phone:''},{method:'pickup',recipient:'',address:'',phone:'',cost:0}])parity('delivery',x,delivery.validateRepairDeliveryInput);});
 test('PHP client portal projects only owned public records and preserves unknown/zero estimates',()=>{for(const cost of [undefined,null,0,45.5]){const s=fixture();s.repairs[0].publicRequestId=d.uid();if(cost===undefined)delete s.repairs[0].interventionCost;else s.repairs[0].interventionCost=cost;const id=s.clients[0].id;const actual=php({op:'portal',store:s,clientId:id});assert.equal(actual.ok,true,actual.error);assert.deepEqual(actual.value,clientPortal(d.validateStore(s),id,d.repairTotalCost,d.bankTransferInstructions));assert.ok(!JSON.stringify(actual.value).includes('Note privée'));}});
 
@@ -96,6 +112,25 @@ test('PHP public admissions create canonical dossiers atomically and scope retry
  for(const field of ['code','brand','model','variant','serial','state','location','accessories','illustration','purchasePrice','estimatedValue'])assert.deepEqual(actual.value.created.console[field],expected.console[field]);
  const ownership=actual.value.store.repairs.filter(r=>r.publicRequestId===input.requestId).map(r=>actual.value.store.consoles.find(c=>c.id===r.consoleId).clientId);assert.equal(new Set(ownership).size,2);
  const before=JSON.stringify(s);assert.equal(php({op:'intake-create',store:s,intake:{...input,price:0}}).ok,false);assert.equal(JSON.stringify(s),before);
+});
+test('PHP phone and accessory admissions match canonical models, custom fallbacks and unpaid waiting-for-shipment dossiers',()=>{
+ for(const selected of [
+  {modelId:'iphone-16',model:'iPhone 16',brand:'Apple',fault:'Écran ou vitre cassés'},
+  {modelId:'joy-con-2',model:'Joy-Con 2',brand:'Nintendo',fault:'Joystick qui bouge seul (drift)'},
+  {modelId:'other-phone',model:'Téléphone fictif hors catalogue',brand:'Autre',customModel:'  Téléphone fictif hors catalogue  ',fault:'Le téléphone ne charge plus'},
+  {modelId:'other-accessory',model:'Accessoire fictif hors catalogue',brand:'Autre',customModel:'  Accessoire fictif hors catalogue  ',fault:'Bouton ou gâchette défectueux'},
+ ]){
+  const s=fixture(),input={...intakeInput,modelId:selected.modelId,customModel:selected.customModel||'',selectedFaults:[selected.fault]};
+  const actual=php({op:'intake-create',store:s,intake:input});assert.equal(actual.ok,true,actual.error);assert.equal(actual.value.same,true);
+  const draft=structuredClone(s),expected=intake.createPublicRepair(draft,s.clients[0].id,input),created=actual.value.created;
+  for(const field of ['code','stage','title','symptoms','priority','dueDate','interventionCost','payment','clientParts','publicRequestId'])assert.deepEqual(created.repair[field],expected.repair[field],`${selected.modelId}: ${field}`);
+  for(const field of ['code','brand','model','variant','serial','state','location','accessories','illustration','purchasePrice','estimatedValue'])assert.deepEqual(created.console[field],expected.console[field],`${selected.modelId}: ${field}`);
+  assert.equal(created.console.model,selected.model);assert.equal(created.console.brand,selected.brand);assert.equal(Object.hasOwn(created.console,'deviceType'),false);
+  assert.equal(created.repair.stage,'attente-envoi');assert.equal(created.repair.interventionCost,null);assert.equal(created.repair.payment,null);assert.equal(Object.hasOwn(created.repair,'proposal'),false);assert.equal(Object.hasOwn(created.repair,'repairPackage'),false);
+  assert.equal(actual.value.store.repairs.length,s.repairs.length+1);assert.equal(actual.value.store.consoles.length,s.consoles.length+1);assert.deepEqual(actual.value.store.parts,s.parts);
+  const portal=php({op:'portal',store:actual.value.store,clientId:s.clients[0].id});assert.equal(portal.ok,true,portal.error);
+  const projected=portal.value.repairs.find(repair=>repair.id===created.repair.id);assert.equal(projected.stage,'attente-envoi');assert.equal(projected.totalCost,null);
+ }
 });
 test('PHP legacy client-piece availability keeps owner, status, closed dossiers and stock separation',()=>{
  for(const state of ['en-attente','disponible','livree','installee'])for(const closed of [false,true]){const s=fixture();if(closed)d.moveRepair(s,s.repairs[0].id,'terminee');s.repairs[0].clientParts=[{id:'cp-test',name:'Pièce fictive',quantity:1,note:'',status:state,createdAt:d.now(),updatedAt:d.now()}];

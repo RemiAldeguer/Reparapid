@@ -102,6 +102,70 @@ async function fixture(t, platform, {store = emptyStore()} = {}) {
 }
 
 for (const platform of ['node', 'worker']) {
+  for (const selected of [
+    {modelId: 'iphone-16', brand: 'Apple', model: 'iPhone 16', fault: 'Écran ou vitre cassés'},
+    {modelId: 'joy-con-2', brand: 'Nintendo', model: 'Joy-Con 2', fault: 'Joystick qui bouge seul (drift)'},
+    {modelId: 'other-phone', brand: 'Autre', model: 'Téléphone fictif hors catalogue', customModel: '  Téléphone fictif hors catalogue  ', fault: 'Le téléphone ne charge plus'},
+    {modelId: 'other-accessory', brand: 'Autre', model: 'Accessoire fictif hors catalogue', customModel: '  Accessoire fictif hors catalogue  ', fault: 'Bouton ou gâchette défectueux'},
+  ]) {
+    test(`${platform}: ${selected.modelId} registers and creates authenticated requests without a quote or payment`, async t => {
+      const f = await fixture(t, platform);
+      const input = intake({modelId: selected.modelId, customModel: selected.customModel || '', selectedFaults: [selected.fault]});
+      const registered = await f.signup(registration({intake: input}));
+      assert.equal(registered.status, 201, JSON.stringify(registered.data));
+      const secondInput = {...input, requestId: crypto.randomUUID()};
+      const created = await f.request('/api/client/repair-intake', {...registered.auth, method: 'POST', body: {intake: secondInput}});
+      assert.equal(created.status, 200, JSON.stringify(created.data));
+      assert.notEqual(created.data.repairId, registered.data.repairId);
+      const saved = f.read();
+      assert.equal(saved.clients.length, 1); assert.equal(saved.consoles.length, 2); assert.equal(saved.repairs.length, 2);
+      assert.deepEqual(saved.parts, []); assert.deepEqual(saved.settings.publicRepairPackages || [], []);
+      for (const repairId of [registered.data.repairId, created.data.repairId]) {
+        const repair = saved.repairs.find(item => item.id === repairId), device = saved.consoles.find(item => item.id === repair.consoleId);
+        assert.equal(device.brand, selected.brand); assert.equal(device.model, selected.model); assert.equal(device.variant, '');
+        assert.equal(device.clientId, registered.data.session.user.clientId); assert.equal(device.location, 'En attente d’envoi');
+        assert.equal(Object.hasOwn(device, 'deviceType'), false);
+        assert.equal(repair.stage, 'attente-envoi'); assert.equal(repair.interventionCost, null); assert.equal(repair.payment, null);
+        assert.equal(repair.diagnosis, ''); assert.equal(Object.hasOwn(repair, 'proposal'), false);
+        assert.equal(Object.hasOwn(repair, 'repairPackage'), false); assert.match(repair.symptoms, new RegExp(selected.fault.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+        const sheet = await f.request(`/api/client/repair-intake/${repairId}/sheet`, registered.auth);
+        assert.equal(sheet.status, 200); assert.equal(sheet.data.console.model, selected.model); assert.equal(sheet.data.repair.stage, 'attente-envoi');
+      }
+      const portal = await f.request('/api/client/portal', registered.auth);
+      assert.equal(portal.status, 200); assert.equal(portal.data.repairs.length, 2);
+      assert.ok(portal.data.consoles.every(device => device.model === selected.model));
+      assert.ok(portal.data.repairs.every(repair => repair.stage === 'attente-envoi' && repair.totalCost === null));
+      const retry = await f.request('/api/client/repair-intake', {...registered.auth, method: 'POST', body: {intake: secondInput}});
+      assert.equal(retry.status, 200); assert.deepEqual(retry.data, created.data); assert.deepEqual(f.read(), saved);
+    });
+  }
+
+  test(`${platform}: phone and accessory boundaries reject cross-device faults and client-supplied device types atomically`, async t => {
+    const invalidInputs = [
+      intake({modelId: 'iphone-16', selectedFaults: ['La console ne s’allume plus']}),
+      intake({modelId: 'joy-con-2', selectedFaults: ['Écran ou vitre cassés']}),
+      intake({modelId: 'ps5', selectedFaults: ['L’accessoire ne s’allume plus']}),
+      intake({modelId: 'iphone-16', selectedFaults: ['Le téléphone ne charge plus'], deviceType: 'smartphone'}),
+      intake({modelId: 'joy-con-2', selectedFaults: ['Bouton ou gâchette défectueux'], deviceType: 'accessory'}),
+      intake({modelId: 'other-phone', selectedFaults: ['Le téléphone ne charge plus']}),
+      intake({modelId: 'other-accessory', selectedFaults: ['Bouton ou gâchette défectueux']}),
+    ];
+    for (const invalid of invalidInputs) {
+      // Isolated public fixtures keep validation visible, before any IP rate limit or account creation.
+      const publicFixture = await fixture(t, platform), before = publicFixture.read();
+      const rejected = await publicFixture.signup(registration({intake: invalid}));
+      assert.equal(rejected.status, 400, JSON.stringify(rejected.data)); assert.deepEqual(publicFixture.read(), before);
+      assert.equal(publicFixture.sqlite.prepare('SELECT COUNT(*) AS n FROM client_accounts').get().n, 0);
+      assert.equal(publicFixture.sqlite.prepare('SELECT COUNT(*) AS n FROM sessions').get().n, 0);
+    }
+    const f = await fixture(t, platform), registered = await f.signup(); assert.equal(registered.status, 201);
+    const before = f.read();
+    for (const invalid of invalidInputs) {
+      const rejected = await f.request('/api/client/repair-intake', {...registered.auth, method: 'POST', body: {intake: invalid}});
+      assert.equal(rejected.status, 400, JSON.stringify(rejected.data)); assert.deepEqual(f.read(), before);
+    }
+  });
+
   test(`${platform}: a console request can leave its exact version and accessories unspecified`, async t => {
     const f=await fixture(t,platform);
     const request=intake({modelId:'xbox-series'});delete request.accessories;

@@ -119,11 +119,24 @@ test('Nintendo home consoles and their controllers preserve independent colours 
 });
 
 test('Every intake catalogue model uses the same product silhouette in the workshop and storefront', () => {
-  assert.equal(INTAKE_MODELS.length, 39);
-  for (const item of INTAKE_MODELS) {
+  const consoles = INTAKE_MODELS.filter(item => !item.deviceType || item.deviceType === 'console');
+  assert.equal(consoles.length, 39);
+  for (const item of consoles) {
     const mapped = workshopConsoleArtItem(item);
     assert.ok(mapped, item.id);
     assert.equal(shopConsoleKind(mapped), shopConsoleKind(item), item.id);
+  }
+});
+
+test('Phone and modern controller dossiers reach their storefront device art instead of a legacy console fallback', () => {
+  for (const id of ['iphone-16', 'dualsense']) {
+    const item = INTAKE_MODELS.find(item => item.id === id);
+    assert.ok(item);
+    const mapped = workshopConsoleArtItem({...item, variant: 'Édition saisie'});
+    assert.ok(mapped, id);
+    assert.equal(mapped.model, item.model);
+    assert.equal(mapped.brand, item.brand);
+    assert.equal(mapped.variant, 'Édition saisie');
   }
 });
 
@@ -145,10 +158,10 @@ test('Workshop model aliases resolve to storefront art without losing brand or v
   }
 });
 
-test('Accessories, unsupported revisions and unknown models retain their existing workshop drawings', () => {
+test('Accessories outside the intake catalogue, unsupported revisions and unknown models retain their existing workshop drawings', () => {
   for (const model of [
-    'Manette Pro Nintendo Switch', 'Switch Pro', 'Joy-Con Switch gauche', 'Wii U GamePad', 'Télécommande Wii',
-    'Manette Xbox One', 'DualSense PS5', 'Game Boy Pocket', 'Game Boy Light', 'Game Boy Micro',
+    'Manette Pro Wii U', 'Switch Pro', 'Joy-Con Switch gauche', 'Wii U GamePad', 'Télécommande Wii',
+    'Manette Xbox 360', 'Manette GameCube', 'Game Boy Pocket', 'Game Boy Light', 'Game Boy Micro',
     'Atari 2600', 'Prototype', 'Xbox originale',
   ]) assert.equal(workshopConsoleArtItem({model, illustration: 'switch'}), null, model);
   assert.equal(consoleAppearance({model: 'Atari 2600', illustration: 'megadrive'}).kind, 'megadrive');

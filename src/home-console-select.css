@@ -21,7 +21,7 @@
 .console-picker-option:has(>input:focus-visible){outline:2px solid #b21414;outline-offset:1px}
 .console-picker-option>input[type=radio]{position:absolute;right:8px;top:8px;display:block;width:15px;height:15px;margin:0;padding:0;accent-color:#b21414;cursor:pointer;appearance:auto;-webkit-appearance:radio}
 .console-picker-option-visual{display:flex;align-items:center;justify-content:center;width:100%;max-width:130px;height:63px;min-width:0;overflow:hidden;pointer-events:none}
-.console-picker-option-visual>.console-art{display:block;width:100%;height:100%;min-width:0;min-height:0;max-width:100%;max-height:100%;overflow:hidden}
+.console-picker-option-visual>.console-art,.console-picker-option-visual>svg{display:block;width:100%;height:100%;min-width:0;min-height:0;max-width:100%;max-height:100%;object-fit:contain;overflow:hidden}
 .console-picker-option-visual>img{display:block;width:100%;height:100%;object-fit:contain}
 .console-picker-option-label{display:block;min-width:0;max-width:100%;font-size:12px;font-weight:600;line-height:1.45;overflow-wrap:anywhere}
 .console-picker-selection{display:flex;align-items:center;gap:8px;min-width:0;margin-top:12px;padding:10px 11px;border:1px solid #e8c6bc;border-radius:7px;background:#fff7f2;color:#792920}

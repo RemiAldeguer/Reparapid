@@ -1,3 +1,4 @@
+import {IntakeDeviceCategory, intakeCategoryCopy} from './intake-device-category';
 import {PublicReputation} from './public-reputation';
 import {useEffect, useId, useRef, useState, type MouseEvent, type ReactNode, type FormEvent} from 'react';
 import {Icon} from './ui';
@@ -8,7 +9,7 @@ import {guideManifest} from './repair-guides-manifest.mjs';
 import type {RepairGuideFamily} from './repair-guides-types';
 export {ShopConsoleArt} from './shop-console-art';
 import {clientApi, type IntakeShop} from './client-api';
-import {INTAKE_MODELS, INTAKE_MODEL_GROUPS} from './repair-intake-catalog';
+import {INTAKE_MODELS, INTAKE_MODEL_GROUPS, intakeDeviceType, isCustomIntakeModel, type IntakeDeviceType} from './repair-intake-catalog';
 import {ConsolePickerSearch} from './home-console-select';
 import {HomeRepairJourneyArt} from './home-repair-journey-art';
 import {MaxxiSocial} from './maxxi-social';
@@ -109,33 +110,38 @@ const featuredGuides = [
 function HomeRepairGuides() {
   return <section className="rp-home-guides rp-shell" aria-labelledby="rp-home-guides-title"><div className="rp-section-heading"><div><span className="rp-eyebrow">LES BONS GESTES, AVANT L’ATELIER</span><h2 id="rp-home-guides-title">Comprendre la panne.<br/>Essayer, pas à pas.</h2></div><p>{guideManifest.length} tutoriels pour les consoles et smartphones.<br/>Des contrôles simples aux démontages expliqués.</p></div><div className="rp-home-guide-grid">{featuredGuides.map(guide => <a className="rp-home-guide-card" href={`/guides/${guide.slug}/`} key={guide.slug}><div className="rp-home-guide-art"><GuideDeviceArt device={{family: (guide.family || (guide.brand === 'Sony' ? 'PlayStation' : 'Nintendo')) as RepairGuideFamily, model: guide.model}}/></div><div className="rp-home-guide-copy"><span>{guide.model}</span><h3>{guide.title}</h3><p>{guide.note}</p><strong>Lire le tutoriel<Icon name="arrow" size={16}/></strong></div></a>)}</div><a className="rp-button rp-outline" href="/guides/">Tous les tutoriels de réparation<Icon name="arrow" size={17}/></a></section>;
 }
-const homeConsolePriority = ['ps5', 'switch-2', 'xbox-series'];
+const homeConsolePriority = ['ps5', 'switch-2', 'xbox-series', 'switch'];
 const homeConsoleModels = [
   ...homeConsolePriority.flatMap(id => INTAKE_MODEL_GROUPS.filter(model => model.id === id)),
-  ...INTAKE_MODEL_GROUPS.filter(model => !homeConsolePriority.includes(model.id)),
+  ...INTAKE_MODEL_GROUPS.filter(model => intakeDeviceType(model) === 'console' && !homeConsolePriority.includes(model.id)),
 ];
 function HomeConsolePicker({interactive = true}: {interactive?: boolean}) {
+  const [deviceType, setDeviceType] = useState<IntakeDeviceType>('console');
   const [modelId, setModelId] = useState(''), [validation, setValidation] = useState(false);
   const modelRef = useRef<HTMLInputElement>(null), errorId = useId(), helpId = useId();
-  const model = INTAKE_MODEL_GROUPS.find(item => item.id === modelId);
-  function openConsole(value: string) {
-    if (INTAKE_MODEL_GROUPS.some(item => item.id === value)) window.location.hash = `/demande-reparation?modele=${encodeURIComponent(value)}`;
+  const copy = intakeCategoryCopy[deviceType];
+  const models = deviceType === 'console' ? homeConsoleModels : INTAKE_MODEL_GROUPS.filter(item => intakeDeviceType(item) === deviceType);
+  const model = models.find(item => item.id === modelId);
+  function openDevice(value: string) {
+    if (models.some(item => item.id === value)) window.location.hash = `/demande-reparation?modele=${encodeURIComponent(value)}`;
   }
+  function changeCategory(value: IntakeDeviceType) {setDeviceType(value); setModelId(''); setValidation(false);}
   const modelLabel = (item: typeof INTAKE_MODEL_GROUPS[number]) => item.id === 'psp' ? 'PlayStation Portable (PSP)' : item.id === 'ps-vita' ? 'PlayStation Vita (PS Vita)' : ['Nintendo', 'Sega'].includes(item.brand) && !item.model.toLocaleLowerCase('fr').includes(item.brand.toLocaleLowerCase('fr')) ? `${item.brand} ${item.model}` : item.model;
-  function chooseConsole(event: FormEvent<HTMLFormElement>) {
+  function chooseDevice(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!model) {setValidation(true); modelRef.current?.focus(); return;}
-    openConsole(model.id);
+    openDevice(model.id);
   }
-  return <form className="rp-home-picker" aria-labelledby="rp-home-picker-title" onSubmit={chooseConsole}>
-    <div className="rp-home-picker-heading"><span aria-hidden="true">01</span><div><span>ON COMMENCE ICI</span><h2 id="rp-home-picker-title">Quelle console réparer ?</h2></div></div>
-    <p id={helpId} className="rp-home-picker-help">{interactive ? 'Cliquez sur votre console pour décrire sa panne. Vous pourrez préciser sa version ensuite, si vous la connaissez.' : 'Activez JavaScript pour choisir votre console, ou appelez l’atelier pour préparer votre demande.'}</p>
+  return <form className="rp-home-picker" aria-labelledby="rp-home-picker-title" onSubmit={chooseDevice}>
+    <div className="rp-home-picker-heading"><span aria-hidden="true">01</span><div><span>ON COMMENCE ICI</span><h2 id="rp-home-picker-title">{copy.heading}</h2></div></div>
+    <IntakeDeviceCategory value={deviceType} onChange={changeCategory} disabled={!interactive}/>
+    <p id={helpId} className="rp-home-picker-help">{interactive ? `Cliquez sur votre ${copy.singular} pour décrire sa panne. Vous pourrez préciser son modèle ensuite, si nécessaire.` : `Activez JavaScript pour choisir votre ${copy.singular}, ou appelez l’atelier pour préparer votre demande.`}</p>
     <div className="rp-home-picker-fields">
-      <ConsolePickerSearch label="Votre console" placeholder="PS5, Switch, Xbox…" value={modelId} inputRef={modelRef} invalid={validation} errorId={errorId} descriptionId={helpId} disabled={!interactive} options={homeConsoleModels.map(item => ({value:item.id,label:modelLabel(item),searchLabel:[item.brand, item.model, item.family, ...INTAKE_MODELS.filter(model => item.modelIds.includes(model.id)).flatMap(model => [model.model, model.id, model.id.replace(/-/g, '')])].join(' '),visual:<ShopConsoleArt item={item} small/>}))} onChange={value => {setModelId(value); setValidation(false);}} onConfirm={openConsole}/>
+      <ConsolePickerSearch key={deviceType} deviceType={deviceType} label={`Votre ${copy.singular}`} placeholder={copy.placeholder} value={modelId} inputRef={modelRef} invalid={validation} errorId={errorId} descriptionId={helpId} disabled={!interactive} options={models.map(item => ({value:item.id,label:modelLabel(item),searchLabel:[item.brand, item.model, item.family, ...INTAKE_MODELS.filter(model => item.modelIds.includes(model.id)).flatMap(model => [model.model, model.id, model.id.replace(/-/g, '')])].join(' '),visual:<ShopConsoleArt item={item} small/>}))} onChange={value => {setModelId(value); setValidation(false);}} onConfirm={openDevice}/>
     </div>
-    {validation && <p id={errorId} className="rp-home-picker-validation" role="alert">Choisissez votre console dans la liste, ou « Autre console ».</p>}
+    {validation && <p id={errorId} className="rp-home-picker-validation" role="alert">Choisissez votre {copy.singular} dans la liste, ou le choix « Autre ».</p>}
     <button type="submit" className="rp-button rp-primary rp-home-picker-submit" disabled={!interactive}>Choisir la panne<Icon name="arrow" size={18}/></button>
-    <p className="rp-home-picker-note"><Icon name="info" size={14}/>{model?.id === 'other' ? 'Précisez votre modèle à l’étape suivante, puis décrivez sa panne.' : 'Retrouvez ensuite les pannes proposées pour votre modèle.'}</p>
+    <p className="rp-home-picker-note"><Icon name="info" size={14}/>{model && isCustomIntakeModel(model.id) ? 'Précisez votre modèle à l’étape suivante, puis décrivez sa panne.' : 'Retrouvez ensuite les pannes proposées pour votre modèle.'}</p>
   </form>;
 }
 export function PublicHome({interactive = true}: {interactive?: boolean} = {}) {
