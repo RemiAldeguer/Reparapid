@@ -7,7 +7,8 @@ import {mkdtemp, mkdir, readFile, realpath, rm, symlink, writeFile} from 'node:f
 import path from 'node:path';
 import os from 'node:os';
 import {fileURLToPath} from 'node:url';
-import {guideCatalog, guideManifest, guideCollections, GUIDE_ORIGIN, GUIDE_PUBLISHED_DATE} from '../src/repair-guides-manifest.mjs';
+import {guideCatalog, guideManifest, guideCollections, GUIDE_ORIGIN, GUIDE_PUBLISHED_DATE, guidePublishedDate} from '../src/repair-guides-manifest.mjs';
+import {servicePages} from '../src/repair-services-manifest.mjs';
 import {legacyPages, legacyRedirects, LEGACY_PUBLISHED_DATE} from '../src/legacy-site-manifest.mjs';
 import {publicAsset, publicSourceAsset, publicPageRedirect, generatedPublicFiles} from '../server/public-assets.mjs';
 import {verifyPublicAssets} from '../scripts/verify-public-assets.mjs';
@@ -26,7 +27,7 @@ async function populate(root, filename, body = 'SYNTHETIC_GUIDE') {
   await writeFile(path.join(root, filename), body);
 }
 const pages = [guideCatalog, ...guideCollections, ...guideManifest];
-const publicPages = [...pages, ...legacyPages];
+const publicPages = [...pages, ...legacyPages, ...servicePages];
 const redirectAliases = from => from.endsWith('/') ? [from, from.slice(0, -1), from + 'index.html'] : [from];
 const escapedText = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#x27;');
 const unknownPaths = ['/guides/inconnu/', '/guides/inconnu/index.html', '/guides/backup.html', '/guides/PS5/', '/guides//', '/guides/index.html.bak', '/guides/' + guideManifest[0].slug + '/secret.html'];
@@ -297,8 +298,8 @@ test('guide renderer emits complete indexable articles, honest metadata, visible
     assert.ok(html.includes('name="description"'));
     assert.ok(html.includes('name="robots" content="index,follow"'));
     assert.ok(html.includes('data-console-kind=') || html.includes('data-guide-device='));
-    assert.ok(html.includes(`dateTime="${GUIDE_PUBLISHED_DATE}"`) || html.includes(`datetime="${GUIDE_PUBLISHED_DATE}"`));
-    assert.ok(html.includes('13 octobre 2026'));
+    assert.ok(html.includes(`dateTime="${page.publishedAt}"`) || html.includes(`datetime="${page.publishedAt}"`));
+    assert.ok(html.includes(page.publishedAt==='2026-10-13'?'13 octobre 2026':'14 octobre 2026'));
     if (guide.deviceType === 'smartphone') assert.ok(html.includes('href="/#/accueil?section=rp-contact"'));
     else assert.ok(html.includes('href="/#/demande-reparation'));
     assert.ok(html.includes('href="/guides/"'));
@@ -309,7 +310,7 @@ test('guide renderer emits complete indexable articles, honest metadata, visible
     const article = json['@graph'].find(item => item['@type'] === 'Article');
     assert.equal(article.headline, guide.title);
     assert.equal(article.mainEntityOfPage, GUIDE_ORIGIN + page.pathname);
-    assert.equal(article.datePublished, GUIDE_PUBLISHED_DATE);
+    assert.equal(article.datePublished, page.publishedAt);
     assert.equal(article.image, undefined, 'the brand logo must not impersonate an article illustration');
     assert.ok(json['@graph'].some(item => item['@type'] === 'BreadcrumbList'));
     assert.ok(!json['@graph'].some(item => item['@type'] === 'FAQPage'));
@@ -330,7 +331,7 @@ test('guide generation uses a disposable build, supplies every exact public outp
   await populate(root, 'index.html', '<!doctype html><html><head><link rel="stylesheet" crossorigin href="./assets/index-Abcd1234.css"></head><body><div id="root"></div></body></html>');
   await populate(root, 'assets/index-Abcd1234.css', '/* synthetic CSS */');
   const result = await generateRepairGuides(root);
-  assert.equal(result.pages, pages.length + legacyPages.length);
+  assert.equal(result.pages, pages.length + legacyPages.length + servicePages.length);
   assert.equal(result.scripts.length, 1);
   assert.match(result.privacy.script,/^\/assets\/site-consent-[a-f0-9]{8}\.js$/);
   assert.match(result.privacy.stylesheet,/^\/assets\/site-consent-[a-f0-9]{8}\.css$/);

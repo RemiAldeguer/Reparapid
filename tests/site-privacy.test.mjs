@@ -184,23 +184,30 @@ async function renderedRoute(hash,reloading=false){
   routeBundle??=(async()=>{
     const root=fileURLToPath(new URL('../',import.meta.url));
     const source=await readFile(new URL('../src/main.tsx',import.meta.url),'utf8');
-    const components={'./App':'export function App(){};export function ErrorBoundary(){};',
+    const components={'./App':'export function App(){};',
+      './error-boundary':'export function ErrorBoundary(){};',
       './auth':'export function AuthGate(){};','./client-portal':'export function ClientPortal(){};',
       './public-home':'export function PublicHome(){};','./repair-intake':'export function RepairIntake(){};',
       './legal-pages':'export function LegalPage(){};',
       'react-dom/client':'export const createRoot=()=>({render(){}});',
-      react:'export default {createElement(type,props,...children){return {type:type.name,props,children};}};export const useState=value=>[value,()=>{}];export const useEffect=()=>{};'};
+      react:'export default {createElement(type,props,...children){return {type:typeof type==="function"?type.name:type,props,children};}};export const lazy=load=>({load});export function Suspense(){};export const useState=value=>[value,()=>{}];export const useEffect=()=>{};'};
     const result=await build({absWorkingDir:root,stdin:{contents:source+'\nexport {RouteGate};',resolveDir:root+'/src',loader:'tsx'},
-      bundle:true,write:false,format:'iife',globalName:'routeFixture',jsx:'transform',loader:{'.css':'empty'},
+      bundle:true,write:false,format:'iife',globalName:'routeFixture',jsx:'transform',tsconfigRaw:{compilerOptions:{jsx:'react'}},loader:{'.css':'empty'},
       plugins:[{name:'isolate-page-components',setup(plugin){
-        plugin.onResolve({filter:/^(react|react-dom\/client|\.\/(App|auth|client-portal|public-home|repair-intake|legal-pages))$/},args=>({path:args.path,namespace:'pages'}));
+        plugin.onResolve({filter:/^(react|react-dom\/client|\.\/(App|error-boundary|auth|client-portal|public-home|repair-intake|legal-pages))$/},args=>({path:args.path,namespace:'pages'}));
         plugin.onLoad({filter:/.*/,namespace:'pages'},args=>({contents:components[args.path],loader:'js'}));
       }}]});
     return result.outputFiles[0].text;
   })();
   const context={window:{location:{hash}},document:{getElementById:()=>({}),documentElement:{dataset:reloading?{rpPrivacyReload:'1'}:{}}}};
   vm.runInNewContext(await routeBundle,context);
-  return context.routeFixture.RouteGate();
+  const element=context.routeFixture.RouteGate();
+  if(element?.type&&typeof element.type==='object'&&typeof element.type.load==='function'){
+    const component=(await element.type.load()).default;
+    // Resolve the actual deferred wrapper too: it must still render AuthGate.
+    return component()||{...element,type:component.name};
+  }
+  return element;
 }
 test('Every root fragment eligible for tracking renders the public home, never an authenticated page',async()=>{
   for(const hash of ['','#','#/accueil','#rp-main','#rp-how','#rp-contact','#rp-social','#rp-reviews','#/accueil?section=rp-contact']){

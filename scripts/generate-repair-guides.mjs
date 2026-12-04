@@ -4,7 +4,8 @@ import {mkdtemp, mkdir, readFile, rm, writeFile} from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
-import {guideCatalog, guideManifest, guideCollections, GUIDE_ORIGIN, GUIDE_PUBLISHED_DATE} from '../src/repair-guides-manifest.mjs';
+import {guideCatalog, guideManifest, guideCollections, GUIDE_ORIGIN} from '../src/repair-guides-manifest.mjs';
+import {servicePages} from '../src/repair-services-manifest.mjs';
 import {legacyPages, LEGACY_PUBLISHED_DATE} from '../src/legacy-site-manifest.mjs';
 import {publicAsset} from '../server/public-assets.mjs';
 import {verifyPublicAssets} from './verify-public-assets.mjs';
@@ -45,6 +46,7 @@ async function loadRenderer(entryPoint, validateContent) {
 
 export const loadGuideRenderer = () => loadRenderer('src/repair-guides.tsx', 'validateGuideContent');
 export const loadLegacyRenderer = () => loadRenderer('src/legacy-site-pages.tsx', 'validateLegacyContent');
+export const loadServiceRenderer = () => loadRenderer('src/repair-services.tsx', 'validateServiceContent');
 export const loadPublicHomeRenderer = () => loadRenderer('src/public-home-document.tsx');
 
 export function guideStylesheets(indexHtml) {
@@ -65,8 +67,10 @@ export function guideStylesheets(indexHtml) {
 export function guideSitemap() {
   const pages = [
     {pathname: '/', lastmod: null},
-    ...[guideCatalog, ...guideCollections, ...guideManifest].map(page => ({pathname: page.pathname, lastmod: GUIDE_PUBLISHED_DATE})),
+    ...[guideCatalog, ...guideCollections].map(page => ({pathname: page.pathname, lastmod: page.lastmod})),
+    ...guideManifest.map(page=>({pathname:page.pathname,lastmod:page.publishedAt})),
     ...legacyPages.map(page => ({pathname: page.pathname, lastmod: page.lastmod || LEGACY_PUBLISHED_DATE})),
+    ...servicePages.map(page=>({pathname:page.pathname,lastmod:page.publishedAt})),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(page => `  <url><loc>${xmlEscape(GUIDE_ORIGIN + page.pathname)}</loc>${page.lastmod ? `<lastmod>${page.lastmod}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`;
 }
@@ -106,7 +110,7 @@ export async function generateRepairGuides(distPath = path.join(projectRoot, 'di
   const indexHtml=await readFile(path.join(root,'index.html'),'utf8');
   const stylesheets = guideStylesheets(indexHtml);
   for (const stylesheet of stylesheets) if (!existing.includes(stylesheet.slice(1))) throw new Error(`Feuille de style absente du build : ${stylesheet}`);
-  const [renderer, legacyRenderer, homeRenderer] = await Promise.all([loadGuideRenderer(), loadLegacyRenderer(), loadPublicHomeRenderer()]);
+  const [renderer, legacyRenderer, homeRenderer, serviceRenderer] = await Promise.all([loadGuideRenderer(), loadLegacyRenderer(), loadPublicHomeRenderer(), loadServiceRenderer()]);
   const search = await build({absWorkingDir: projectRoot, entryPoints: ['src/guide-catalog-search.ts'], bundle: true, write: false, format: 'iife', platform: 'browser', target: 'es2020', minify: true, logLevel: 'silent'});
   const searchCode = search.outputFiles[0].contents;
   const searchFilename = `guide-search-${createHash('sha256').update(searchCode).digest('hex').slice(0, 8)}.js`;
@@ -125,11 +129,12 @@ export async function generateRepairGuides(distPath = path.join(projectRoot, 'di
     await mkdir(path.dirname(filename), {recursive: true});
     await writeFile(filename, withSiteConsent(legacyRenderer.renderLegacyDocument({pathname: page.pathname, stylesheets}),privacy), 'utf8');
   }
+  for(const page of servicePages){const filename=path.join(root,page.filename);await mkdir(path.dirname(filename),{recursive:true});await writeFile(filename,withSiteConsent(serviceRenderer.renderServiceDocument({pathname:page.pathname,stylesheets}),privacy),'utf8');}
   await writeFile(path.join(root, 'sitemap.xml'), guideSitemap(), 'utf8');
   await writeFile(path.join(root, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${GUIDE_ORIGIN}/sitemap.xml\n`, 'utf8');
   const discovery = await generateGeoDiscovery(root, {origin: GUIDE_ORIGIN});
   await verifyPublicAssets(root, {guides: true});
-  return {pages: guideManifest.length + guideCollections.length + 1 + legacyPages.length, stylesheets, scripts,privacy,discovery};
+  return {pages: guideManifest.length + guideCollections.length + 1 + legacyPages.length + servicePages.length, stylesheets, scripts,privacy,discovery};
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

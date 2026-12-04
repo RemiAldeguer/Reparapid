@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {loadGuideRenderer, loadLegacyRenderer} from '../scripts/generate-repair-guides.mjs';
 import {publicHomeStructuredData} from '../src/site-identity.mjs';
-import {GUIDE_ORIGIN, GUIDE_PUBLISHED_DATE} from '../src/repair-guides-manifest.mjs';
+import {GUIDE_ORIGIN, guidePublishedDate} from '../src/repair-guides-manifest.mjs';
 
 const graphFrom = html => JSON.parse(/<script type="application\/ld\+json">([^]*?)<\/script>/.exec(html)[1])['@graph'];
 const workshopId = GUIDE_ORIGIN + '/#atelier', websiteId = GUIDE_ORIGIN + '/#site';
@@ -41,7 +41,7 @@ test('Console and smartphone articles resolve publisher and organizational autho
     assert.deepEqual(article.author, {'@id': workshopId});
     assert.deepEqual(article.publisher, {'@id': workshopId});
     assert.deepEqual(article.isPartOf, {'@id': websiteId});
-    assert.equal(article.datePublished, GUIDE_PUBLISHED_DATE);
+    assert.equal(article.datePublished, guidePublishedDate(slug));
     assert.equal(article.dateModified, undefined, 'publishing the schema does not invent an editorial update');
     assert.equal(article.mainEntityOfPage, GUIDE_ORIGIN + '/guides/' + slug + '/');
   }

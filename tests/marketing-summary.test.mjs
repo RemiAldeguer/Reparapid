@@ -6,7 +6,7 @@ const origin='https://marketing.example';
 const environment={PUBLIC_SITE_ORIGIN:origin,PUBLIC_GA4_ID:'G-TEST123456',PUBLIC_CLARITY_ID:'test123456',RESEND_API_KEY:'SYNTHETIC_PRIVATE_KEY_DO_NOT_RETURN'};
 test('technical marketing summary counts canonical content and exposes only public tracking configuration',()=>{
   const value=summary.buildMarketingSummary(environment);
-  assert.deepEqual(value.content,{indexablePages:145,guides:120,guideCatalogs:3,servicePages:21,discoveryLinks:132});
+  assert.deepEqual(value.content,{indexablePages:151,guides:120,guideCatalogs:3,servicePages:27,discoveryLinks:138});
   assert.equal(value.origin,origin);assert.equal(value.integrations.ga4.configured,true);assert.equal(value.integrations.ga4.measurementId,'G-TEST123456');assert.equal(value.integrations.clarity.projectId,'test123456');
   assert.deepEqual(value.measurements,{trafficAvailable:false,searchPerformanceAvailable:false});
   assert.deepEqual(value.resources,{sitemap:origin+'/sitemap.xml',robots:origin+'/robots.txt',llms:origin+'/llms.txt'});

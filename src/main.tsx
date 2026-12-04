@@ -1,20 +1,19 @@
-import React, {useEffect, useState} from 'react';
+import React, {lazy, Suspense, useEffect, useState} from 'react';
 import {createRoot} from 'react-dom/client';
-import {App,ErrorBoundary} from './App';
+import {ErrorBoundary} from './error-boundary';
 import './styles.css';
 import './auth.css';
 import './reparapid-brand.css';
 import './repair-guides.css';
 import './legacy-site-pages.css';
-import './backoffice-theme.css';
-import './backoffice-components.css';
-import {AuthGate} from './auth';
-import {ClientPortal} from './client-portal';
 import {PublicHome} from './public-home';
-import {RepairIntake} from './repair-intake';
-import {LegalPage} from './legal-pages';
 import {isPublicHomeRoute} from './public-home-route.mjs';
 import './select-controls.css';
+const BackofficeEntry=lazy(()=>import('./backoffice-entry'));
+const ClientPortal=lazy(()=>import('./client-portal').then(module=>({default:module.ClientPortal})));
+const RepairIntake=lazy(()=>import('./repair-intake').then(module=>({default:module.RepairIntake})));
+const LegalPage=lazy(()=>import('./legal-pages').then(module=>({default:module.LegalPage})));
+function RouteLoading(){return <main className="recovery" role="status" aria-busy="true"><p>Chargement de votre espace…</p></main>;}
 const root=document.getElementById('root');
 if(!root)throw new Error('Élément racine introuvable.');
 function RouteGate() {
@@ -28,6 +27,6 @@ function RouteGate() {
   if (route === '#/cgv') return <LegalPage kind="cgv"/>;
   if (route === '#/mentions-legales') return <LegalPage kind="mentions"/>;
   if (route === '#/retractation') return <LegalPage kind="cgv"/>;
-  return route === '#/espace-client' ? <ClientPortal/> : <AuthGate><App/></AuthGate>;
+  return route === '#/espace-client' ? <ClientPortal/> : <BackofficeEntry/>;
 }
-createRoot(root).render(<ErrorBoundary><RouteGate/></ErrorBoundary>);
+createRoot(root).render(<ErrorBoundary><Suspense fallback={<RouteLoading/>}><RouteGate/></Suspense></ErrorBoundary>);

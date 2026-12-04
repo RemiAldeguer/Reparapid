@@ -2,6 +2,7 @@ import {constants} from 'node:fs';
 import {lstat, open} from 'node:fs/promises';
 import path from 'node:path';
 import {guideCatalog, guideCollections, guideManifest, GUIDE_ORIGIN} from '../src/repair-guides-manifest.mjs';
+import {servicePages} from '../src/repair-services-manifest.mjs';
 import {legacyPages} from '../src/legacy-site-manifest.mjs';
 import {resolvePublicSiteOrigin} from '../src/public-site-origin.mjs';
 
@@ -16,7 +17,7 @@ export async function generateGeoDiscovery(root, {origin = GUIDE_ORIGIN} = {}) {
   if (new URL(origin).hostname.endsWith('.workers.dev')) throw new Error('L’index public doit utiliser le domaine canonique du site.');
   const directory = path.resolve(root), info = await lstat(directory);
   if (!info.isDirectory() || info.isSymbolicLink()) throw new Error('L’index public exige un dossier sans lien symbolique.');
-  const publicPaths = new Set(['/', ...legacyPages.map(page => page.pathname), guideCatalog.pathname,
+  const publicPaths = new Set(['/', ...legacyPages.map(page => page.pathname), ...servicePages.map(page => page.pathname), guideCatalog.pathname,
     ...guideCollections.map(page => page.pathname), ...guideManifest.map(page => page.pathname)]);
   let links = 0;
   const link = (pathname, label, description = '') => {
@@ -30,7 +31,8 @@ export async function generateGeoDiscovery(root, {origin = GUIDE_ORIGIN} = {}) {
     'Cet index complémentaire rassemble les pages publiques du site et les tutoriels. Les modalités de prise en charge et le montant d’une réparation sont précisés par l’atelier après diagnostic.', '',
     '## Atelier, services et contact', '',
     link('/', 'Accueil et contact', 'Choix de la console, parcours de réparation et coordonnées du magasin.'),
-    ...services.map(([pathname, label, description]) => link(pathname, label, description)), '',
+    ...services.map(([pathname, label, description]) => link(pathname, label, description)),
+    ...servicePages.map(page=>link(page.pathname,page.title,page.description)), '',
     '## Catalogues de tutoriels', '',
     link(guideCatalog.pathname, 'Tous les tutoriels', 'Vérifications, exemples de pannes et précautions avant une intervention.'),
     ...guideCollections.map(page => link(page.pathname, page.collection === 'consoles' ? 'Tutoriels consoles' : 'Tutoriels smartphones')), '',

@@ -13,7 +13,7 @@ export const publishedWorkshopContact = Object.freeze({
 });
 
 export const homePageMetadata = Object.freeze({
-  title: 'RépaRapid · Réparation de consoles au Kremlin-Bicêtre',
+  title: 'Réparapid · Maxxi Games | Réparation consoles au Kremlin-Bicêtre',
   description: 'RépaRapid, réparation de consoles par Maxxi Games au Kremlin-Bicêtre. Décrivez la panne, créez votre compte et suivez votre réparation.',
   image: '/maxxi-games-devanture.jpg',
 });
@@ -21,7 +21,7 @@ export const homePageMetadata = Object.freeze({
 export function publicWorkshopEntity() {
   return {
     '@type': 'LocalBusiness', '@id': PUBLIC_SITE_ORIGIN + '/#atelier',
-    name: publishedWorkshopContact.shopName, legalName: 'VESTY GAMES 3',
+    name: publishedWorkshopContact.shopName, alternateName: ['Réparapid', 'RépaRapid', 'Maxxi Games Kremlin-Bicêtre'], hasMap: 'https://g.page/MaxxiGamesKB', legalName: 'VESTY GAMES 3',
     url: PUBLIC_SITE_ORIGIN + '/', telephone: '+33158468251', email: publishedWorkshopContact.email,
     image: PUBLIC_SITE_ORIGIN + homePageMetadata.image,
     logo: PUBLIC_SITE_ORIGIN + '/reparapid-logo-original.webp',

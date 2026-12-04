@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {once} from 'node:events';
 import {request as httpRequest} from 'node:http';
-import {mkdtemp, mkdir, writeFile, symlink, rm, lstat, realpath} from 'node:fs/promises';
+import {mkdtemp, mkdir, readFile, writeFile, symlink, rm, lstat, realpath} from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import {publicAsset} from '../server/public-assets.mjs';
@@ -10,6 +10,7 @@ import {verifyPublicAssets} from '../scripts/verify-public-assets.mjs';
 import {createApplication} from '../server/application.mjs';
 import worker from '../cloudflare/worker.mjs';
 import {build} from 'vite';
+import {loadGuideRenderer, loadLegacyRenderer, loadServiceRenderer} from '../scripts/generate-repair-guides.mjs';
 
 const publicFiles = [
   ['index.html', 'text/html; charset=utf-8'],
@@ -19,6 +20,7 @@ const publicFiles = [
   ['maxxi-games-devanture.jpg', 'image/jpeg'],
   ['maxxi-games-atelier.jpg', 'image/jpeg'],
   ['favicon-reparapid.png', 'image/png'],
+  ['favicon.png', 'image/png'],
   ['logo-clinique-retro.svg', 'image/svg+xml'],
   ['fonts/oxanium.ttf', 'font/ttf'],
   ['fonts/oxanium-OFL.txt', 'text/plain; charset=utf-8'],
@@ -61,6 +63,29 @@ test('public allowlist accepts the actual interface files, hashed bundles and ro
   }
   assert.deepEqual(publicAsset('/?v=1'), publicAsset('/index.html'));
   assert.ok(publicAsset('/assets/lazy-chunk-_-aB1234.js'), 'Vite URL-safe hashes are supported');
+});
+
+test('stable favicon is a square 192px PNG and every public document declares that exact asset', async () => {
+  const icon = await readFile(new URL('../public/favicon.png', import.meta.url));
+  assert.deepEqual(icon.subarray(0, 8), Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+  assert.equal(icon.readUInt32BE(16), 192);
+  assert.equal(icon.readUInt32BE(20), 192);
+  const [guides, legacy, services] = await Promise.all([loadGuideRenderer(), loadLegacyRenderer(), loadServiceRenderer()]);
+  const documents = [
+    await readFile(new URL('../index.html', import.meta.url), 'utf8'),
+    guides.renderGuideDocument({slug: 'ps5-bruit-ventilateur-nettoyage', stylesheets: []}),
+    guides.renderGuideDocument({stylesheets: []}),
+    legacy.renderLegacyDocument({pathname: '/a-propos/', stylesheets: []}),
+    services.renderServiceDocument({pathname: '/consoles/sony/ps5/', stylesheets: []}),
+  ];
+  for (const html of documents) {
+    const icons = html.match(/<link\b[^>]*rel="(?:shortcut )?icon"[^>]*>/g) ?? [];
+    assert.equal(icons.length, 1);
+    assert.match(icons[0], /href="\/favicon\.png"/);
+    assert.match(icons[0], /type="image\/png"/);
+    assert.match(icons[0], /sizes="192x192"/);
+    assert.doesNotMatch(icons[0], /wordpress|wp-content|wp-includes/i);
+  }
 });
 
 test('public allowlist refuses private files, extra browser assets and ambiguous path aliases', () => {

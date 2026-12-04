@@ -29,6 +29,7 @@ Réparapid est la vitrine et l’outil de réparation de **Maxxi Games**, exploi
 | Production OVH PRO PHP/MySQL | `ovh/php/`, [construction et exploitation](ovh/README.md), [transfert D1](ovh/MIGRATION_OUTILS.md) |
 | Contrats des propositions et restitutions | modules de propositions/récupération du domaine et de `server/` |
 | E-mails et préférences | modules `server/notification-*` et `server/repair-notifications.mjs` |
+| Pages de réparation et avis vérifiés | `src/repair-services-manifest.mjs`, `src/repair-services-content.ts`, `src/repair-services.tsx`, `src/public-reputation.tsx` |
 | SEO et pages historiques | `src/repair-guides-manifest.mjs`, `src/legacy-site-manifest.mjs`, `scripts/generate-repair-guides.mjs`, `scripts/generate-geo-discovery.mjs` |
 | Rendu public et identité de l’atelier | `src/public-home-document.tsx`, `src/site-identity.mjs` |
 | Équipe du magasin | `src/workshop-administrators.tsx`, `server/staff-admins.mjs`, tables de sessions distinctes et migration additive PHP `StaffSchema.php` |
@@ -46,7 +47,7 @@ Les secrets appartiennent à l’hébergement et aux fichiers locaux ignorés, j
 
 ## Consentement et statistiques
 
-Le bootstrap est injecté en premier dans le head de l’accueil et des **144 pages statiques**, sans charger l’application administrative dans les articles. La régénération est idempotente : elle ne duplique pas le panneau.
+Le bootstrap est injecté en premier dans le head de l’accueil et des **150 pages statiques**, sans charger l’application administrative dans les articles. La régénération est idempotente : elle ne duplique pas le panneau.
 
 **Tout refuser**, **Tout accepter** et **Personnaliser** sont disponibles dès la première visite publique. Les finalités GA4 et Clarity sont indépendantes et désactivées par défaut. Le bouton **Cookies** permet de modifier le choix ; sa durée est de 180 jours. Le retrait désactive les balises, demande l’effacement des cookies de mesure accessibles et recharge le document, sans toucher aux sessions.
 
@@ -73,6 +74,14 @@ Le mode privé `database.tlsMode=encrypted`, expressément autorisé pour cette 
 Les sauvegardes finales WordPress et D1 sont conservées en privé. L’archive finale WordPress a été prise sous maintenance, sans modification pendant la lecture : empreinte, CRC gzip jusqu’à EOF, chemins et fichiers requis vérifiés ; les liens symboliques n’ont pas été suivis. Elle remplace la copie initiale prise en activité comme référence de retour arrière. Ne jamais republier les archives, accès ou identifiants techniques.
 
 Après toute nouvelle écriture OVH, un retour arrière exige de geler cette cible, sauvegarder et rapprocher ses nouvelles données ; **ne jamais réactiver aveuglément l’ancienne D1**. Le test Resend autorisé a confirmé le transport OVH, avec expéditeur de démonstration et destinataire privé unique ; cela n’autorise pas l’envoi à des clients arbitraires. Le domaine d’expédition reste à vérifier. Les balises Analytics et Clarity publiées respectent les choix observés en recette ; GA4 confirme la réception, les enregistrements Clarity restent à contrôler. [Procédure et retour arrière](docs/migration-ovh.md).
+
+## Visibilité et avis Maxxi Games — deuxième passe du 4 décembre
+
+Six pages de service par modèle complètent les hubs et les 120 guides : PS5, Switch 2, Xbox Series, PS4, Switch et Xbox One. Les symptômes, vérifications extérieures, sources constructeur et limites du diagnostic sont propres aux familles ; ne pas inventer d’offre de pièces détachées pour concurrencer un magasin d’électroménager homonyme. Le catalogue passe à **151 pages indexables**, avec **138 liens** dans `llms.txt`. Les dates des guides reflètent leur première publication Git : 24 le 13 octobre et 96 le 14 octobre 2026. Les suggestions respectent le modèle, le sujet et la séparation console/accessoire.
+
+L’accueil diffère les interfaces privées, le portail, le formulaire et les mentions via imports dynamiques. `src/backoffice-entry.tsx` garde `AuthGate` autour de l’application ; `src/error-boundary.tsx` évite d’importer son graphe dans l’accueil. Préserver le rechargement de confidentialité avant l’ouverture d’une route privée. Mesures de fichiers : JavaScript initial gzip **242 771 → 123 479 octets**, CSS gzip **70 690 → 37 803**, sans revendication de Core Web Vitals mesurés.
+
+La fiche de référence des avis est désormais **Maxxi Games** sur Google, **4,6/5 pour 427 avis**, vérifiée le 4 décembre. Les extraits et dates de visite proviennent de cette fiche ; la note concerne les ventes et réparations du magasin, pas seulement les dossiers Réparapid. Gamepedia et Magasin.tel republient Google et ne sont pas des notes indépendantes. Pas de fusion des fiches ni de `AggregateRating` auto-promotionnel. Aucun script tiers dans le composant d’avis. La propriété Search Console HTTPS a été validée par ajout d’un seul TXT Google en préservant les enregistrements existants ; le sitemap a été envoyé. Indexation et positions restent à observer. [Spécification](spec/SPEC-seo-visibility.md), [audit et sources](docs/seo/geo-seo-2026-12-04.md).
 
 ## Équipe et tableau SEO/marketing — publiés le 4 décembre
 
