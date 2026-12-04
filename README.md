@@ -46,6 +46,8 @@ La vitrine permet à un particulier de demander une réparation, de créer son c
 
 ## Visibilité Google, IA et avis Maxxi Games
 
+**Publié et contrôlé sur reparapid.fr : code `0008f81`, 873 tests réussis, 151 pages auditées et 961 contrôles HTTP conformes.** Le favicon reprend le vrai logo Réparapid en PNG192 à l’adresse stable `/favicon.png`. Google a reçu une demande de réindexation de l’accueil ; le renouvellement de son ancienne icône dépend de sa prochaine exploration.
+
 Une deuxième passe renforce six pages de réparation (PS5, Switch 2, Xbox Series, PS4, Switch et Xbox One), leurs liens avec les hubs et les 120 tutoriels, les données structurées et les dates éditoriales vérifiées. Le catalogue compte désormais **151 pages indexables** et l’index complémentaire `llms.txt` **138 liens canoniques**. Les interfaces privées et le formulaire sont chargés à la demande : le JavaScript initial compressé de l’accueil diminue de **49,1 %**, le CSS de **46,5 %**, à environnement comparable. Ces mesures de fichiers ne sont pas des Core Web Vitals.
 
 La section d’avis privilégie la fiche Google de **Maxxi Games : 4,6/5 et 427 avis**, relevés le 4 décembre 2026. Trois courts extraits concernent le travail du technicien ; les liens Gamepedia et Magasin.tel sont identifiés comme reprises Google, sans addition de leurs notes. Aucune note agrégée n’est ajoutée aux données structurées de l’établissement. La propriété HTTPS Search Console est validée et le sitemap envoyé ; cela ne prouve ni l’indexation des nouvelles pages ni une position future. [Périmètre et validation](spec/SPEC-seo-visibility.md).
