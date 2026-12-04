@@ -32,6 +32,24 @@ try {
  $clientStatus=$service->status('client-1');expect($clientStatus['counts']['pending']===1&&count($clientStatus['recent'])===1&&$clientStatus['recent'][0]['audience']==='client','client filter excludes shop notification');
  $result=$service->deliver($read,5);expect($result['sent']===2&&count($calls)===2,'both audiences delivered');
  foreach($calls as $call){expect($call['url']==='https://api.resend.com/emails','fixed provider');expect($call['body']['to']===['test@example.invalid'],'root test routing only');expect(!str_contains(json_encode($call['body']),'PRIVATE NOTE'),'private notes omitted');expect(isset($call['headers']['Idempotency-Key']),'idempotency supplied');}
+ $legacyCalls=$calls;$calls=[];$pdo->prepare('DELETE FROM rp_repair_notifications WHERE workshop_id=?')->execute([$key]);
+ $multiEnv=['RESEND_API_KEY'=>'synthetic-mail-test','MAIL_FROM'=>'RépaRapid <atelier@example.invalid>','APP_ORIGIN'=>'https://reparapid.example.invalid','MAIL_TEST_RECIPIENT'=>'test@example.invalid','MAIL_TEST_RECIPIENTS'=>'TEST@example.invalid, second@example.invalid,test@example.invalid'];
+ $multiService=new NotificationService($pdo,notificationConfiguration($multiEnv),$key,$transport,$clock);
+ $pdo->beginTransaction();$multiService->enqueue($before,$store);$pdo->commit();
+ foreach(['bad','test@example.invalid,','other@example.invalid'] as $csv){
+  $invalidService=new NotificationService($pdo,notificationConfiguration([...$multiEnv,'MAIL_TEST_RECIPIENTS'=>$csv]),$key,$transport,$clock);
+  $different=$store;$different['revision']=99;$pdo->beginTransaction();expect($invalidService->enqueue($before,$different)===0,'invalid routing never enqueues');$pdo->commit();
+  $blocked=$invalidService->deliver($read);expect($blocked['claimed']===0&&count($calls)===0&&$count()===2,'invalid routing does not claim or fall back to real recipients');
+ }
+ $multiResult=$multiService->deliver($read);expect($multiResult['sent']===2&&count($calls)===2,'multi-recipient test routing delivers both audiences');
+ foreach($calls as $index=>$call){
+  expect($call['body']['to']===['test@example.invalid','second@example.invalid'],'both test recipients and no original customer or shop recipient');
+  expect(!isset($call['body']['cc'])&&!isset($call['body']['bcc']),'no hidden delivery recipients');
+  foreach(['subject','html','text'] as $field)expect($call['body'][$field]===$legacyCalls[$index]['body'][$field],'test routing leaves content unchanged');
+  expect($call['headers']['Idempotency-Key']===$legacyCalls[$index]['headers']['Idempotency-Key'],'test routing preserves idempotency');
+ }
+ $multiStatus=$multiService->status();expect($multiStatus['testRecipients']===['test@example.invalid','second@example.invalid']&&$multiStatus['testRecipient']==='test@example.invalid','status exposes full test routing with legacy field');
+ expect($service->status()['testRecipients']===['test@example.invalid'],'legacy scalar status remains compatible');
  $calls=[];$pdo->prepare('DELETE FROM rp_repair_notifications WHERE workshop_id=?')->execute([$key]);
  $pdo->beginTransaction();$service->enqueue($before,$store);$pdo->commit();
  try{$service->updatePreferences(['enabled'=>false],static fn()=>throw new NotificationError(401,'revoked'));throw new RuntimeException('revoked guard accepted');}catch(NotificationError $e){expect($e->status===401,'revoked guard status');}
@@ -55,7 +73,7 @@ try {
  $result=$retryService->deliver($read,1);$retryRow=$row();expect($result['pending']===1&&(int)$retryRow['attempts']===1&&(int)$retryRow['next_attempt_at']===$now+60000,'persistent bounded retry');
  $now+=60000;$responseStatus=200;$retryService->deliver($read,2);expect($retryCalls[0]['headers']['Idempotency-Key']===$retryCalls[1]['headers']['Idempotency-Key'],'retry reuses stable key');
  $status=$retryService->status();expect($status['counts']['sent']===2,'queue finished after retry');
- echo json_encode(['ok'=>true,'driver'=>$pdo->getAttribute(PDO::ATTR_DRIVER_NAME),'scenarios'=>['atomic enqueue','deduplication','test routing','revoked guard','pause cancellation','revision race','ownership cancellation','retry idempotency']],JSON_THROW_ON_ERROR);
+ echo json_encode(['ok'=>true,'driver'=>$pdo->getAttribute(PDO::ATTR_DRIVER_NAME),'scenarios'=>['atomic enqueue','deduplication','test routing','multiple test recipients','invalid routing blocks delivery','revoked guard','pause cancellation','revision race','ownership cancellation','retry idempotency']],JSON_THROW_ON_ERROR);
 } finally {
  if($pdo->inTransaction())$pdo->rollBack();
  foreach(['rp_repair_notifications','rp_notification_preferences','rp_notification_settings','rp_workshop'] as $table){$q=$pdo->prepare('DELETE FROM '.$table.' WHERE workshop_id=?');$q->execute([$key]);}

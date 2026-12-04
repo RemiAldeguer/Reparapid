@@ -6,6 +6,14 @@ Validation initiale de l’import le **12 octobre 2026**, avec Node **24.19.0** 
 
 Documentation mise à jour le **4 décembre 2026** ; les résultats ci-dessous restent rattachés à leur date de vérification. Pour la reprise détaillée, lire [CONTEXTE_PROJET.md](CONTEXTE_PROJET.md).
 
+## Notifications de test à plusieurs destinataires — 4 décembre 2026
+
+**881 tests (805 Node/domaine/API et 76 Worker)** réussissent sans échec ni test ignoré. La recette PHP/MySQL complète passe **26/26 suites**, avec données fictives et un serveur temporaire arrêté/supprimé après exécution. TypeScript et build isolé de 147 modules réussissent ; Vite termine en 1 min 35 s. Les contrôles RED puis GREEN couvrent la liste CSV, normalisation/doublons/limites, conflits et types invalides, refus sans claim ni appel fournisseur, livraison simulée des deux audiences uniquement aux deux boîtes, absence de CC/BCC/client ajouté, isolation des ateliers et confidentialité des DTO. Le scalaire historique et les gardes de pause/propriété/préférences/CAS/retry restent couverts. Les adresses de la recette sont fictives et aucun fournisseur réel n’est appelé par ces tests.
+
+La recette CUA locale utilise une base temporaire et un transport extérieur explicitement refusé. Le bandeau affiche les deux destinataires fictifs à 1280 et 320 px ; capture mobile réellement lisible, aucun débordement horizontal ou message console d’erreur/alerte. Déconnexion confirmée, onglet fermé et viewport réinitialisé. Le serveur et la base temporaires sont arrêtés et supprimés. Le contrôle automatisé de la liste conserve l’historique des destinataires métier, sans affirmer leur réception.
+
+Après autorisation explicite, trois enregistrements Resend ont été ajoutés dans OVH (un TXT DKIM et deux CNAME) : 26 → 29 entrées, MX existants conservés et réponses autoritaires DNS conformes. Resend affiche réellement **verified**, expédition prête en Irlande et TLS **Enforced** sauvegardé. L’envoi réel unique aux deux boîtes autorisées est distinct de ces tests et sera consigné après sa confirmation. Aucun identifiant ne doit être inclus dans ce test d’envoi.
+
 ## Visibilité SEO/GEO et avis Maxxi Games — deuxième passe du 4 décembre 2026
 
 La suite complète passe **873 tests (798 Node/domaine/API et 75 Worker)**, sans échec ni test ignoré. TypeScript et le build isolé réussissent. Les nouveaux contrôles couvrent les six pages de service, les dates réelles des guides, les suggestions de lectures, les avis sourcés et le graphe réel de chargement initial. Deux régressions de suggestions (disque optique/stockage et console/accessoire) ont été reproduites puis corrigées. Le test natif d’assemblage PHP vérifie aussi les chemins canoniques, formes sans slash et alias `index.html` des nouveaux services. Les 25 suites PHP complètes restent celles de la publication précédente ; le code PHP de cette passe est inchangé.

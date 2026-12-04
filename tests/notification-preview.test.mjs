@@ -1,10 +1,28 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {build} from 'esbuild';
+import React from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
 import {notificationPreview} from '../server/notification-preview.mjs';
 import {NOTIFICATION_EVENTS, renderRepairNotification} from '../server/repair-notifications.mjs';
 import {notificationPreviewDocument} from '../src/notification-preview-document.mjs';
 
 const query = (event, audience = 'client', variant) => new URLSearchParams({event, audience, ...(variant ? {variant} : {})});
+
+test('admin test routing notice lists all authorized test inboxes and retains legacy single-inbox rendering', async () => {
+  const compiled = await build({entryPoints: ['src/email-notifications.tsx'], bundle: true, write: false, platform: 'node', format: 'cjs', jsx: 'automatic', external: ['react', 'react-dom'], loader: {'.css': 'empty'}, logLevel: 'silent'});
+  const imported = {exports: {}};
+  new Function('require', 'module', 'exports', compiled.outputFiles[0].text)(createRequire(import.meta.url), imported, imported.exports);
+  const render = summary => renderToStaticMarkup(React.createElement(imported.exports.TestRoutingNotice, {summary}));
+  const multi = render({testRecipient: 'first@example.invalid', testRecipients: ['first@example.invalid', 'second@example.invalid']});
+  assert.match(multi, /Mode test : 2 destinataires/);
+  assert.match(multi, /first@example\.invalid/); assert.match(multi, /second@example\.invalid/);
+  assert.doesNotMatch(multi, /destinataire unique/);
+  assert.match(multi, /uniquement/);
+  assert.match(render({testRecipient: 'legacy@example.invalid'}), /Mode test : destinataire unique/);
+  assert.equal(render({testRecipient: '', testRecipients: []}), '');
+});
 
 test('Every lifecycle email has an isolated synthetic preview for both audiences', () => {
   for (const event of NOTIFICATION_EVENTS) for (const audience of ['client', 'shop']) {

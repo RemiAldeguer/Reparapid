@@ -18,7 +18,7 @@ type EmailNotification = {
 };
 type NotificationSummary = {
   configured: boolean; provider: 'resend'; sender: string; replyTo: string;
-  issue: string; enabled: boolean; testRecipient?: string;
+  issue: string; enabled: boolean; testRecipient?: string; testRecipients?: string[];
   events: {key: string; label: string}[];
   preferences: NotificationPreferences;
   shopRecipient: string; shopRecipientMissing: boolean;
@@ -80,9 +80,10 @@ function ConfigurationBadge({summary}: {summary: NotificationSummary}) {
   return <Badge tone={!summary.configured ? 'amber' : summary.enabled ? 'green' : 'slate'}>{!summary.configured ? 'À configurer' : summary.enabled ? 'Activé' : 'En pause'}</Badge>;
 }
 
-function TestRoutingNotice({summary}: {summary: NotificationSummary}) {
-  if (!summary.testRecipient) return null;
-  return <div className="notification-configuration notification-test-routing" role="status"><Icon name="info" size={18}/><p><strong>Mode test : destinataire unique</strong><br/>Les prochains e-mails clients et magasin seront envoyés uniquement à <strong>{summary.testRecipient}</strong>, lorsque le service d’envoi sera actif.</p></div>;
+export function TestRoutingNotice({summary}: {summary: NotificationSummary}) {
+  const recipients = summary.testRecipients ?? (summary.testRecipient ? [summary.testRecipient] : []);
+  if (!recipients.length) return null;
+  return <div className="notification-configuration notification-test-routing" role="status"><Icon name="info" size={18}/><p><strong>{recipients.length === 1 ? 'Mode test : destinataire unique' : `Mode test : ${recipients.length} destinataires`}</strong><br/>Les prochains e-mails clients et magasin seront envoyés uniquement à <strong>{recipients.join(', ')}</strong>, lorsque le service d’envoi sera actif.</p></div>;
 }
 
 function NotificationHistory({summary, busy, onRetry, clientOnly = false}: {summary: NotificationSummary; busy: string; onRetry: (id: string) => void; clientOnly?: boolean}) {

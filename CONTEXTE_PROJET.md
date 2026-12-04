@@ -97,6 +97,14 @@ Le vrai logo est déclaré sur tous les documents publics sous **`/favicon.png`*
 
 Publication du code `bd58b04` : **858 tests**, **25 suites PHP**, TypeScript/build et navigateur bureau/mobile validés, **329 fichiers** vérifiés, **930 GET** anonymes conformes, connexion du principal et déconnexion contrôlées. La configuration privée n’a changé que de chemins, avec même Resend et routage de test. L’ancienne release reste disponible, mais ne reconnaîtrait pas des membres créés après la bascule : contrôler ce cas avant tout retour. [Recette](TESTS.md).
 
+## Notifications de test multiples — préparation du 4 décembre
+
+L’utilisateur a demandé d’ajouter la boîte de l’exploitant à la boîte de test existante, pour les e-mails clients et magasin, sans activer les destinataires habituels. Le nouveau paramètre privé `MAIL_TEST_RECIPIENTS` accepte une liste CSV de 1 à 5 adresses distinctes, dédoublonnée dans l’ordre ; le scalaire `MAIL_TEST_RECIPIENT` reste compatible. Valeur invalide ou conflit : arrêt des envois, aucun repli sur le client. Si les deux variables sont renseignées, le scalaire doit appartenir à la liste. Périmètre limité à l’atelier principal, mêmes gardes de propriété, préférences, idempotence et historique. Le backoffice affiche la liste complète ; les adresses restent absentes du portail et des réponses publiques. [Contrat](spec/SPEC-destinataires-test.md).
+
+La recette de ce lot passe **881 tests Node/Worker et 26 suites PHP/MySQL**, TypeScript et build isolé. Le domaine d’expédition Réparapid est désormais réellement vérifié dans Resend (région Irlande) après ajout autorisé de trois enregistrements DNS, les 26 entrées précédentes conservées ; TLS obligatoire, suivi des ouvertures/clics non configuré et réception désactivée. La publication applicative et l’unique test réel autorisé vers les deux boîtes restent à contrôler. Les valeurs privées et preuves sont conservées hors de Git.
+
+Un accès administrateur secondaire réel a été créé pour l’exploitant via l’API métier, avec secret propre, rôle administrateur du seul magasin, sans gestion de l’équipe. Connexion et déconnexion vérifiées, principal préservé. Les identifiants sont dans la provision privée et le brouillon de transmission ; aucun secret dans la documentation. Une seconde adresse demandée rencontre une collision avec un accès existant : ne pas écraser cet accès ou élargir son atelier sans décision explicite.
+
 ## Vérification et publication
 
 Utiliser la version Node indiquée dans `package.json`. Commandes de référence : `npm test` et `npm run build`. Développement : `npm run dev:server` puis `npm run dev` ; l’interface est sur le port 5173. Le panneau commun est ajouté au build final par le générateur.

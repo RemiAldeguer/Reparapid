@@ -67,6 +67,31 @@ function notificationOrigin(string $input,bool $localOnlyHttp=false): string {
     $port=$url['port']??null;
     return $scheme.'://'.$host.($port!==null&&!(($scheme==='https'&&$port===443)||($scheme==='http'&&$port===80))?':'.$port:'');
 }
+/** Test routing belongs only to the public shop; malformed routing never restores real recipients. */
+function notificationTestRouting(array $env,?string $workshopId): array {
+    $empty=['testRecipient'=>'','testRecipients'=>[],'issue'=>''];
+    if($workshopId!==null)return $empty;
+    $singleRequested=array_key_exists('MAIL_TEST_RECIPIENT',$env)&&$env['MAIL_TEST_RECIPIENT']!=='';
+    $multipleRequested=array_key_exists('MAIL_TEST_RECIPIENTS',$env)&&$env['MAIL_TEST_RECIPIENTS']!=='';
+    $address=static function(mixed $raw): string {
+        return is_string($raw)&&preg_match('//u',$raw)===1&&!preg_match('/[\x00-\x1f\x7f]/',$raw)?notificationRecipient($raw):'';
+    };
+    $single=$singleRequested?$address($env['MAIL_TEST_RECIPIENT']):'';
+    if($singleRequested&&$single==='')return [...$empty,'issue'=>'L’adresse de redirection des e-mails de test est invalide.'];
+    $recipients=$singleRequested?[$single]:[];
+    if($multipleRequested){
+        $raw=$env['MAIL_TEST_RECIPIENTS'];$invalid='La liste de redirection des e-mails de test est invalide.';
+        if(!is_string($raw)||preg_match('//u',$raw)!==1||notificationStringLength($raw)>4096||preg_match('/[\x00-\x1f\x7f]/',$raw))return [...$empty,'issue'=>$invalid];
+        $recipients=[];
+        foreach(explode(',',$raw) as $part){
+            $recipient=$address($part);if($recipient==='')return [...$empty,'issue'=>$invalid];
+            if(!in_array($recipient,$recipients,true))$recipients[]=$recipient;
+            if(count($recipients)>5)return [...$empty,'issue'=>$invalid];
+        }
+        if($singleRequested&&!in_array($single,$recipients,true))return [...$empty,'issue'=>'Les adresses de redirection des e-mails de test sont incompatibles.'];
+    }
+    return ['testRecipient'=>$recipients[0]??'','testRecipients'=>$recipients,'issue'=>''];
+}
 function notificationConfiguration(array $env=[],?string $workshopId=null): array {
     $value=static fn($input)=>is_string($input)?notificationTrim($input):'';
     $apiKey=$value($env['RESEND_API_KEY']??null);$from=notificationSender($env['MAIL_FROM']??null);
@@ -76,10 +101,8 @@ function notificationConfiguration(array $env=[],?string $workshopId=null): arra
     elseif(!$from)$serviceIssue='L’adresse d’expédition reste à configurer avec un domaine vérifié.';
     elseif($rawReply!==''&&!$reply)$serviceIssue='L’adresse de réponse est invalide.';
     elseif(!$origin)$serviceIssue='L’adresse de l’espace client reste à configurer.';
-    $testRequested=$workshopId===null&&array_key_exists('MAIL_TEST_RECIPIENT',$env)&&$env['MAIL_TEST_RECIPIENT']!=='';
-    $test=$testRequested?notificationRecipient($env['MAIL_TEST_RECIPIENT']):'';
-    $issue=$testRequested&&!$test?'L’adresse de redirection des e-mails de test est invalide.':$serviceIssue;
-    return ['configured'=>$issue==='','serviceConfigured'=>$serviceIssue==='','provider'=>'resend','from'=>$from,'replyTo'=>$reply,'portalOrigin'=>$origin,'issue'=>$issue,'apiKey'=>$apiKey,'testRecipient'=>$test];
+    $routing=notificationTestRouting($env,$workshopId);$issue=$routing['issue']?:$serviceIssue;
+    return ['configured'=>$issue==='','serviceConfigured'=>$serviceIssue==='','provider'=>'resend','from'=>$from,'replyTo'=>$reply,'portalOrigin'=>$origin,'issue'=>$issue,'apiKey'=>$apiKey,'testRecipient'=>$routing['testRecipient'],'testRecipients'=>$routing['testRecipients']];
 }
 function notificationMetadata(array $payload): array {
     if(!array_key_exists('version',$payload)){
@@ -346,7 +369,7 @@ final class NotificationService {
                 $counts['cancelled']+=$this->cancelDisabled();$this->query("UPDATE rp_repair_notifications SET claim_token='',lease_until=0 WHERE workshop_id=? AND id=? AND claim_token=? AND status='pending'",[$this->workshopKey,$row['id'],$row['claim_token']]);break;
             }
             $row['attempts']=(int)$row['attempts']+1;
-            $body=['from'=>$this->config['from'],'to'=>[$this->config['testRecipient']?:$row['recipient']],'subject'=>$message['subject'],'html'=>$message['html'],'text'=>$message['text']];if($this->config['replyTo'])$body['reply_to']=$this->config['replyTo'];
+            $body=['from'=>$this->config['from'],'to'=>($this->config['testRecipients']??[])?:[($this->config['testRecipient']??'')?:$row['recipient']],'subject'=>$message['subject'],'html'=>$message['html'],'text'=>$message['text']];if($this->config['replyTo'])$body['reply_to']=$this->config['replyTo'];
             try{
                 $response=($this->transport)(['url'=>'https://api.resend.com/emails','headers'=>['Content-Type'=>'application/json','Authorization'=>'Bearer '.$this->config['apiKey'],'Idempotency-Key'=>$row['id']],'body'=>$body]);
                 $status=(int)($response['status']??0);$data=$response['data']??null;
@@ -376,7 +399,7 @@ final class NotificationService {
         }
         if($readStore!==null)$store=$readStore();else{$row=$this->query('SELECT data FROM rp_workshop WHERE workshop_id=?',[$this->workshopKey])->fetch(PDO::FETCH_ASSOC);try{$store=json_decode($row['data']??'{}',true,512,JSON_THROW_ON_ERROR);}catch(Throwable){$store=[];}}
         $shop=notificationRecipient($store['settings']['publicIntake']['email']??null);
-        return ['configured'=>(bool)($this->config['configured']??false),'provider'=>'resend','sender'=>$this->config['from']??'','replyTo'=>$this->config['replyTo']??'','issue'=>$this->config['issue']??'','enabled'=>$state['enabled'],'counts'=>$counts,'testRecipient'=>$this->config['testRecipient']??'','events'=>notificationEvents(),'preferences'=>$state['preferences'],'shopRecipient'=>$shop,'shopRecipientMissing'=>$shop==='','recent'=>$recent];
+        return ['configured'=>(bool)($this->config['configured']??false),'provider'=>'resend','sender'=>$this->config['from']??'','replyTo'=>$this->config['replyTo']??'','issue'=>$this->config['issue']??'','enabled'=>$state['enabled'],'counts'=>$counts,'testRecipient'=>$this->config['testRecipient']??'','testRecipients'=>($this->config['testRecipients']??[])?:(!empty($this->config['testRecipient'])?[$this->config['testRecipient']]:[]),'events'=>notificationEvents(),'preferences'=>$state['preferences'],'shopRecipient'=>$shop,'shopRecipientMissing'=>$shop==='','recent'=>$recent];
     }
     public function updatePreferences(array $body,callable $guard,?callable $readStore=null): array {
         if(!$body||array_diff(array_keys($body),['enabled','preferences'])||array_key_exists('enabled',$body)&&!is_bool($body['enabled']))throw new NotificationError(400,'Activation des notifications invalide.');

@@ -494,19 +494,22 @@ Chaque notification est inscrite dans une file persistante dans la même transac
 
 ### Mode test des notifications RépaRapid
 
-Le secret serveur facultatif `MAIL_TEST_RECIPIENT` remplace **tous les destinataires clients et magasin de l’atelier principal** par une seule boîte de test. Il ne crée ni copie CC/BCC ni destinataire supplémentaire. Les autres ateliers gardent leurs propres destinataires. Les coordonnées des fiches clients, le contact public du magasin et les préférences par événement restent la référence des destinataires habituels.
+Les paramètres serveur facultatifs `MAIL_TEST_RECIPIENT` (une boîte, compatible avec les anciennes installations) et `MAIL_TEST_RECIPIENTS` (liste CSV de une à cinq adresses distinctes) remplacent **tous les destinataires clients et magasin de l’atelier principal** par les boîtes de test autorisées. Aucun destinataire habituel, CC ou BCC n’est ajouté à cette liste. Les autres ateliers gardent leurs propres destinataires. Les coordonnées des fiches clients, le contact public du magasin et les préférences par événement restent la référence des destinataires habituels.
+
+Sur OVH, renseigner la liste directement dans `notificationEnv` du fichier de configuration privé, par exemple `MAIL_TEST_RECIPIENTS` avec la valeur fictive `test-un@example.invalid,test-deux@example.invalid`, et retirer l’ancien scalaire. Les adresses réelles ne doivent pas être versionnées. L’envoi à plusieurs boîtes nécessite un domaine Resend vérifié et un expéditeur de ce domaine ; l’expéditeur de démonstration reste limité à la boîte du compte Resend. Pour une installation Worker indépendante uniquement :
 
 ```sh
-npx wrangler secret put MAIL_TEST_RECIPIENT --config .wrangler/reparapid.production.jsonc
+npx wrangler secret put MAIL_TEST_RECIPIENTS --config .wrangler/reparapid.production.jsonc
 ```
 
-Saisir l’adresse privée au prompt, sans la versionner. En local, utiliser la même variable dans `.env`. Une adresse de test invalide bloque les envois du magasin principal ; elle ne rétablit jamais implicitement les destinataires réels. Une valeur vide ou l’absence du secret rétablit le routage habituel. Pour terminer la période de test :
+Saisir la liste privée au prompt, sans la versionner. En local, utiliser la même variable dans `.env`. Les espaces autour des adresses sont retirés, les doublons sont supprimés et l’ordre est conservé. Liste vide entre deux virgules, adresse invalide, caractère de contrôle, type autre qu’une chaîne, plus de cinq adresses distinctes ou chaîne dépassant 4096 caractères bloquent les envois du magasin principal ; aucun repli sur le client. Si les deux variables sont renseignées, l’adresse scalaire doit appartenir à la liste, sinon la configuration est refusée. Seule l’absence ou la valeur strictement vide des deux variables rétablit le routage habituel. Pour terminer la période de test sur une installation Worker indépendante :
 
 ```sh
 npx wrangler secret delete MAIL_TEST_RECIPIENT --config .wrangler/reparapid.production.jsonc
+npx wrangler secret delete MAIL_TEST_RECIPIENTS --config .wrangler/reparapid.production.jsonc
 ```
 
-L’onglet **E-mails** et le suivi e-mail des fiches clients affichent le mode test aux administrateurs. L’historique garde les **destinataires prévus du dossier** : ce n’est pas une preuve que ces adresses ont reçu un message de test. La boîte de test n’apparaît ni dans les réponses publiques ni dans le portail client. Le mode test respecte pauses, préférences, propriétaires, révisions et clés d’idempotence ; il ne rejoue aucun ancien événement.
+L’onglet **E-mails** et le suivi e-mail des fiches clients affichent toute la liste de test aux administrateurs. Le DTO conserve `testRecipient` (première adresse) pour compatibilité et ajoute `testRecipients`. L’historique garde les **destinataires prévus du dossier** : ce n’est pas une preuve que ces adresses ont reçu un message de test. La liste de test n’apparaît ni dans les réponses publiques ni dans le portail client. Le mode test respecte pauses, préférences, propriétaires, révisions et clés d’idempotence ; il ne rejoue aucun ancien événement.
 
 **État au 23 novembre 2026 :** routage privé de test et paramètres Resend configurés sur Cloudflare pour l’adresse demandée ; `RESEND_API_KEY`, `MAIL_FROM` et `MAIL_REPLY_TO` sont présents comme secrets, sans réception réelle démontrée pendant cette reprise. L’adresse de test ne fournit pas d’expéditeur ni de clé d’envoi ; aucun e-mail réel n’a été envoyé pendant la recette.
 
