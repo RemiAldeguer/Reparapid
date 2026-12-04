@@ -45,6 +45,7 @@ function validateDumpCode(sql){
 }
 function installAuthorizer(db,writable){
   if(typeof db.setAuthorizer!=='function')throw new Error('Node 24.10 ou supérieur est requis pour les exports SQL.');
+  const createdIndexes=new Set();
   db.setAuthorizer((action,first,second,database)=>{
     if(database&&database!=='main')return constants.SQLITE_DENY;
     if([constants.SQLITE_SELECT,constants.SQLITE_TRANSACTION].includes(action))return constants.SQLITE_OK;
@@ -55,7 +56,12 @@ function installAuthorizer(db,writable){
     if(action===constants.SQLITE_UPDATE)return ['sqlite_master','sqlite_schema','sqlite_sequence'].includes(first)?constants.SQLITE_OK:constants.SQLITE_DENY;
     if(action===constants.SQLITE_DELETE)return first==='sqlite_sequence'?constants.SQLITE_OK:constants.SQLITE_DENY;
     if(action===constants.SQLITE_CREATE_TABLE)return allowedTable(first)?constants.SQLITE_OK:constants.SQLITE_DENY;
-    if(action===constants.SQLITE_CREATE_INDEX)return allowedTable(second)?constants.SQLITE_OK:constants.SQLITE_DENY;
+    if(action===constants.SQLITE_CREATE_INDEX){
+      if(!allowedTable(second)||typeof first!=='string')return constants.SQLITE_DENY;
+      createdIndexes.add(first);return constants.SQLITE_OK;
+    }
+    // CREATE INDEX after INSERT invokes REINDEX for that approved index in memory.
+    if(action===constants.SQLITE_REINDEX)return createdIndexes.has(first)?constants.SQLITE_OK:constants.SQLITE_DENY;
     if(action===constants.SQLITE_PRAGMA)return ['foreign_keys','defer_foreign_keys'].includes(first?.toLowerCase())&&['1','0','ON','OFF','TRUE','FALSE'].includes(second?.toUpperCase())?constants.SQLITE_OK:constants.SQLITE_DENY;
     return constants.SQLITE_DENY; // No ATTACH, extension, view, trigger, virtual table or file pragma.
   });

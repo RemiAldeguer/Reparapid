@@ -39,6 +39,12 @@ test('SQL imports cannot attach a file or create triggers',async()=>{
   }
   await assert.rejects(access(attached));
 });
+test('SQL dumps can create indexes after rows without changing exported data',async()=>{
+  const original=await readFile(sqlFile,'utf8'),indexed=path.join(directory,'indexed.sql');
+  const tenant='tenant_'+tenantId.replaceAll('-','')+'_admin';
+  await writeFile(indexed,original+'\nCREATE INDEX "migration_admin_email" ON admin(email);\nCREATE UNIQUE INDEX "migration_tenant_email" ON "'+tenant+'"(email);\n');
+  assert.deepEqual(await createD1Snapshot(indexed,{now:1800000000000}),await createD1Snapshot(sqlFile,{now:1800000000000}));
+});
 test('untrusted SQLite generated columns cannot execute arbitrary functions during export',async()=>{
   const generated=path.join(directory,'generated.sqlite');await copyFile(filename,generated);
   const db=new DatabaseSync(generated);
