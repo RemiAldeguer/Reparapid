@@ -20,6 +20,8 @@ Configurer le dossier racine du site sur **`public/` uniquement**. Copier `priva
 
 Le fichier `.ovhconfig` de la cible demande PHP 8.4/Stable64. OVH autorise ce fichier dans le document root ; recetter cette cible séparément avant toute modification du WordPress global. [Documentation OVH](https://docs.ovhcloud.com/fr/guides/web-cloud/web-hosting/configure-your-web-hosting).
 
+Sur la cible PRO recettée, le filtre ModSecurity mutualisé refuse les requêtes PUT avant PHP, y compris une sauvegarde valide. Le fichier `.ovhconfig` utilise donc `http.firewall=none` ; les contrôles applicatifs de session, origine, CSRF, révision, validation et isolation restent actifs. L’A/B sur la recette limitée par IP a rétabli les sauvegardes et validé les refus applicatifs attendus. Ne pas modifier le pare-feu global d’un autre site pour cette cible.
+
 Le chargement de l’application **ne crée ni table ni compte**. Le schéma et l’import des données exigent une cible contrôlée et une sauvegarde préalable. `release-files.json` contient les empreintes des fichiers du paquet ; il ne remplace pas la sauvegarde des données. Recréer le paquet après une modification de source.
 
 ## Connexion MySQL chiffrée
