@@ -11,6 +11,7 @@ export {ShopConsoleArt} from './shop-console-art';
 import {clientApi, type IntakeShop} from './client-api';
 import {INTAKE_MODELS, INTAKE_MODEL_GROUPS, intakeDeviceType, isCustomIntakeModel, type IntakeDeviceType} from './repair-intake-catalog';
 import {ConsolePickerSearch} from './home-console-select';
+import {PHONE_FAMILIES, phoneFamilyModels} from './intake-phone-families';
 import {HomeRepairJourneyArt} from './home-repair-journey-art';
 import {MaxxiSocial} from './maxxi-social';
 import {homePageMetadata, publishedWorkshopContact as publishedContact} from './site-identity.mjs';
@@ -115,15 +116,16 @@ const homeConsoleModels = [
   ...homeConsolePriority.flatMap(id => INTAKE_MODEL_GROUPS.filter(model => model.id === id)),
   ...INTAKE_MODEL_GROUPS.filter(model => intakeDeviceType(model) === 'console' && !homeConsolePriority.includes(model.id)),
 ];
+const homePhoneFamilies = PHONE_FAMILIES.map(item => ({id: item.id, brand: item.brand, model: item.label, family: 'Téléphone', deviceType: 'smartphone' as const, illustration: 'gameboy' as const, modelIds: phoneFamilyModels(item.id).map(model => model.id)}));
 function HomeConsolePicker({interactive = true}: {interactive?: boolean}) {
   const [deviceType, setDeviceType] = useState<IntakeDeviceType>('console');
   const [modelId, setModelId] = useState(''), [validation, setValidation] = useState(false);
   const modelRef = useRef<HTMLInputElement>(null), errorId = useId(), helpId = useId();
   const copy = intakeCategoryCopy[deviceType];
-  const models = deviceType === 'console' ? homeConsoleModels : INTAKE_MODEL_GROUPS.filter(item => intakeDeviceType(item) === deviceType);
+  const models = deviceType === 'console' ? homeConsoleModels : deviceType === 'smartphone' ? homePhoneFamilies : INTAKE_MODEL_GROUPS.filter(item => intakeDeviceType(item) === deviceType);
   const model = models.find(item => item.id === modelId);
   function openDevice(value: string) {
-    if (models.some(item => item.id === value)) window.location.hash = `/demande-reparation?modele=${encodeURIComponent(value)}`;
+    if (models.some(item => item.id === value)) window.location.hash = `/demande-reparation?${deviceType === 'smartphone' ? 'telephone' : 'modele'}=${encodeURIComponent(value)}`;
   }
   function changeCategory(value: IntakeDeviceType) {setDeviceType(value); setModelId(''); setValidation(false);}
   const modelLabel = (item: typeof INTAKE_MODEL_GROUPS[number]) => item.id === 'psp' ? 'PlayStation Portable (PSP)' : item.id === 'ps-vita' ? 'PlayStation Vita (PS Vita)' : ['Nintendo', 'Sega'].includes(item.brand) && !item.model.toLocaleLowerCase('fr').includes(item.brand.toLocaleLowerCase('fr')) ? `${item.brand} ${item.model}` : item.model;
@@ -135,13 +137,13 @@ function HomeConsolePicker({interactive = true}: {interactive?: boolean}) {
   return <form className="rp-home-picker" aria-labelledby="rp-home-picker-title" onSubmit={chooseDevice}>
     <div className="rp-home-picker-heading"><span aria-hidden="true">01</span><div><span>ON COMMENCE ICI</span><h2 id="rp-home-picker-title">{copy.heading}</h2></div></div>
     <IntakeDeviceCategory value={deviceType} onChange={changeCategory} disabled={!interactive}/>
-    <p id={helpId} className="rp-home-picker-help">{interactive ? `Cliquez sur votre ${copy.singular} pour décrire sa panne. Vous pourrez préciser son modèle ensuite, si nécessaire.` : `Activez JavaScript pour choisir votre ${copy.singular}, ou appelez l’atelier pour préparer votre demande.`}</p>
+    <p id={helpId} className="rp-home-picker-help">{interactive ? deviceType === 'smartphone' ? 'Choisissez la famille de votre téléphone. Vous préciserez son modèle et sa panne à l’étape suivante.' : `Cliquez sur votre ${copy.singular} pour décrire sa panne. Vous pourrez préciser son modèle ensuite, si nécessaire.` : `Activez JavaScript pour choisir votre ${copy.singular}, ou appelez l’atelier pour préparer votre demande.`}</p>
     <div className="rp-home-picker-fields">
-      <ConsolePickerSearch key={deviceType} deviceType={deviceType} label={`Votre ${copy.singular}`} placeholder={copy.placeholder} value={modelId} inputRef={modelRef} invalid={validation} errorId={errorId} descriptionId={helpId} disabled={!interactive} options={models.map(item => ({value:item.id,label:modelLabel(item),searchLabel:[item.brand, item.model, item.family, ...INTAKE_MODELS.filter(model => item.modelIds.includes(model.id)).flatMap(model => [model.model, model.id, model.id.replace(/-/g, '')])].join(' '),visual:<ShopConsoleArt item={item} small/>}))} onChange={value => {setModelId(value); setValidation(false);}} onConfirm={openDevice}/>
+      <ConsolePickerSearch key={deviceType} deviceType={deviceType} label={`Votre ${copy.singular}`} placeholder={deviceType === 'smartphone' ? 'iPhone, Samsung, Google Pixel…' : copy.placeholder} value={modelId} inputRef={modelRef} invalid={validation} errorId={errorId} descriptionId={helpId} disabled={!interactive} options={models.map(item => ({value:item.id,label:modelLabel(item),searchLabel:[item.brand, item.model, item.family, ...INTAKE_MODELS.filter(model => item.modelIds.includes(model.id)).flatMap(model => [model.model, model.id, model.id.replace(/-/g, '')])].join(' '),visual:<ShopConsoleArt item={item} small/>}))} onChange={value => {setModelId(value); setValidation(false);}} onConfirm={openDevice}/>
     </div>
     {validation && <p id={errorId} className="rp-home-picker-validation" role="alert">Choisissez votre {copy.singular} dans la liste, ou le choix « Autre ».</p>}
     <button type="submit" className="rp-button rp-primary rp-home-picker-submit" disabled={!interactive}>Choisir la panne<Icon name="arrow" size={18}/></button>
-    <p className="rp-home-picker-note"><Icon name="info" size={14}/>{model && isCustomIntakeModel(model.id) ? 'Précisez votre modèle à l’étape suivante, puis décrivez sa panne.' : 'Retrouvez ensuite les pannes proposées pour votre modèle.'}</p>
+    <p className="rp-home-picker-note"><Icon name="info" size={14}/>{deviceType === 'smartphone' ? 'Le modèle exact sera demandé à l’étape suivante.' : model && isCustomIntakeModel(model.id) ? 'Précisez votre modèle à l’étape suivante, puis décrivez sa panne.' : 'Retrouvez ensuite les pannes proposées pour votre modèle.'}</p>
   </form>;
 }
 export function PublicHome({interactive = true}: {interactive?: boolean} = {}) {
