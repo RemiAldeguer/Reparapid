@@ -4,11 +4,37 @@ Copie indépendante créée le 12 octobre 2026. Les recettes de la vitrine Répa
 
 Validation initiale de l’import le **12 octobre 2026**, avec Node **24.19.0** : `npm ci`, compilation TypeScript/Vite et **434 tests réussis** (393 Node/domaine/API et 41 Cloudflare). Ce résultat décrit la copie avant le nouveau parcours public. Les tests API utilisent des serveurs temporaires et l’accès aux sockets locaux.
 
-Documentation mise à jour le **4 décembre 2026** ; les résultats ci-dessous restent rattachés à leur date de vérification. Pour la reprise détaillée, lire [CONTEXTE_PROJET.md](CONTEXTE_PROJET.md).
+Documentation mise à jour le **5 décembre 2026** ; les résultats ci-dessous restent rattachés à leur date de vérification. Pour la reprise détaillée, lire [CONTEXTE_PROJET.md](CONTEXTE_PROJET.md).
+
+## Catégories d’appareils et guides récents — 5 décembre 2026
+
+**Publication en préparation, pas encore publiée.** Le lot décrit dans [SPEC-categories-appareils.md](spec/SPEC-categories-appareils.md) ajoute les catégories Console/Téléphone/Accessoire à l’accueil et au formulaire effectif. Console reste le défaut, avec PS5, Switch 2, Xbox Series puis Switch en premier ; les catalogues comportent 46 choix téléphone et 11 choix accessoire, choix « Autre » compris, avec DualSense en tête des accessoires. Les images sont partagées avec le récapitulatif et les affichages existants. La catégorie est dérivée du modèle ; aucun nouveau champ API ni schéma de stockage n’est introduit.
+
+La suite globale `npm test` passe **903 tests (826 Node et 77 Worker)**. Le correctif final des illustrations passe ensuite **15/15 tests d’apparence**, avec la régression iPhone/DualSense reproduite en rouge avant correction. TypeScript et le build final sont verts. L’audit statique vérifie **199 pages indexables, 228 fichiers publics, 199 URL de sitemap et 186 liens `llms.txt`**, sans problème détecté ; les identifiants réels GA4/Clarity sont conservés.
+
+La recette navigateur sur données fictives à **1280 et 320 px** vérifie les trois catégories, la recherche, la réinitialisation au changement de catégorie, le choix « Autre » obligatoire, le clic direct et la confirmation clavier. Deux demandes iPhone 16/DualSense atteignent le suivi en attente d’envoi, sans prix ni paiement, avec la bonne illustration. Recherche dans les 168 guides et date/canonical d’un nouvel article contrôlées ; aucun débordement horizontal ni erreur console. Client déconnecté, viewport rétabli, onglet fermé, serveur et base temporaires nettoyés ; fournisseur d’e-mail désactivé.
+
+### Domaine, API et parité PHP
+
+**26 tests ciblés du domaine**, **36 tests API Node/Worker** et **23 tests différentiels PHP** réussissent. Les nouveaux cas API traversent inscription puis création authentifiée pour un téléphone choisi, un accessoire choisi et leurs deux modèles personnalisés. Ils vérifient modèle enregistré, fiche imprimable, projection client et répétition idempotente, avec statut `attente-envoi`, coût d’intervention et total inconnus, sans paiement, devis ou forfait automatique. Les pannes incompatibles avec la catégorie et le champ client `deviceType` sont refusés sans écriture de dossier, compte ou session. Les créations et refus équivalents sont comparés entre PHP et le domaine canonique.
+
+La recette complète PHP/MySQL termine **26/26 suites**, aucune ignorée, sur une instance locale neuve et des données fictives. Elle couvre notamment la parité, le paquet public, l’entrée HTTP avec vrai PDO, les notifications simulées, les administrateurs, les transactions et l’isolation. Le serveur dédié est arrêté et son datadir supprimé ; l’absence du répertoire est vérifiée. Aucune production, identité réelle ni livraison d’e-mail réelle n’est utilisée par cette recette.
+
+### Guides et compteurs éditoriaux
+
+**48 guides distincts** complètent les 120 anciens, pour **168 guides** : 16 Sony, 16 Nintendo, 16 Xbox/Steam Deck. Les nouveaux articles ont étapes, exemples, FAQ, limites et sources propres à leur diagnostic. La date du nouveau lot est **2026-12-05** ; les 24 dates du 13 octobre et les 96 du 14 octobre restent préservées. Les compteurs attendus du lot sont **199 pages HTML indexables** et **186 liens canoniques dans `llms.txt`**. Le test d’assemblage OVH vérifie désormais **216 fichiers publics pour sa fixture** ; ce nombre est distinct des 228 fichiers publics attendus du build complet.
+
+### Incidents de recette et limites des preuves
+
+Le premier lancement API Node est refusé par le bac à sable pour l’écoute sur localhost (`EPERM`) ; sa reprise avec les permissions locales adaptées est verte. Le premier passage PHP échoue pendant la préparation du serveur HTTP fictif, puis son lanceur temporaire reste en attente lors de l’arrêt SIGTERM. Une copie de diagnostic confirme les statuts attendus ; un wrapper local isolé avec arrêt borné permet la reprise, sans modifier les assertions du test HTTP. Les serveurs et données temporaires de chaque tentative sont nettoyés.
+
+La reprise révèle ensuite l’ancien compteur figé du paquet de test, **168 au lieu de 216**, écart correspondant exactement aux 48 nouveaux guides. Seul cet attendu est actualisé ; aucune garde fonctionnelle n’est supprimée ou affaiblie. La dernière exécution complète des 26 suites réussit après cette correction.
+
+La suite globale Node/Worker, le build final, l’audit des HTML/sitemap/liens, la recette visuelle et les contrôles HTTP de publication restent à compléter pour ce lot. Les publications et résultats des sections historiques ci-dessous ne valent pas preuve de mise en ligne de ces changements.
 
 ## Horaires Maxxi Games — 4 décembre 2026
 
-Correction de contenu demandée par l’utilisateur : ouverture **7 jours sur 7, 10 h–20 h**, dans les deux mentions visibles de l’accueil et les données structurées `LocalBusiness` partagées. Les assertions existantes sont adaptées aux sept jours ; **10 tests ciblés** d’accueil/identités/pages historiques réussissent. Aucune règle métier ou API modifiée. Compilation et vérification de publication en cours.
+Correction de contenu demandée par l’utilisateur : ouverture **7 jours sur 7, 10 h–20 h**, dans les deux mentions visibles de l’accueil et les données structurées `LocalBusiness` partagées. Les assertions existantes sont adaptées aux sept jours ; **10 tests ciblés** d’accueil/identités/pages historiques réussissent. Aucune règle métier ou API modifiée. TypeScript et build isolé de 147 modules réussissent (Vite : 1 min 28 s). Audit des 151 pages publiques et de leurs 151 entités atelier : sept jours, 10:00–20:00 ; les deux mentions visibles sont présentes. Le code `c82d1bf` est publié sur OVH, 348 fichiers vérifiés, 22 fichiers PHP strictement identiques, même configuration privée hors chemins de release, sauvegarde cohérente des 15 tables. Les 961 GET de publication passent sans erreur : 470 assets, 616 redirections, 20 accès privés/inconnus et cinq réponses HTTP/2 compressées. Aucun changement de données, de compte ou de routage e-mail.
 
 ## Séparation des e-mails clients et magasin — 4 décembre 2026
 

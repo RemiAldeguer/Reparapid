@@ -1,17 +1,25 @@
 # Réparapid — guide de reprise public
 
-Mise à jour : **4 décembre 2026**, fuseau **Europe/Paris**.
+Mise à jour : **5 décembre 2026**, fuseau **Europe/Paris**.
 
 Lire aussi [README.md](README.md), [TESTS.md](TESTS.md), les instructions AGENTS de la session et les documents référencés ci-dessous. Le code est la référence en cas de divergence. L’historique détaillé d’exploitation est conservé dans une copie locale privée, ignorée par Git ; ne pas le republier avec les sources.
+
+## Lot en préparation — catégories d’appareils et guides récents
+
+**État au 5 décembre 2026 : publication en préparation, pas encore publiée.** L’accueil et le formulaire réel proposent désormais dans les sources **Console / Téléphone / Accessoire**, avec Console par défaut. Les premiers choix console restent PS5, Switch 2, Xbox Series puis Switch ; Téléphone compte 46 choix et Accessoire 11, chacun avec son choix « Autre », DualSense en tête des accessoires. Un changement de catégorie remet à zéro le choix précédent et ses symptômes ; les liens de modèles existants restent compatibles. Le formulaire, son récapitulatif et les vues existantes réutilisent les illustrations partagées.
+
+La catégorie vient du modèle du catalogue, sans nouveau champ API accepté ni migration de schéma. Les pannes sont typées ; `other-phone` et `other-accessory` enregistrent le modèle personnalisé après validation, comme `other` pour les consoles. Node, Worker et PHP restent alignés. Une admission conserve **En attente d’envoi**, un coût inconnu et aucun paiement, devis ou forfait créé automatiquement. Les tests ciblés passent : **26 domaine, 36 API Node/Worker et 23 parité PHP** ; la recette PHP/MySQL complète passe **26/26 suites**, sans test ignoré, avec serveur arrêté et datadir fictif supprimé. Les incidents de préparation du runtime et le compteur de fixture corrigé sont consignés dans [TESTS.md](TESTS.md).
+
+Le lot ajoute **48 guides** : 16 Sony, 16 Nintendo et 16 Xbox/Steam Deck, soit **168 guides au total**. Les compteurs attendus sont **199 pages HTML indexables** et **186 liens canoniques dans `llms.txt`**. La date des nouveaux guides est **2026-12-05** ; celles des 120 anciens guides restent inchangées. La suite globale passe **903 tests (826 Node et 77 Worker)**. Le correctif final d’illustration passe ensuite **15 tests d’apparence**, avec une régression téléphone/manette reproduite avant correction. TypeScript, le build final et l’audit des **199 pages / 228 fichiers publics / 186 liens** sont verts, avec GA4 et Clarity conservés. La recette fictive à 1280 et 320 px vérifie recherche, changement de catégorie, validation du modèle personnalisé, sélection directe et au clavier, admissions iPhone/DualSense, illustrations du suivi, absence de débordement et d’erreur console. Déconnexion, remise à zéro du viewport, fermeture de l’onglet et nettoyage du serveur/base sont confirmés. Le contrôle HTTP reste à compléter après publication. [Périmètre et critères](spec/SPEC-categories-appareils.md).
 
 ## Produit et choix à préserver
 
 Réparapid est la vitrine et l’outil de réparation de **Maxxi Games**, exploité par **VESTY GAMES 3**. L’interface est en français, les prix en EUR et la charte rouge/noir reprend le logo Réparapid. Les coordonnées professionnelles, mentions et liens sociaux sont gérés dans les sources et réglages existants ; ne pas inventer d’information commerciale ou juridique.
 
-**Horaires confirmés par l’utilisateur le 4 décembre : 7 jours sur 7, de 10 h à 20 h**, hors fermetures exceptionnelles. Ils remplacent l’ancienne mention du mardi au samedi, dans Contact, Nos engagements et les données structurées partagées des pages publiques.
+**Horaires confirmés par l’utilisateur le 4 décembre : 7 jours sur 7, de 10 h à 20 h**, hors fermetures exceptionnelles. Ils remplacent l’ancienne mention du mardi au samedi, dans Contact, Nos engagements et les données structurées partagées des pages publiques. Publication du code `c82d1bf` vérifiée sur OVH : 348 fichiers, 22 PHP identiques, aucun changement de données ou de configuration e-mail. Les preuves et la métadonnée de release courante sont conservées en privé dans `hours-*`.
 
-- L’accueil permet de rechercher et choisir directement une famille de console, sans demander d’abord sa marque. La grille présente trois colonnes sur grand écran, avec PS5, Switch 2 et Xbox Series en premier. Les variantes sont facultatives à l’étape 2 du formulaire ; conserver les anciens liens de modèles. Le champ accessoires et la section promotionnelle des familles ne sont plus affichés.
-- Le formulaire suit console, version/panne puis compte client. Les suggestions de pannes et forfaits aident à décrire le problème ; le diagnostic de l’atelier confirme le prix. Le dépôt d’une demande n’encaisse aucun paiement. Une nouvelle demande commence **En attente d’envoi**.
+- L’accueil permet de choisir Console, Téléphone ou Accessoire, puis de rechercher directement son modèle, sans demander d’abord sa marque. La catégorie Console reste affichée par défaut, avec PS5, Switch 2, Xbox Series puis Switch en premier. Les variantes sont facultatives à l’étape 2 du formulaire ; conserver les anciens liens de modèles. Le champ de texte des accessoires fournis et la section promotionnelle des familles ne sont plus affichés ; cela reste distinct de la catégorie Accessoire.
+- Le formulaire suit appareil, version/panne puis compte client. Les suggestions de pannes sont adaptées au modèle et à la catégorie ; les forfaits configurés aident à décrire le problème, sans créer de devis. Le diagnostic de l’atelier confirme le prix. Le dépôt d’une demande n’encaisse aucun paiement. Une nouvelle demande commence **En attente d’envoi**.
 - Le portail client présente la réparation et sa préparation d’envoi dans une vue partagée, sans filtres ni tris. La fiche imprimable comporte un talon à conserver et une partie à joindre au colis. Le suivi des étapes figure en haut, sous forme de frise. La destination doit être confirmée par le magasin avant envoi.
 - Le backoffice conserve son thème Réparapid et les mêmes illustrations de consoles que la vitrine. Les demandes du site disposent d’une vue Liste et de transitions de réception, diagnostic, réparation, vérifications et restitution. Le Journal et l’inscription publique d’administrateurs ne sont plus proposés. Le compte principal dispose dans Réglages d’une gestion privée de son équipe : création, désactivation/réactivation et changement de mot de passe, avec réauthentification ; les comptes secondaires ne gèrent pas l’équipe ni la plateforme. Les fonctions historiques de pièces clients restent compatibles avec les données, sans les réintroduire dans le parcours Réparapid.
 - En diagnostic, le magasin décrit une intervention réparable et son prix. Le client accepte ou refuse. Les frais de retour après refus sont saisis par le magasin pour chaque dossier et réglés par virement. Pour un appareil irréparable, l’atelier peut proposer un rachat pour pièces ou un retour. Le silence du client n’est jamais une acceptation.
@@ -27,6 +35,7 @@ Réparapid est la vitrine et l’outil de réparation de **Maxxi Games**, exploi
 | Règles, transitions, coûts, stock, paiements et pièces clients | `src/domain.ts` |
 | Routage et application | `src/main.tsx`, `src/App.tsx` |
 | Vitrine, formulaire et portail | `src/public-home.tsx`, `src/repair-intake.tsx`, `src/client-portal.tsx` |
+| Catégories, modèles, pannes et illustrations partagées | `src/repair-intake-catalog.ts`, `src/intake-device-category.tsx`, `src/device-art.tsx`, `src/shop-console-art.tsx` |
 | Serveur Node et Worker | `server/application.mjs`, `cloudflare/worker.mjs` |
 | Production OVH PRO PHP/MySQL | `ovh/php/`, [construction et exploitation](ovh/README.md), [transfert D1](ovh/MIGRATION_OUTILS.md) |
 | Contrats des propositions et restitutions | modules de propositions/récupération du domaine et de `server/` |
@@ -49,7 +58,7 @@ Les secrets appartiennent à l’hébergement et aux fichiers locaux ignorés, j
 
 ## Consentement et statistiques
 
-Le bootstrap est injecté en premier dans le head de l’accueil et des **150 pages statiques**, sans charger l’application administrative dans les articles. La régénération est idempotente : elle ne duplique pas le panneau.
+Dans la dernière version publiée et contrôlée le 4 décembre, le bootstrap est injecté en premier dans le head de l’accueil et des **150 pages statiques**, sans charger l’application administrative dans les articles. Le lot en préparation étend ce même mécanisme aux nouveaux guides. La régénération est idempotente : elle ne duplique pas le panneau.
 
 **Tout refuser**, **Tout accepter** et **Personnaliser** sont disponibles dès la première visite publique. Les finalités GA4 et Clarity sont indépendantes et désactivées par défaut. Le bouton **Cookies** permet de modifier le choix ; sa durée est de 180 jours. Le retrait désactive les balises, demande l’effacement des cookies de mesure accessibles et recharge le document, sans toucher aux sessions.
 
