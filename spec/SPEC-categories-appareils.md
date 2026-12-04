@@ -1,6 +1,6 @@
 # Évolution : catégories d’appareils — V1
 
-Statut au **5 décembre 2026** : implémentation locale, validations ciblées et recette PHP/MySQL acquises ; **publication en préparation, pas encore publiée**. Les preuves finales de suite globale, build et HTTP restent à compléter.
+Statut au **5 décembre 2026** : **publié et vérifié sur OVH**, code `d8767ef`. Suite globale 903 tests, puis 15 tests d’apparence du correctif final, 26 suites PHP/MySQL, TypeScript, build et audit SEO réussis ; recette fictive bureau/mobile et 1 105 GET en ligne vérifiés. [Preuves et limites](../TESTS.md).
 
 ## Objectif et parcours
 
@@ -23,7 +23,7 @@ Le stockage historique des appareils et dossiers reste compatible : **aucune mig
 
 ## Guides associés
 
-Le lot ajoute **48 guides distincts** sur les consoles récentes et leurs accessoires : 16 Sony, 16 Nintendo, 16 Xbox/Steam Deck. Le catalogue atteint **168 guides**. Le périmètre attendu du lot est de **199 pages HTML indexables** et **186 liens canoniques dans `llms.txt`**.
+Le lot ajoute **48 guides distincts** sur les consoles récentes et leurs accessoires : 16 Sony, 16 Nintendo, 16 Xbox/Steam Deck. Le catalogue atteint **168 guides**. Le périmètre vérifié du lot est de **199 pages HTML indexables** et **186 liens canoniques dans `llms.txt`**.
 
 Les nouveaux guides portent la date éditoriale **2026-12-05**. Les 24 guides d’origine restent datés du 13 octobre 2026 et les 96 suivants du 14 octobre ; reconstruire le site ne modifie pas ces dates. Les procédures, limites et sources constructeur restent propres au modèle traité.
 
@@ -42,4 +42,4 @@ Les nouveaux guides portent la date éditoriale **2026-12-05**. Les 24 guides d�
 
 Les tests ciblés vérifient les catégories, les modèles choisis et personnalisés, les pannes incompatibles, les champs forgés, l’absence de prix/paiement automatique et le maintien de `attente-envoi`. Les API Node/Worker et la parité PHP traversent la création réelle sur données fictives ; la recette complète PHP/MySQL passe **26/26 suites**, sans test ignoré, puis nettoie ses bases et son serveur temporaires. [Résultats et incidents](../TESTS.md).
 
-Commandes de recette : `npm test`, `PUBLIC_SITE_ORIGIN=https://reparapid.fr npm run build`, `PHP_BINARY=/chemin/php npm run test:ovh-php` avec MySQL local éphémère. Vérifier aussi sélection et changement de catégorie sur ordinateur/mobile, arrivée dans le bon formulaire et conservation du parcours d’envoi. Les preuves globales et la version servie seront ajoutées avant de déclarer ce lot publié. La publication autorisée devra suivre la procédure OVH et préserver les données actives ; le Worker historique reste une redirection.
+Commandes de recette : `npm test`, `PUBLIC_SITE_ORIGIN=https://reparapid.fr npm run build`, `PHP_BINARY=/chemin/php npm run test:ovh-php` avec MySQL local éphémère. Vérifier aussi sélection et changement de catégorie sur ordinateur/mobile, arrivée dans le bon formulaire et conservation du parcours d’envoi. La publication OVH vérifie les 396 fichiers du paquet après sauvegarde cohérente des 15 tables et préserve données et configuration privée. Les preuves de suite globale, build, recette et version servie sont consignées dans [TESTS.md](../TESTS.md) ; le Worker historique reste une redirection.

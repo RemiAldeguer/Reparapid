@@ -8,7 +8,7 @@ Documentation mise à jour le **5 décembre 2026** ; les résultats ci-dessous r
 
 ## Catégories d’appareils et guides récents — 5 décembre 2026
 
-**Publication en préparation, pas encore publiée.** Le lot décrit dans [SPEC-categories-appareils.md](spec/SPEC-categories-appareils.md) ajoute les catégories Console/Téléphone/Accessoire à l’accueil et au formulaire effectif. Console reste le défaut, avec PS5, Switch 2, Xbox Series puis Switch en premier ; les catalogues comportent 46 choix téléphone et 11 choix accessoire, choix « Autre » compris, avec DualSense en tête des accessoires. Les images sont partagées avec le récapitulatif et les affichages existants. La catégorie est dérivée du modèle ; aucun nouveau champ API ni schéma de stockage n’est introduit.
+**Publié et vérifié sur OVH, code `d8767ef`.** Le lot décrit dans [SPEC-categories-appareils.md](spec/SPEC-categories-appareils.md) ajoute les catégories Console/Téléphone/Accessoire à l’accueil et au formulaire effectif. Console reste le défaut, avec PS5, Switch 2, Xbox Series puis Switch en premier ; les catalogues comportent 46 choix téléphone et 11 choix accessoire, choix « Autre » compris, avec DualSense en tête des accessoires. Les images sont partagées avec le récapitulatif et les affichages existants. La catégorie est dérivée du modèle ; aucun nouveau champ API ni schéma de stockage n’est introduit.
 
 La suite globale `npm test` passe **903 tests (826 Node et 77 Worker)**. Le correctif final des illustrations passe ensuite **15/15 tests d’apparence**, avec la régression iPhone/DualSense reproduite en rouge avant correction. TypeScript et le build final sont verts. L’audit statique vérifie **199 pages indexables, 228 fichiers publics, 199 URL de sitemap et 186 liens `llms.txt`**, sans problème détecté ; les identifiants réels GA4/Clarity sont conservés.
 
@@ -22,7 +22,7 @@ La recette complète PHP/MySQL termine **26/26 suites**, aucune ignorée, sur un
 
 ### Guides et compteurs éditoriaux
 
-**48 guides distincts** complètent les 120 anciens, pour **168 guides** : 16 Sony, 16 Nintendo, 16 Xbox/Steam Deck. Les nouveaux articles ont étapes, exemples, FAQ, limites et sources propres à leur diagnostic. La date du nouveau lot est **2026-12-05** ; les 24 dates du 13 octobre et les 96 du 14 octobre restent préservées. Les compteurs attendus du lot sont **199 pages HTML indexables** et **186 liens canoniques dans `llms.txt`**. Le test d’assemblage OVH vérifie désormais **216 fichiers publics pour sa fixture** ; ce nombre est distinct des 228 fichiers publics attendus du build complet.
+**48 guides distincts** complètent les 120 anciens, pour **168 guides** : 16 Sony, 16 Nintendo, 16 Xbox/Steam Deck. Les nouveaux articles ont étapes, exemples, FAQ, limites et sources propres à leur diagnostic. La date du nouveau lot est **2026-12-05** ; les 24 dates du 13 octobre et les 96 du 14 octobre restent préservées. Les compteurs vérifiés du lot sont **199 pages HTML indexables** et **186 liens canoniques dans `llms.txt`**. Le test d’assemblage OVH vérifie désormais **216 fichiers publics pour sa fixture** ; ce nombre est distinct des 228 fichiers publics vérifiés du build complet.
 
 ### Incidents de recette et limites des preuves
 
@@ -30,7 +30,7 @@ Le premier lancement API Node est refusé par le bac à sable pour l’écoute s
 
 La reprise révèle ensuite l’ancien compteur figé du paquet de test, **168 au lieu de 216**, écart correspondant exactement aux 48 nouveaux guides. Seul cet attendu est actualisé ; aucune garde fonctionnelle n’est supprimée ou affaiblie. La dernière exécution complète des 26 suites réussit après cette correction.
 
-La suite globale Node/Worker, le build final, l’audit des HTML/sitemap/liens, la recette visuelle et les contrôles HTTP de publication restent à compléter pour ce lot. Les publications et résultats des sections historiques ci-dessous ne valent pas preuve de mise en ligne de ces changements.
+La release publiée compte **396 fichiers vérifiés**, avec une seule évolution PHP (`Intakes.php`) parmi 22 fichiers PHP/gabarits et 21 autres strictement identiques. Sauvegarde cohérente des **15 tables**, bascule atomique, configuration privée reconduite avec seuls les chemins ajustés ; aucun schéma, compte ou dossier modifié par la publication. Les **1 105 GET** réussissent sans reprise : **566 assets**, **712 redirections**, **20 accès privés/inconnus** et **5 réponses HTTP/2 compressées**. Le navigateur en ligne confirme les 46 choix téléphone, les 11 accessoires avec DualSense en tête et la Switch après Xbox Series ; aucune demande réelle ni nouvel e-mail de test. Preuves privées : `devices-*` et audit `seo2-devices-final-seo-proof-private.json`.
 
 ## Horaires Maxxi Games — 4 décembre 2026
 
