@@ -32,7 +32,7 @@ export function publicWorkshopEntity() {
     },
     openingHoursSpecification: {
       '@type': 'OpeningHoursSpecification',
-      dayOfWeek: ['Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'].map(day => 'https://schema.org/' + day),
+      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map(day => 'https://schema.org/' + day),
       opens: '10:00', closes: '20:00',
     },
     sameAs: [

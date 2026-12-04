@@ -6,6 +6,10 @@ Validation initiale de l’import le **12 octobre 2026**, avec Node **24.19.0** 
 
 Documentation mise à jour le **4 décembre 2026** ; les résultats ci-dessous restent rattachés à leur date de vérification. Pour la reprise détaillée, lire [CONTEXTE_PROJET.md](CONTEXTE_PROJET.md).
 
+## Horaires Maxxi Games — 4 décembre 2026
+
+Correction de contenu demandée par l’utilisateur : ouverture **7 jours sur 7, 10 h–20 h**, dans les deux mentions visibles de l’accueil et les données structurées `LocalBusiness` partagées. Les assertions existantes sont adaptées aux sept jours ; **10 tests ciblés** d’accueil/identités/pages historiques réussissent. Aucune règle métier ou API modifiée. Compilation et vérification de publication en cours.
+
 ## Séparation des e-mails clients et magasin — 4 décembre 2026
 
 **891 tests (814 Node/domaine/API et 77 Worker)** réussissent sans échec ni test ignoré. Les tests reproduits rouges puis verts couvrent le CSV magasin strict, les deux audiences, le client legacy, les priorités du mode test, les adresses effectives du DTO, la confidentialité et l’isolation. Le nom importé du magasin principal est corrigé lors de la projection et du rendu V2/legacy, sans toucher les noms personnalisés/ateliers distincts ou les données persistées. Les 22 premiers échecs API venaient de l’interdiction d’écouter sur localhost dans le bac à sable ; la suite complète avec les permissions adaptées est verte, sans affaiblissement des assertions.

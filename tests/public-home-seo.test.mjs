@@ -18,7 +18,7 @@ test('homepage HTML contains the real visible service and workshop without JavaS
   assert.equal(requests, 0);
   assert.match(html, /<h1>Une seconde vie<br\/>pour votre <em>console\.<\/em><\/h1>/);
   assert.equal((html.match(/<h1\b/g) || []).length, 1);
-  for (const text of ['Maxxi Games', 'Réparation de consoles', '30 bis, avenue de Fontainebleau', '94270', 'Le Kremlin-Bicêtre', '01 58 46 82 51', 'contact@reparapid.fr', 'Comment ça marche ?', 'Nos engagements.', 'mardi au samedi']) assert.ok(html.includes(text), text);
+  for (const text of ['Maxxi Games', 'Réparation de consoles', '30 bis, avenue de Fontainebleau', '94270', 'Le Kremlin-Bicêtre', '01 58 46 82 51', 'contact@reparapid.fr', 'Comment ça marche ?', 'Nos engagements.', '7 jours sur 7']) assert.ok(html.includes(text), text);
   for (const href of ['/guides/', '/consoles/', '/accueil/smartphones/', '/a-propos/', '/guides/ps5-bruit-ventilateur-nettoyage/']) assert.ok(html.includes(`href="${href}"`), href);
   assert.match(html, /type="search"/);
   assert.match(html, /value="ps5"/);
@@ -46,7 +46,7 @@ test('homepage metadata and entity graph describe the visible workshop with cano
   assert.deepEqual(business.address, {'@type': 'PostalAddress', streetAddress: '30 bis, avenue de Fontainebleau', postalCode: '94270', addressLocality: 'Le Kremlin-Bicêtre', addressCountry: 'FR'});
   assert.equal(business.openingHoursSpecification.opens, '10:00');
   assert.equal(business.openingHoursSpecification.closes, '20:00');
-  assert.deepEqual(business.openingHoursSpecification.dayOfWeek, ['Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'].map(day => 'https://schema.org/' + day));
+  assert.deepEqual(business.openingHoursSpecification.dayOfWeek, ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map(day => 'https://schema.org/' + day));
   for (const url of business.sameAs) assert.ok(html.includes(`href="${url}"`), 'each social profile is also visible');
   assert.equal(graph.find(item => item['@type'] === 'WebSite').publisher['@id'], business['@id']);
   assert.equal(graph.find(item => item['@type'] === 'WebPage').about['@id'], business['@id']);

@@ -8,6 +8,8 @@ Lire aussi [README.md](README.md), [TESTS.md](TESTS.md), les instructions AGENTS
 
 Réparapid est la vitrine et l’outil de réparation de **Maxxi Games**, exploité par **VESTY GAMES 3**. L’interface est en français, les prix en EUR et la charte rouge/noir reprend le logo Réparapid. Les coordonnées professionnelles, mentions et liens sociaux sont gérés dans les sources et réglages existants ; ne pas inventer d’information commerciale ou juridique.
 
+**Horaires confirmés par l’utilisateur le 4 décembre : 7 jours sur 7, de 10 h à 20 h**, hors fermetures exceptionnelles. Ils remplacent l’ancienne mention du mardi au samedi, dans Contact, Nos engagements et les données structurées partagées des pages publiques.
+
 - L’accueil permet de rechercher et choisir directement une famille de console, sans demander d’abord sa marque. La grille présente trois colonnes sur grand écran, avec PS5, Switch 2 et Xbox Series en premier. Les variantes sont facultatives à l’étape 2 du formulaire ; conserver les anciens liens de modèles. Le champ accessoires et la section promotionnelle des familles ne sont plus affichés.
 - Le formulaire suit console, version/panne puis compte client. Les suggestions de pannes et forfaits aident à décrire le problème ; le diagnostic de l’atelier confirme le prix. Le dépôt d’une demande n’encaisse aucun paiement. Une nouvelle demande commence **En attente d’envoi**.
 - Le portail client présente la réparation et sa préparation d’envoi dans une vue partagée, sans filtres ni tris. La fiche imprimable comporte un talon à conserver et une partie à joindre au colis. Le suivi des étapes figure en haut, sous forme de frise. La destination doit être confirmée par le magasin avant envoi.
