@@ -75,3 +75,9 @@ Elle crée des autorités, certificats et serveurs MySQL jetables uniquement en 
 `npm test` conserve les tests canoniques Node/Worker. Ces commandes sont distinctes et nécessaires pour vérifier le port sans affaiblir les contrats d’origine. Un succès local ne prouve ni l’installation des extensions sur OVH, ni une livraison réelle d’e-mail, ni une bascule de domaine.
 
 La publication du paquet seul ne prouve pas une migration terminée. Les accès de déploiement, les extensions et limites réelles OVH, les sauvegardes WordPress/base, l’import final, le HTTPS, le domaine et les parcours complets doivent être vérifiés avant bascule.
+
+## Redirection du Worker historique
+
+Après validation du site OVH et de ses données importées, `cloudflare/migration-redirect.mjs` peut remplacer le point d’entrée du Worker historique, sans modifier le serveur Worker normal.
+Ce point d’entrée sans état redirige les navigations publiques GET/HEAD en 308 vers `https://reparapid.fr` en conservant chemin et paramètres ; les API et les autres méthodes répondent 410 sans cache, sans accéder à la D1 ni aux e-mails.
+Retirer les assets et les tâches planifiées de sa configuration privée, conserver la base D1 pour le retour arrière et vérifier les contrôles ciblés avec `node --test tests/cloudflare-migration-redirect.test.mjs` avant publication.
