@@ -1,0 +1,80 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import * as generators from '../scripts/generate-repair-guides.mjs';
+import {GUIDE_ORIGIN} from '../src/repair-guides-manifest.mjs';
+
+const template = '<!doctype html><html lang="fr"><head><meta charset="UTF-8"><title>Ancien titre</title><meta name="description" content="Ancienne description"><link rel="canonical" href="https://example.invalid/"><meta property="og:url" content="https://example.invalid/"><link rel="stylesheet" href="/assets/index-Abcd1234.css"><script type="module" crossorigin src="/assets/index-Abcd1234.js"></script></head><body><div id="root"></div><noscript><main><h1>Ancien accueil de secours</h1></main></noscript></body></html>';
+let loading;
+const renderer = () => loading ??= generators.loadPublicHomeRenderer();
+const structuredData = html => JSON.parse(/<script id="rp-home-identity" type="application\/ld\+json">([\s\S]+?)<\/script>/.exec(html)?.[1] || 'null');
+
+test('homepage HTML contains the real visible service and workshop without JavaScript or API access', async () => {
+  const {renderPublicHomeDocument} = await renderer();
+  const previousFetch = globalThis.fetch;
+  let requests = 0;
+  globalThis.fetch = () => {requests++; throw new Error('No network during public prerender');};
+  let html;
+  try {html = renderPublicHomeDocument({indexHtml: template});} finally {globalThis.fetch = previousFetch;}
+  assert.equal(requests, 0);
+  assert.match(html, /<h1>Une seconde vie<br\/>pour votre <em>console\.<\/em><\/h1>/);
+  assert.equal((html.match(/<h1\b/g) || []).length, 1);
+  for (const text of ['Maxxi Games', 'Réparation de consoles', '30 bis, avenue de Fontainebleau', '94270', 'Le Kremlin-Bicêtre', '01 58 46 82 51', 'contact@reparapid.fr', 'Comment ça marche ?', 'Nos engagements.', 'mardi au samedi']) assert.ok(html.includes(text), text);
+  for (const href of ['/guides/', '/consoles/', '/accueil/smartphones/', '/a-propos/', '/guides/ps5-bruit-ventilateur-nettoyage/']) assert.ok(html.includes(`href="${href}"`), href);
+  assert.match(html, /type="search"/);
+  assert.match(html, /value="ps5"/);
+  assert.ok(html.includes('href="/assets/index-Abcd1234.css"'));
+  assert.ok(html.includes('src="/assets/index-Abcd1234.js"'));
+  assert.doesNotMatch(html, /<noscript\b|Ancien accueil de secours|csrfToken|passwordHash|type="password"|\/api\//);
+});
+
+test('homepage metadata and entity graph describe the visible workshop with canonical public identifiers', async () => {
+  const html = (await renderer()).renderPublicHomeDocument({indexHtml: template});
+  assert.ok(html.includes(`rel="canonical" href="${GUIDE_ORIGIN}/"`));
+  assert.ok(html.includes(`property="og:url" content="${GUIDE_ORIGIN}/"`));
+  assert.ok(html.includes(`property="og:image" content="${GUIDE_ORIGIN}/maxxi-games-devanture.jpg"`));
+  assert.equal((html.match(/rel="canonical"/g) || []).length, 1);
+  assert.equal((html.match(/<title>/g) || []).length, 1);
+  assert.doesNotMatch(html, /example\.invalid|Ancien titre|Ancienne description/);
+  const graph = structuredData(html)['@graph'];
+  const business = graph.find(item => item['@type'] === 'LocalBusiness');
+  assert.equal(business['@id'], GUIDE_ORIGIN + '/#atelier');
+  assert.equal(business.name, 'RépaRapid · Maxxi Games');
+  assert.equal(business.legalName, 'VESTY GAMES 3');
+  assert.equal(business.telephone, '+33158468251');
+  assert.equal(business.email, 'contact@reparapid.fr');
+  assert.equal(business.logo, GUIDE_ORIGIN + '/reparapid-logo-original.webp');
+  assert.deepEqual(business.address, {'@type': 'PostalAddress', streetAddress: '30 bis, avenue de Fontainebleau', postalCode: '94270', addressLocality: 'Le Kremlin-Bicêtre', addressCountry: 'FR'});
+  assert.equal(business.openingHoursSpecification.opens, '10:00');
+  assert.equal(business.openingHoursSpecification.closes, '20:00');
+  assert.deepEqual(business.openingHoursSpecification.dayOfWeek, ['Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'].map(day => 'https://schema.org/' + day));
+  for (const url of business.sameAs) assert.ok(html.includes(`href="${url}"`), 'each social profile is also visible');
+  assert.equal(graph.find(item => item['@type'] === 'WebSite').publisher['@id'], business['@id']);
+  assert.equal(graph.find(item => item['@type'] === 'WebPage').about['@id'], business['@id']);
+  assert.equal(graph.find(item => item['@type'] === 'Service').provider['@id'], business['@id']);
+  assert.doesNotMatch(JSON.stringify(graph), /aggregateRating|ratingValue|"@type":"Person"|priceRange|foundingDate/);
+});
+
+test('homepage rendering is repeatable and refuses to replace unknown application content', async () => {
+  const {renderPublicHomeDocument} = await renderer();
+  const once = renderPublicHomeDocument({indexHtml: template});
+  assert.equal(renderPublicHomeDocument({indexHtml: once}), once);
+  assert.equal((once.match(/id="root"/g) || []).length, 1);
+  assert.equal((once.match(/id="rp-home-identity"/g) || []).length, 1);
+  assert.throws(() => renderPublicHomeDocument({indexHtml: template.replace('<div id="root"></div>', '<div id="root"><p>SYNTHETIC_PRIVATE_DOSSIER</p></div>')}), /conteneur public/i);
+  assert.throws(() => renderPublicHomeDocument({indexHtml: '<html><body></body></html>'}), /en-tête|conteneur public/i);
+});
+
+test('static forms cannot submit personal information into a URL before JavaScript takes over', async () => {
+  const html = (await renderer()).renderPublicHomeDocument({indexHtml: template});
+  const contact = /<form class="rp-contact-form"[\s\S]*?<\/form>/.exec(html)[0];
+  const controls = [...contact.matchAll(/<(?:input|textarea)\b[^>]*\bname="([^"]+)"[^>]*>/g)];
+  assert.equal(controls.length, 4);
+  for (const [tag, name] of controls) assert.match(tag, /\bdisabled(?:=|\s|>)/, name);
+  assert.match(contact, /<button\b[^>]*\bdisabled=/);
+  const picker = /<form class="rp-home-picker"[\s\S]*?<\/form>/.exec(html)[0];
+  assert.match(picker, /<input\b[^>]*\btype="search"[^>]*\bdisabled=/);
+  assert.match(picker, /<fieldset\b[^>]*\bdisabled=/);
+  assert.match(picker, /<button\b[^>]*\btype="submit"[^>]*\bdisabled=/);
+  assert.ok(html.includes('Activez JavaScript'));
+  assert.ok(html.includes('href="mailto:contact%40reparapid.fr"'));
+});

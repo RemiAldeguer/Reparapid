@@ -3,8 +3,23 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {legacyPages, legacyRedirects} from '../src/legacy-site-manifest.mjs';
 import {publicAsset, publicPageRedirect} from '../server/public-assets.mjs';
+import {createHash} from 'node:crypto';
+import * as legal from '../src/legal-content.mjs';
 
 const inventory = JSON.parse(await readFile(new URL('../docs/seo/anciens-slugs-2026-11-22.json', import.meta.url), 'utf8'));
+
+test('Current hosting notices have their own date without changing accepted CGU or CGV text',()=>{
+  const mentions=legal.legalDocumentText('mentions');
+  for(const text of ['OVH PRO','OVH SAS','2 rue Kellermann','59100 Roubaix','https://www.ovhcloud.com/fr/terms-and-conditions/'])assert.ok(mentions.includes(text),text);
+  assert.ok(!mentions.includes('hébergée au moyen des services Cloudflare Workers et D1'));
+  assert.equal(legal.legalDocumentVersion('mentions'),'2026-12-04');assert.ok(mentions.includes('Version du 2026-12-04'));
+  assert.equal(legal.LEGAL_VERSION,'2026-11-23.2');
+  for(const [kind,hash] of [['cgu','fb2ffc05d9daf80eb65bd495352812dd9b1aac0737ca3060c20a55cdfec4b8e1'],['cgv','58669475df176df25c098d387e103cc784bba2590eee9c2c25324a1775445082']]){
+    assert.equal(legal.legalDocumentVersion(kind),legal.LEGAL_VERSION);
+    assert.equal(createHash('sha256').update(legal.legalDocumentText(kind)).digest('hex'),hash,kind+' contract bytes changed');
+  }
+  assert.equal(legal.LEGAL_CGV_TEXT,legal.legalDocumentText('cgv'));assert.throws(()=>legal.legalDocumentVersion('unknown'),RangeError);
+});
 
 test('every recovered HTML URL has an explicit working migration destination', () => {
   const urls = inventory.urls;

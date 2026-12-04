@@ -2,12 +2,15 @@ import {resolvePublicSiteOrigin,DEFAULT_PUBLIC_SITE_ORIGIN} from './public-site-
 import {guideCatalog,guideCollections,guideManifest} from './repair-guides-manifest.mjs';
 import {legacyPages} from './legacy-site-manifest.mjs';
 import {isPublicHomeRoute} from './public-home-route.mjs';
+import {guidePageAnchorIds} from './repair-guide-navigation.mjs';
 
 export const CONSENT_KEY='reparapid:cookie-choices:v1';
 export const CONSENT_VERSION=1;
 export const CONSENT_DURATION=180*24*60*60*1000;
-const pages=new Map([guideCatalog,...guideCollections,...guideManifest,...legacyPages].map(page=>[page.pathname,page]));
-const publicAnchors=new Set(['','#rg-main','#rl-main']);
+const pages=new Map([
+  ...[guideCatalog,...guideCollections,...guideManifest].map(page=>[page.pathname,new Set(['',...guidePageAnchorIds(page).map(id=>'#'+id)])]),
+  ...legacyPages.map(page=>[page.pathname,new Set(['','#rl-main'])]),
+]);
 
 export function trackingConfiguration(env={}){
   const origin=resolvePublicSiteOrigin(env.PUBLIC_SITE_ORIGIN||DEFAULT_PUBLIC_SITE_ORIGIN);
@@ -43,9 +46,9 @@ export function trackingPage(input,origin){
     }
     return allowed?{url:origin+'/',pathname:'/',title:'RépaRapid · Maxxi Games'}:null;
   }
-  if(url.pathname==='/politique-de-cookies-ue/'||!publicAnchors.has(url.hash))return null;
+  if(url.pathname==='/politique-de-cookies-ue/')return null;
   const page=pages.get(url.pathname);
-  return page?{url:origin+url.pathname,pathname:url.pathname,title:'RépaRapid · '+url.pathname}:null;
+  return page?.has(url.hash)?{url:origin+url.pathname,pathname:url.pathname,title:'RépaRapid · '+url.pathname}:null;
 }
 export function consentCookieNames(cookieHeader){
   return [...new Set(String(cookieHeader||'').split(';').map(part=>part.trim().split('=')[0]).filter(name=>/^_(?:ga(?:_[A-Za-z0-9]+)?|gid|gat(?:_[A-Za-z0-9]+)?|clck|clsk)$/.test(name)))];

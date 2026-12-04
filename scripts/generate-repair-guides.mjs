@@ -9,6 +9,7 @@ import {legacyPages, LEGACY_PUBLISHED_DATE} from '../src/legacy-site-manifest.mj
 import {publicAsset} from '../server/public-assets.mjs';
 import {verifyPublicAssets} from './verify-public-assets.mjs';
 import {trackingConfiguration} from '../src/site-privacy-policy.mjs';
+import {generateGeoDiscovery} from './generate-geo-discovery.mjs';
 
 const projectRoot = fileURLToPath(new URL('../', import.meta.url));
 const xmlEscape = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&apos;');
@@ -28,13 +29,13 @@ async function loadRenderer(entryPoint, validateContent) {
       format: 'cjs',
       target: 'node22',
       jsx: 'automatic',
-      loader: {'.css': 'empty'},
+      loader: {'.css': 'empty', '.svg': 'dataurl', '.png': 'dataurl'},
       define: {'process.env.NODE_ENV': '"production"', 'process.env.PUBLIC_SITE_ORIGIN': JSON.stringify(GUIDE_ORIGIN)},
       logLevel: 'silent',
     });
     const imported = await import(pathToFileURL(filename).href);
     const renderer = imported.default;
-    renderer[validateContent]();
+    if (validateContent) renderer[validateContent]();
     return renderer;
   } finally {
     await rm(temporary, {recursive: true, force: true});
@@ -43,6 +44,7 @@ async function loadRenderer(entryPoint, validateContent) {
 
 export const loadGuideRenderer = () => loadRenderer('src/repair-guides.tsx', 'validateGuideContent');
 export const loadLegacyRenderer = () => loadRenderer('src/legacy-site-pages.tsx', 'validateLegacyContent');
+export const loadPublicHomeRenderer = () => loadRenderer('src/public-home-document.tsx');
 
 export function guideStylesheets(indexHtml) {
   const stylesheets = [];
@@ -103,13 +105,13 @@ export async function generateRepairGuides(distPath = path.join(projectRoot, 'di
   const indexHtml=await readFile(path.join(root,'index.html'),'utf8');
   const stylesheets = guideStylesheets(indexHtml);
   for (const stylesheet of stylesheets) if (!existing.includes(stylesheet.slice(1))) throw new Error(`Feuille de style absente du build : ${stylesheet}`);
-  const [renderer, legacyRenderer] = await Promise.all([loadGuideRenderer(), loadLegacyRenderer()]);
+  const [renderer, legacyRenderer, homeRenderer] = await Promise.all([loadGuideRenderer(), loadLegacyRenderer(), loadPublicHomeRenderer()]);
   const search = await build({absWorkingDir: projectRoot, entryPoints: ['src/guide-catalog-search.ts'], bundle: true, write: false, format: 'iife', platform: 'browser', target: 'es2020', minify: true, logLevel: 'silent'});
   const searchCode = search.outputFiles[0].contents;
   const searchFilename = `guide-search-${createHash('sha256').update(searchCode).digest('hex').slice(0, 8)}.js`;
   await mkdir(path.join(root, 'assets'), {recursive: true});
   const privacy=await buildSiteConsent(root);
-  await writeFile(path.join(root,'index.html'),withSiteConsent(indexHtml,privacy),'utf8');
+  await writeFile(path.join(root,'index.html'),withSiteConsent(homeRenderer.renderPublicHomeDocument({indexHtml}),privacy),'utf8');
   await writeFile(path.join(root, 'assets', searchFilename), searchCode);
   const scripts = ['/assets/' + searchFilename];
   for (const page of [guideCatalog, ...guideCollections, ...guideManifest]) {
@@ -124,8 +126,9 @@ export async function generateRepairGuides(distPath = path.join(projectRoot, 'di
   }
   await writeFile(path.join(root, 'sitemap.xml'), guideSitemap(), 'utf8');
   await writeFile(path.join(root, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${GUIDE_ORIGIN}/sitemap.xml\n`, 'utf8');
+  const discovery = await generateGeoDiscovery(root, {origin: GUIDE_ORIGIN});
   await verifyPublicAssets(root, {guides: true});
-  return {pages: guideManifest.length + guideCollections.length + 1 + legacyPages.length, stylesheets, scripts,privacy};
+  return {pages: guideManifest.length + guideCollections.length + 1 + legacyPages.length, stylesheets, scripts,privacy,discovery};
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

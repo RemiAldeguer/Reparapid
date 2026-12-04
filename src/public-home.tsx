@@ -10,6 +10,7 @@ import {INTAKE_MODELS, INTAKE_MODEL_GROUPS} from './repair-intake-catalog';
 import {ConsolePickerSearch} from './home-console-select';
 import {HomeRepairJourneyArt} from './home-repair-journey-art';
 import {MaxxiSocial} from './maxxi-social';
+import {homePageMetadata, publishedWorkshopContact as publishedContact} from './site-identity.mjs';
 import './public-home.css';
 import './reparapid-brand.css';
 
@@ -31,7 +32,6 @@ export function StorefrontShell({children, compact = false, enableIntake = true}
 }
 const googleReviewsUrl = 'https://www.google.com/maps/search/?api=1&query=Reparapid%20Le%20Kremlin-Bicetre&query_place_id=ChIJIxKphttx5kcRw7EU2fbERBg';
 const googleDirectionsUrl = 'https://www.google.com/maps/dir/?api=1&destination=Reparapid%20Le%20Kremlin-Bicetre&destination_place_id=ChIJIxKphttx5kcRw7EU2fbERBg';
-const publishedContact: IntakeShop = {shopName: 'RépaRapid · Maxxi Games', address: '30 bis, avenue de Fontainebleau', postalCode: '94270', city: 'Le Kremlin-Bicêtre', phone: '01 58 46 82 51', email: 'contact@reparapid.fr', addressConfirmed: true};
 const googleReviewExcerpts = [
   {author:'XevilHaxx',date:'2026-06-05',label:'5 juin 2026',text:'manette réparé super rapidement',initials:'X',color:'red'},
   {author:'Amin Gasmi',date:'2025-10-25',label:'25 octobre 2025',text:'technicien compétant et très sociable',initials:'AG',color:'slate'},
@@ -76,7 +76,7 @@ function GoogleReviews() {
   </div></section>;
 }
 
-function StoreContact({shop}: {shop: IntakeShop | null}) {
+function StoreContact({shop, interactive = true}: {shop: IntakeShop | null; interactive?: boolean}) {
   const contact = shop || publishedContact;
   function openEmail(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -107,13 +107,13 @@ function StoreContact({shop}: {shop: IntakeShop | null}) {
         <form className="rp-contact-form" onSubmit={openEmail} aria-labelledby="rp-contact-form-title">
           <h3 id="rp-contact-form-title">Écrivez-nous.</h3>
           <div className="rp-contact-fields">
-            <label><span>Prénom</span><input name="firstName" autoComplete="given-name" required maxLength={80} placeholder="Votre prénom"/></label>
-            <label><span>Nom</span><input name="lastName" autoComplete="family-name" required maxLength={80} placeholder="Votre nom"/></label>
-            <label className="rp-contact-wide"><span>E-mail</span><input type="email" name="email" autoComplete="email" required maxLength={254} placeholder="vous@exemple.fr"/></label>
-            <label className="rp-contact-wide"><span>Votre message</span><textarea name="message" required maxLength={3000} rows={5} placeholder="Comment pouvons-nous vous aider ?"/></label>
+            <label><span>Prénom</span><input name="firstName" autoComplete="given-name" required maxLength={80} placeholder="Votre prénom" disabled={!interactive}/></label>
+            <label><span>Nom</span><input name="lastName" autoComplete="family-name" required maxLength={80} placeholder="Votre nom" disabled={!interactive}/></label>
+            <label className="rp-contact-wide"><span>E-mail</span><input type="email" name="email" autoComplete="email" required maxLength={254} placeholder="vous@exemple.fr" disabled={!interactive}/></label>
+            <label className="rp-contact-wide"><span>Votre message</span><textarea name="message" required maxLength={3000} rows={5} placeholder="Comment pouvons-nous vous aider ?" disabled={!interactive}/></label>
           </div>
-          <p className="rp-contact-mail-note" id="rp-contact-mail-note"><Icon name="info" size={16}/>{contact.email ? 'Votre messagerie s’ouvrira ; envoyez le message pour le transmettre au magasin.' : 'L’adresse e-mail de l’atelier est momentanément indisponible. Contactez-nous par téléphone.'}</p>
-          <button className="rp-button rp-primary" type="submit" disabled={!contact.email} aria-describedby="rp-contact-mail-note">Ouvrir mon e-mail<Icon name="arrow" size={18}/></button>
+          <p className="rp-contact-mail-note" id="rp-contact-mail-note"><Icon name="info" size={16}/>{!interactive ? 'Activez JavaScript pour utiliser ce formulaire, ou contactez directement l’atelier par e-mail ou téléphone.' : contact.email ? 'Votre messagerie s’ouvrira ; envoyez le message pour le transmettre au magasin.' : 'L’adresse e-mail de l’atelier est momentanément indisponible. Contactez-nous par téléphone.'}</p>
+          <button className="rp-button rp-primary" type="submit" disabled={!interactive || !contact.email} aria-describedby="rp-contact-mail-note">Ouvrir mon e-mail<Icon name="arrow" size={18}/></button>
         </form>
       </div>
     </div>
@@ -132,7 +132,7 @@ const homeConsoleModels = [
   ...homeConsolePriority.flatMap(id => INTAKE_MODEL_GROUPS.filter(model => model.id === id)),
   ...INTAKE_MODEL_GROUPS.filter(model => !homeConsolePriority.includes(model.id)),
 ];
-function HomeConsolePicker() {
+function HomeConsolePicker({interactive = true}: {interactive?: boolean}) {
   const [modelId, setModelId] = useState(''), [validation, setValidation] = useState(false);
   const modelRef = useRef<HTMLInputElement>(null), errorId = useId(), helpId = useId();
   const model = INTAKE_MODEL_GROUPS.find(item => item.id === modelId);
@@ -147,16 +147,16 @@ function HomeConsolePicker() {
   }
   return <form className="rp-home-picker" aria-labelledby="rp-home-picker-title" onSubmit={chooseConsole}>
     <div className="rp-home-picker-heading"><span aria-hidden="true">01</span><div><span>ON COMMENCE ICI</span><h2 id="rp-home-picker-title">Quelle console réparer ?</h2></div></div>
-    <p id={helpId} className="rp-home-picker-help">Cliquez sur votre console pour décrire sa panne. Vous pourrez préciser sa version ensuite, si vous la connaissez.</p>
+    <p id={helpId} className="rp-home-picker-help">{interactive ? 'Cliquez sur votre console pour décrire sa panne. Vous pourrez préciser sa version ensuite, si vous la connaissez.' : 'Activez JavaScript pour choisir votre console, ou appelez l’atelier pour préparer votre demande.'}</p>
     <div className="rp-home-picker-fields">
-      <ConsolePickerSearch label="Votre console" placeholder="PS5, Switch, Xbox…" value={modelId} inputRef={modelRef} invalid={validation} errorId={errorId} descriptionId={helpId} options={homeConsoleModels.map(item => ({value:item.id,label:modelLabel(item),searchLabel:[item.brand, item.model, item.family, ...INTAKE_MODELS.filter(model => item.modelIds.includes(model.id)).flatMap(model => [model.model, model.id, model.id.replace(/-/g, '')])].join(' '),visual:<ShopConsoleArt item={item} small/>}))} onChange={value => {setModelId(value); setValidation(false);}} onConfirm={openConsole}/>
+      <ConsolePickerSearch label="Votre console" placeholder="PS5, Switch, Xbox…" value={modelId} inputRef={modelRef} invalid={validation} errorId={errorId} descriptionId={helpId} disabled={!interactive} options={homeConsoleModels.map(item => ({value:item.id,label:modelLabel(item),searchLabel:[item.brand, item.model, item.family, ...INTAKE_MODELS.filter(model => item.modelIds.includes(model.id)).flatMap(model => [model.model, model.id, model.id.replace(/-/g, '')])].join(' '),visual:<ShopConsoleArt item={item} small/>}))} onChange={value => {setModelId(value); setValidation(false);}} onConfirm={openConsole}/>
     </div>
     {validation && <p id={errorId} className="rp-home-picker-validation" role="alert">Choisissez votre console dans la liste, ou « Autre console ».</p>}
-    <button type="submit" className="rp-button rp-primary rp-home-picker-submit">Choisir la panne<Icon name="arrow" size={18}/></button>
+    <button type="submit" className="rp-button rp-primary rp-home-picker-submit" disabled={!interactive}>Choisir la panne<Icon name="arrow" size={18}/></button>
     <p className="rp-home-picker-note"><Icon name="info" size={14}/>{model?.id === 'other' ? 'Précisez votre modèle à l’étape suivante, puis décrivez sa panne.' : 'Retrouvez ensuite les pannes proposées pour votre modèle.'}</p>
   </form>;
 }
-export function PublicHome() {
+export function PublicHome({interactive = true}: {interactive?: boolean} = {}) {
   const [shop, setShop] = useState<IntakeShop | null>(null);
   useEffect(() => {
     let frame = 0;
@@ -174,7 +174,7 @@ export function PublicHome() {
     window.addEventListener('hashchange', showRequestedSection);
     return () => {cancelAnimationFrame(frame); window.removeEventListener('hashchange', showRequestedSection);};
   }, []);
-  useEffect(() => {document.title = 'RépaRapid · Réparation de consoles au Kremlin-Bicêtre'; const abort = new AbortController(); void clientApi<{shop: IntakeShop}>('/api/public/repair-intake', {signal: abort.signal, rootWorkshop: true}).then(value => setShop(value.shop)).catch(() => {}); return () => abort.abort();}, []);
+  useEffect(() => {document.title = homePageMetadata.title; const abort = new AbortController(); void clientApi<{shop: IntakeShop}>('/api/public/repair-intake', {signal: abort.signal, rootWorkshop: true}).then(value => setShop(value.shop)).catch(() => {}); return () => abort.abort();}, []);
   return <StorefrontShell><main id="rp-main" tabIndex={-1}>
     <section className="rp-hero rp-shell"><div className="rp-hero-copy">
       <div className="rp-hero-operator"><span>L’ATELIER DE RÉPARATION DE</span><img src="/maxxi-games-logo-original.png" width="500" height="500" alt="Maxxi Games"/></div>
@@ -182,7 +182,7 @@ export function PublicHome() {
       <p className="rp-hero-intro">RépaRapid, <strong>l’atelier de réparation de Maxxi Games</strong>, au Kremlin-Bicêtre.</p>
       <p>Commencez par choisir votre console. Décrivez la panne, puis suivez sa prise en charge par notre équipe dans votre compte.</p>
       <div className="rp-hero-actions"><a className="rp-text-link" href="#rp-how" onClick={event => sectionLink(event, 'rp-how')}>Comment ça marche<Icon name="down" size={16}/></a><a className="rp-text-link rp-home-full-form" href="#/demande-reparation">Ouvrir le formulaire complet<Icon name="arrow" size={16}/></a></div><p className="rp-hero-note"><Icon name="info" size={16}/>Le montant de l’intervention est confirmé après diagnostic.</p>
-    </div><HomeConsolePicker/><a className="rp-hero-photo-credit" href="https://www.gamepedia.fr/magasins-de-jeux-video/94043-le-kremlin-bicetre/cjhccaffbcfhddjhbij.htm" target="_blank" rel="noopener noreferrer">Photo de la devanture : Google User Content</a></section>
+    </div><HomeConsolePicker interactive={interactive}/><a className="rp-hero-photo-credit" href="https://www.gamepedia.fr/magasins-de-jeux-video/94043-le-kremlin-bicetre/cjhccaffbcfhddjhbij.htm" target="_blank" rel="noopener noreferrer">Photo de la devanture : Google User Content</a></section>
     <HomeRepairJourney/>
     <GoogleReviews/>
     <div className="rp-trust-strip"><div className="rp-shell"><span><Icon name="gamepad" size={20}/>Consoles de salon & portables</span><span><Icon name="wrench" size={20}/>Diagnostic à l’atelier</span><span><Icon name="user" size={20}/>Suivi dans votre compte</span></div></div>
@@ -203,7 +203,7 @@ export function PublicHome() {
     </section>
     <HomeRepairGuides/>
     <MaxxiSocial/>
-    <StoreContact shop={shop}/>
+    <StoreContact shop={shop} interactive={interactive}/>
     <section className="rp-final-cta"><div className="rp-shell"><div><span className="rp-eyebrow">LA PARTIE N’EST PAS FINIE.</span><h2>On regarde votre panne ?</h2></div><a className="rp-button rp-light" href="#/demande-reparation">Réparer ma console<Icon name="arrow" size={19}/></a></div></section>
   </main></StorefrontShell>;
 }

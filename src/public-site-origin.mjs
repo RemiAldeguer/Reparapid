@@ -1,4 +1,4 @@
-export const DEFAULT_PUBLIC_SITE_ORIGIN = 'https://reparapid.aldeguer-remi.workers.dev';
+export const DEFAULT_PUBLIC_SITE_ORIGIN = 'https://reparapid.fr';
 
 // Keep the production hostname configurable at build time without accepting a
 // URL that could move canonical links into credentials, a path or a query.

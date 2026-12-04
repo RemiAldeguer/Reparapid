@@ -6,6 +6,8 @@ import {build} from 'esbuild';
 import vm from 'node:vm';
 import {fileURLToPath} from 'node:url';
 import {readFile} from 'node:fs/promises';
+import {loadGuideRenderer,loadLegacyRenderer} from '../scripts/generate-repair-guides.mjs';
+import {guidePageAnchorIds} from '../src/repair-guide-navigation.mjs';
 
 const at=Date.UTC(2026,11,1),origin='https://reparapid.example';
 test('Tracking identifiers are optional and strict public values, never arbitrary script URLs',()=>{
@@ -31,6 +33,27 @@ test('Public tracking uses known pages and emits canonical paths without hashes 
     const page=trackingPage(url,origin);assert.ok(page,url);assert.ok(!page.url.includes('#')&&!page.url.includes('?'));
   }
   assert.equal(trackingPage(origin+'/index.html#/accueil',origin).url,origin+'/');
+});
+test('Rendered static skip links, guide contents and catalog families keep their canonical public scope',async()=>{
+  const [guides,legacy]=await Promise.all([loadGuideRenderer(),loadLegacyRenderer()]);
+  const cases=[
+    ['/guides/',guides.renderGuideDocument({stylesheets:[]}),{}],
+    ['/guides/consoles/',guides.renderGuideDocument({collection:'consoles',stylesheets:[]}),{collection:'consoles'}],
+    ['/guides/smartphones/',guides.renderGuideDocument({collection:'smartphones',stylesheets:[]}),{collection:'smartphones'}],
+    ['/guides/ps5-bruit-ventilateur-nettoyage/',guides.renderGuideDocument({slug:'ps5-bruit-ventilateur-nettoyage',stylesheets:[]}),{slug:'ps5-bruit-ventilateur-nettoyage'}],
+    ['/consoles/sony/',legacy.renderLegacyDocument({pathname:'/consoles/sony/',stylesheets:[]})],
+  ];
+  for(const [pathname,html,guidePage] of cases){
+    if(guidePage)for(const id of guidePageAnchorIds(guidePage))assert.ok(html.includes('id="'+id+'"'),pathname+' allowlists a rendered target');
+    const anchors=[...html.matchAll(/href="(#[^"]+)"/g)].map(match=>match[1]);assert.ok(anchors.length>0,pathname);
+    for(const hash of anchors){
+      assert.ok(html.includes('id="'+hash.slice(1)+'"'),pathname+hash+' has a real target');
+      assert.equal(trackingPage(origin+pathname+hash,origin)?.url,origin+pathname,pathname+hash);
+    }
+  }
+});
+test('Static anchor permissions are page-specific and reject unknown, private or parameter-bearing fragments',()=>{
+  for(const path of ['/guides/#etapes','/guides/#rg-main','/guides/#rl-main','/guides/consoles/#iphone','/guides/smartphones/#playstation','/guides/ps5-bruit-ventilateur-nettoyage/#playstation','/consoles/sony/#rp-main','/consoles/sony/#etapes','/guides/#playstation?email=private@example.invalid','/guides/ps5-bruit-ventilateur-nettoyage/#etapes?client=PRIVATE','/guides/ps5-bruit-ventilateur-nettoyage/#sources&client=PRIVATE','/guides/#/espace-client','/guides/#/accueil','/guides/#unknown','/guides/?q=PRIVATE#playstation'])assert.equal(trackingPage(origin+path,origin),null,path);
 });
 test('Forms, accounts, backoffice, identifiers, private fragments and unknown pages are excluded',()=>{
   for(const path of ['/#/demande-reparation?modele=ps5','/#/espace-client','/#/connexion','/#/dashboard','/#/repairs/SECRET_CUSTOMER','/#/bank-transfers','/?email=private@example.invalid','/#/accueil?email=private@example.invalid','/guides/?q=PRIVATE','/guides/#/espace-client','/guides/inconnu/','/api/client/portal','/politique-de-cookies-ue/'])assert.equal(trackingPage(origin+path,origin),null,path);
@@ -99,15 +122,17 @@ test('Privacy boundaries force a document change and preserve the intended form 
 });
 
 let bootstrap;
-async function navigationFixture(href){
+async function navigationFixture(href,choices={analytics:true,movement:true}){
   bootstrap??=build({absWorkingDir:fileURLToPath(new URL('../',import.meta.url)),entryPoints:['src/site-consent.js'],bundle:true,write:false,format:'iife',platform:'browser',loader:{'.css':'empty'},define:{__SITE_TRACKING_CONFIG__:JSON.stringify(config)}}).then(result=>result.outputFiles[0].text);
   const listeners=new Map(),scripts=[],replacements=[];
   const location=new URL(href);location.replace=next=>replacements.push(next);
-  const document={readyState:'loading',hidden:false,addEventListener(){},documentElement:{dataset:{},setAttribute(){}},head:{append:script=>scripts.push(script)},createElement:()=>({remove(){}})};
+  const document={readyState:'loading',hidden:false,addEventListener(){},documentElement:{dataset:{},setAttribute(){}},head:{append:script=>scripts.push(script)},createElement:()=>({remove(){this.removed=true;}})};
   const window={location,addEventListener(type,fn,capture){const list=listeners.get(type)||[];list.push({fn,capture});listeners.set(type,list);}};
-  const record=JSON.stringify(createConsent({analytics:true,movement:true}));
-  vm.runInNewContext(await bootstrap,{window,document,location,URL,URLSearchParams,Element:class{},localStorage:{getItem:()=>record},setTimeout:()=>0,clearTimeout(){},Event,Date});
-  return {window,document,location,scripts,replacements,fire(type){let stopped=false;for(const {fn,capture} of listeners.get(type)||[]){assert.equal(capture,true);fn({stopImmediatePropagation(){stopped=true;}});if(stopped)break;}return stopped;}};
+  class Anchor {constructor(href){this.href=href;this.target='';}closest(){return this;}hasAttribute(){return false;}}
+  const record=JSON.stringify(createConsent(choices));
+  vm.runInNewContext(await bootstrap,{window,document,location,URL,URLSearchParams,Element:Anchor,localStorage:{getItem:()=>record},setTimeout:()=>0,clearTimeout(){},Event,Date});
+  const fire=(type,properties={})=>{let stopped=false;for(const {fn,capture} of listeners.get(type)||[]){if(['hashchange','popstate','click'].includes(type))assert.equal(capture,true);fn({...properties,stopImmediatePropagation(){stopped=true;}});if(stopped)break;}return stopped;};
+  return {window,document,location,scripts,replacements,fire,click(href){let prevented=false;const stopped=fire('click',{button:0,target:new Anchor(new URL(href,location).href),preventDefault(){prevented=true;}});return {prevented,stopped};}};
 }
 test('The head bootstrap blocks private rendering before later SPA listeners, including browser history',async()=>{
   for(const event of ['hashchange','popstate']){
@@ -124,6 +149,34 @@ test('Private-first documents reload before returning to public pages; public an
   assert.equal(privateFirst.fire('hashchange'),true);assert.equal(privateFirst.replacements.length,1);
   const publicOnly=await navigationFixture(origin+'/#/accueil');publicOnly.location.hash='#rp-contact';
   assert.equal(publicOnly.fire('hashchange'),false);assert.equal(publicOnly.replacements.length,0);
+});
+test('Configured providers keep consent and a single canonical page view across actual guide navigation',async()=>{
+  for(const choices of [{analytics:true,movement:true},{analytics:false,movement:false}])for(const [pathname,hashes] of [
+    ['/guides/ps5-bruit-ventilateur-nettoyage/',['#rp-main','#etapes','#sources']],
+    ['/guides/',['#rp-main','#playstation','#iphone']],
+    ['/guides/consoles/',['#nintendo','#steam-deck']],
+    ['/guides/smartphones/',['#google-pixel','#samsung-galaxy']],
+  ]){
+    const f=await navigationFixture(origin+pathname,choices);f.fire('pageshow');
+    const count=f.scripts.length;assert.equal(count,choices.analytics?2:0);
+    for(const hash of hashes){
+      assert.deepEqual(f.click(hash),{prevented:false,stopped:false},pathname+hash);
+      f.location.hash=hash;assert.equal(f.fire('hashchange'),false);assert.equal(f.fire('popstate'),false);f.fire('pageshow');
+      assert.equal(f.replacements.length,0);assert.equal(f.document.documentElement.dataset.rpPrivacyReload,undefined);
+      assert.equal(f.scripts.length,count);assert.ok(f.scripts.every(script=>!script.removed));
+    }
+    if(choices.analytics){
+      const events=f.window.dataLayer.filter(args=>args[0]==='event');assert.equal(events.length,1);
+      assert.equal(events[0][2].page_location,origin+pathname);assert.equal(events[0][2].page_referrer,'');
+    }else{assert.equal(f.window.gtag,undefined);assert.equal(f.window.clarity,undefined);}
+  }
+});
+test('An active guide still stops providers before a private route or a free fragment parameter',async()=>{
+  for(const hash of ['#/espace-client','#etapes?client=PRIVATE','#sources&email=private@example.invalid','#unknown']){
+    const f=await navigationFixture(origin+'/guides/ps5-bruit-ventilateur-nettoyage/');f.fire('pageshow');assert.equal(f.scripts.length,2);
+    const click=f.click(hash);assert.equal(click.prevented,true);assert.equal(click.stopped,true);
+    assert.ok(f.scripts.every(script=>script.removed));assert.equal(f.window['ga-disable-'+config.ga4Id],true);assert.equal(f.replacements.length,1);
+  }
 });
 
 let routeBundle;

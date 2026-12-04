@@ -17,6 +17,7 @@ const fixedAssets = new Map([
 const bundledAsset = /^\/assets\/[A-Za-z0-9][A-Za-z0-9_-]*-[A-Za-z0-9_-]{8}\.(js|css)$/;
 const publicPages = [guideCatalog, ...guideCollections, ...guideManifest, ...legacyPages];
 const generatedAssets = new Map([
+  ['/llms.txt', 'text/plain; charset=utf-8'],
   ['/robots.txt', 'text/plain; charset=utf-8'],
   ['/sitemap.xml', 'application/xml; charset=utf-8'],
   ...publicPages.map(page => ['/' + page.filename, 'text/html; charset=utf-8']),

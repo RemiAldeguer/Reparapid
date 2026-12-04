@@ -32,7 +32,7 @@ const unknownPaths = ['/guides/inconnu/', '/guides/inconnu/index.html', '/guides
 
 test('public site origin defaults to the current host and accepts only explicit HTTPS origins', async () => {
   const {DEFAULT_PUBLIC_SITE_ORIGIN, PUBLIC_SITE_ORIGIN, resolvePublicSiteOrigin} = await import('../src/public-site-origin.mjs');
-  assert.equal(DEFAULT_PUBLIC_SITE_ORIGIN, 'https://reparapid.aldeguer-remi.workers.dev');
+  assert.equal(DEFAULT_PUBLIC_SITE_ORIGIN, 'https://reparapid.fr');
   assert.equal(resolvePublicSiteOrigin(), DEFAULT_PUBLIC_SITE_ORIGIN);
   assert.equal(PUBLIC_SITE_ORIGIN, resolvePublicSiteOrigin(process.env.PUBLIC_SITE_ORIGIN));
   assert.equal(resolvePublicSiteOrigin('https://reparapid.fr'), 'https://reparapid.fr');
@@ -74,7 +74,7 @@ test('build origin updates the homepage, static guide canonical and sitemap toge
   assert.ok(output.guide.includes('rel="canonical" href="https://reparapid.fr/guides/ps5-bruit-ventilateur-nettoyage/"'));
   assert.ok(output.sitemap.includes('<loc>https://reparapid.fr/</loc>'));
   assert.ok(!output.sitemap.includes('workers.dev'));
-  assert.equal(GUIDE_ORIGIN, process.env.PUBLIC_SITE_ORIGIN ? new URL(process.env.PUBLIC_SITE_ORIGIN).origin : 'https://reparapid.aldeguer-remi.workers.dev');
+  assert.equal(GUIDE_ORIGIN, process.env.PUBLIC_SITE_ORIGIN ? new URL(process.env.PUBLIC_SITE_ORIGIN).origin : 'https://reparapid.fr');
 });
 
 test('public guide manifest declares 120 distinct slugs, category pages and only known page aliases', () => {
@@ -230,7 +230,7 @@ for (const platform of ['node', 'worker']) {
 
 test('a cookie policy update has its own consistent document and sitemap date', async () => {
   const page = legacyPages.find(item => item.pathname === '/politique-de-cookies-ue/');
-  assert.equal(page.lastmod, '2026-12-01');
+  assert.equal(page.lastmod, '2026-12-04');
   const xml = guideSitemap();
   const policyEntry = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].find(match => match[1].includes(GUIDE_ORIGIN + page.pathname))[1];
   assert.ok(policyEntry.includes(`<lastmod>${page.lastmod}</lastmod>`));
@@ -241,6 +241,8 @@ test('a cookie policy update has its own consistent document and sitemap date', 
   const json = JSON.parse(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/.exec(html)[1]);
   assert.equal(json['@graph'].find(item => item['@type'] === 'WebPage').dateModified, page.lastmod);
   assert.match(html, new RegExp(`datetime="${page.lastmod}"`, 'i'));
+  assert.ok(html.includes('OVH PRO')&&html.includes('son API')&&html.includes('base de données'));
+  assert.ok(!html.includes('Cloudflare assure actuellement sa distribution'));
 });
 
 test('public guide Node realpath refuses known article symlinks and symlinked guide directories', async t => {
@@ -324,7 +326,7 @@ test('guide renderer emits complete indexable articles, honest metadata, visible
 
 test('guide generation uses a disposable build, supplies every exact public output and rejects symlinks before writing', async t => {
   const root = await directory(t);
-  await populate(root, 'index.html', '<!doctype html><html><head><link rel="stylesheet" crossorigin href="./assets/index-Abcd1234.css"></head><body></body></html>');
+  await populate(root, 'index.html', '<!doctype html><html><head><link rel="stylesheet" crossorigin href="./assets/index-Abcd1234.css"></head><body><div id="root"></div></body></html>');
   await populate(root, 'assets/index-Abcd1234.css', '/* synthetic CSS */');
   const result = await generateRepairGuides(root);
   assert.equal(result.pages, pages.length + legacyPages.length);

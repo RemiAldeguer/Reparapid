@@ -13,6 +13,7 @@ import {build} from 'vite';
 
 const publicFiles = [
   ['index.html', 'text/html; charset=utf-8'],
+  ['llms.txt', 'text/plain; charset=utf-8'],
   ['reparapid-logo-original.webp', 'image/webp'],
   ['maxxi-games-logo-original.png', 'image/png'],
   ['maxxi-games-devanture.jpg', 'image/jpeg'],
@@ -28,12 +29,14 @@ const privateFiles = [
   '.env', '.env.production', 'clients.json', 'workshop.sqlite', 'workshop.db',
   'export.sql', 'backup.html', 'index.html.bak', 'internal.js', 'internal.css',
   'assets/index-Abcd1234.js.map', 'assets/clients.json', 'fonts/notes.txt', 'unlisted-photo.jpg',
+  'llms-full.txt', 'llms.txt.bak', 'private/llms.txt',
 ];
 const aliases = [
   '/%69ndex.html', '/%2findex.html', '/%252findex.html', '/index.html%00',
   '/fonts%2foxanium.ttf', '/fonts%5coxanium.ttf', '/%2e/index.html',
   '/%252e/index.html', '/assets/../index.html', '/./index.html',
   '/assets/./index-Abcd1234.js', '/fonts\\oxanium.ttf', '//index.html',
+  '/%6clms.txt', '/llms.txt/', '//llms.txt',
 ];
 const malformed = ['/%', '/%GG', '/%FF', '/%E0%A4', '/fonts/%C0%AFoxanium.ttf'];
 
@@ -82,12 +85,15 @@ test('build guard accepts only regular files used by the interface', async t => 
 
 test('source guard accepts fixed brand assets and refuses copied HTML or bundle lookalikes', async t => {
   const root = await directory(t);
-  const fixedFiles = publicFiles.map(([filename]) => filename).filter(filename => filename !== 'index.html' && !filename.startsWith('assets/'));
+  const fixedFiles = publicFiles.map(([filename]) => filename).filter(filename => !['index.html', 'llms.txt'].includes(filename) && !filename.startsWith('assets/'));
   await populate(root, fixedFiles);
   assert.deepEqual((await verifyPublicAssets(root, {source: true})).sort(), fixedFiles.sort());
   await populate(root, ['index.html']);
   await assert.rejects(verifyPublicAssets(root, {source: true}), /non autorisé/);
   await rm(path.join(root, 'index.html'));
+  await populate(root, ['llms.txt']);
+  await assert.rejects(verifyPublicAssets(root, {source: true}), /non autorisé/);
+  await rm(path.join(root, 'llms.txt'));
   await populate(root, ['assets/backup-Abcd1234.js']);
   await assert.rejects(verifyPublicAssets(root, {source: true}), /non autorisé/);
 });

@@ -330,8 +330,8 @@ export const LEGAL_DOCUMENTS = {
         id: 'hebergement',
         title: '3. Hébergement de cette application',
         paragraphs: [
-          'Cette application RépaRapid est hébergée au moyen des services Cloudflare Workers et D1 de Cloudflare, Inc., 101 Townsend Street, San Francisco, California 94107, États-Unis. Contact public : +1 888 993 5273. Site : https://www.cloudflare.com/.',
-          'Cette indication concerne l’application de demande et de suivi de réparation ; elle ne prétend pas identifier l’hébergement de tout autre site exploitant le nom RépaRapid. Les conditions de traitement et les éventuels transferts de données doivent être décrits par l’exploitant dans son information sur la protection des données.',
+          'Depuis le 4 décembre 2026, le site reparapid.fr, son API et sa base de données sont hébergés sur l’offre OVH PRO par OVH SAS, 2 rue Kellermann, 59100 Roubaix, France. Informations et coordonnées officielles : https://www.ovhcloud.com/fr/terms-and-conditions/.',
+          'Cloudflare assure la redirection de l’ancienne adresse workers.dev vers reparapid.fr. L’ancienne base D1 est conservée gelée comme historique de migration ; les comptes et dossiers actifs sont gérés sur OVH. Les conditions de traitement et les éventuels transferts de données doivent être décrits par l’exploitant dans son information sur la protection des données.',
         ],
       },
       {
@@ -381,6 +381,12 @@ export const LEGAL_SOURCES = Object.freeze([
   { title: 'Cloudflare : identité et coordonnées officielles', url: 'https://www.cloudflare.com/policies/terms/' },
 ]);
 
+/** Updating a notice does not change the version of accepted contract terms. */
+export function legalDocumentVersion(kind) {
+  if (!Object.hasOwn(LEGAL_DOCUMENTS, kind)) throw new RangeError('Document juridique inconnu.');
+  return kind === 'mentions' ? '2026-12-04' : LEGAL_VERSION;
+}
+
 /** A deterministic, self-contained text copy for downloads and accepted snapshots. */
 export function legalDocumentText(kind) {
   if (!Object.hasOwn(LEGAL_DOCUMENTS, kind)) throw new RangeError('Document juridique inconnu.');
@@ -391,7 +397,7 @@ export function legalDocumentText(kind) {
     ...section.paragraphs,
     ...(section.bullets ?? []).map((item) => `• ${item}`),
   ].join('\n\n'));
-  return [document.title, `Version du ${LEGAL_VERSION}`, operator, document.intro, ...sections].join('\n\n');
+  return [document.title, `Version du ${legalDocumentVersion(kind)}`, operator, document.intro, ...sections].join('\n\n');
 }
 
 export const LEGAL_CGV_TEXT = legalDocumentText('cgv');
