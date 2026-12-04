@@ -153,3 +153,29 @@ CREATE TABLE IF NOT EXISTS rp_registration_requests (
   CHECK ((status='pending' AND password_hash IS NOT NULL AND reviewed_at IS NULL)
     OR (status<>'pending' AND password_hash IS NULL AND reviewed_at IS NOT NULL))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+CREATE TABLE IF NOT EXISTS rp_staff_admins (
+  id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
+  workshop_id VARCHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  name VARCHAR(320) NOT NULL,
+  email VARCHAR(254) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  enabled TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  created_at BIGINT UNSIGNED NOT NULL,
+  updated_at BIGINT UNSIGNED NOT NULL,
+  UNIQUE KEY rp_staff_identity (workshop_id,id),
+  FOREIGN KEY (workshop_id) REFERENCES rp_workshop(workshop_id),
+  CHECK (enabled IN (0,1))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+CREATE TABLE IF NOT EXISTS rp_staff_sessions (
+  token_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
+  workshop_id VARCHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  staff_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  csrf VARCHAR(43) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  expires_at BIGINT UNSIGNED NOT NULL,
+  seen_at BIGINT UNSIGNED NOT NULL,
+  KEY rp_staff_sessions_owner (workshop_id,staff_id,seen_at),
+  KEY rp_staff_sessions_expires (expires_at),
+  FOREIGN KEY (workshop_id,staff_id) REFERENCES rp_staff_admins(workshop_id,id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;

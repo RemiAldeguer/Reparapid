@@ -56,7 +56,7 @@ Les CGV courantes restent en version **2026-11-23.2** ; les accords enregistrés
 
 ## Protections de sécurité
 
-Les accès clients et magasin restent contrôlés côté serveur : sessions opaques, cookies protégés, CSRF, vérification du propriétaire et séparation des ateliers. Les données et exports privés ne deviennent pas des fichiers publics. La clé d’envoi Resend appartient à la configuration privée de l’hébergement, jamais aux variables `VITE_*` ni aux sources. Elle est absente de la production OVH actuelle ; les paramètres préparés restent privés et ne déclenchent aucun envoi.
+Les accès clients et magasin restent contrôlés côté serveur : sessions opaques, cookies protégés, CSRF, vérification du propriétaire et séparation des ateliers. Les données et exports privés ne deviennent pas des fichiers publics. La clé d’envoi Resend appartient à la configuration privée de l’hébergement, jamais aux variables `VITE_*` ni aux sources. Elle est configurée dans la production OVH actuelle ; le routage exclusif vers la boîte privée de test reste actif.
 
 Le build refuse des formats de clés connus et les valeurs exactes des principaux secrets serveur lorsqu’elles sont disponibles dans l’environnement de compilation, sans les afficher. Ce contrôle couvre les fichiers publics HTML/JS/CSS et les guides ; il complète la liste des assets autorisés et ne constitue pas un détecteur universel. Les dépendances de développement sont également auditées. La CI installe sans scripts et refuse les alertes hautes ou critiques.
 
@@ -376,7 +376,7 @@ Le serveur ne fait pas confiance aux en-têtes `X-Forwarded-For` fournis par les
 
 Les informations effectivement affichées à un utilisateur autorisé restent lisibles dans le DOM et les outils de son navigateur. La protection repose sur l’autorisation serveur, la minimisation des données envoyées et le retrait des vues après la session ; elle ne cherche pas à masquer les données à leur propre destinataire. L’écran de connexion et le HTML public ne contiennent aucune donnée métier.
 
-Ce socle ne remplace pas un audit de sécurité. Il ne comprend pas de MFA, de comptes administrateurs multiples, de connexion sociale ni de récupération par e-mail. La base n’est pas chiffrée par l’application : les accès système, le disque et les sauvegardes doivent être protégés par l’exploitant.
+Ce socle ne remplace pas un audit de sécurité. Il ne comprend pas de MFA, de connexion sociale ni de récupération par e-mail. Les comptes supplémentaires du magasin sont gérés uniquement par son compte principal depuis les réglages. La base n’est pas chiffrée par l’application : les accès système, le disque et les sauvegardes doivent être protégés par l’exploitant.
 
 ### Protection des fichiers publics — validée le 13 octobre
 
@@ -396,9 +396,23 @@ L’inscription publique conserve une différence de réponse entre une créatio
 
 Les illustrations de l’atelier utilisent `ShopConsoleArt` comme la vitrine, avec un adaptateur dans `console-appearance.ts` et des cadres bornés dans `workshop-console-art.css`. Les matériaux, ombres, reflets de verre et commandes sont affinés dans ce SVG ; `shop-console-details.tsx` ajoute les détails de surface en respectant les transformations et les accessoires au premier plan. La parité des 38 modèles du catalogue est testée ; les photos restent prioritaires et les modèles non couverts gardent un repli. Les détails de recette et les limites de viewport de chaque reprise figurent dans [TESTS.md](TESTS.md).
 
+## Administrateurs du magasin
+
+Dans **Réglages & sauvegardes → Administrateurs**, le compte principal peut créer jusqu’à 20 accès supplémentaires, les désactiver/réactiver et changer leur mot de passe. Chaque action exige son mot de passe actuel. Le compte principal reste protégé ; un compte secondaire dispose des fonctions du magasin, sans gérer l’équipe ni la plateforme. L’inscription publique d’administrateurs reste fermée et aucun e-mail d’invitation n’est envoyé automatiquement.
+
+Les sessions des membres sont distinctes de celles du principal. La désactivation et le changement de mot de passe ferment les sessions concernées ; la modification de son propre mot de passe reste limitée à son compte. Les accès restent hors de la sauvegarde métier et de sa restauration. Le mot de passe principal existant est préservé lors de la migration additive.
+
+Node crée les deux tables au démarrage comme le reste de son schéma local ; les installations D1 doivent appliquer `0006_staff_admins.sql` sur leur propre cible. Pour la production OVH, utiliser exclusivement la [migration additive explicite](ovh/README.md#ajout-des-administrateurs-du-magasin), jamais une nouvelle installation ou un import de remplacement. L’ancienne production D1 reste gelée.
+
+## SEO & marketing
+
+L’onglet **SEO & marketing** du magasin rassemble les demandes issues du formulaire, leur évolution sur 30/90 jours et les modèles les plus demandés. Les devis acceptés décrivent la cohorte des demandes, sans prétendre mesurer un taux de conversion des visites. Les dossiers créés manuellement sont exclus et les dates sont regroupées en UTC.
+
+La couverture technique présente le catalogue livré, les liens sitemap/robots/llms et les balises configurées dans cette version. Les rapports Analytics, Clarity et Search Console s’ouvrent chez leurs fournisseurs ; aucune connexion à leurs API ni donnée de trafic simulée. La présence d’une balise ne prouve pas sa réception ou une indexation Google. Aucun script tiers ne se charge dans le backoffice. Les ateliers distincts n’accèdent pas à ce suivi du site principal.
+
 ## Changement et récupération du mot de passe
 
-Dans l’application : **Réglages & sauvegardes → Compte administrateur**. Le mot de passe actuel est requis. Toutes les sessions sont invalidées après le changement.
+Dans l’application : **Réglages & sauvegardes → Compte administrateur**. Le mot de passe actuel est requis. Les sessions de ce compte sont invalidées après le changement.
 
 En cas d’oubli, depuis le terminal du serveur avec le même chemin de base :
 
@@ -429,6 +443,8 @@ npm run cloudflare:export
 npx wrangler d1 execute reparapid --remote --file .backups/cloudflare-transfer.sql
 npm run cloudflare:deploy
 ```
+
+`cloudflare:export` refuse une base contenant des administrateurs secondaires afin de ne pas perdre leurs accès ; ce transfert historique SQLite vers D1 ne les prend pas en charge. L’export D1 vers OVH en version 2 préserve les membres et leurs hachages, sans leurs sessions, et l’import accepte encore les instantanés version 1.
 
 `cloudflare:export` vérifie le mot de passe administrateur local et prépare un fichier SQL privé dans `.backups/`, exclu de Git et des fichiers publiés. Le compte garde son e-mail et son mot de passe ; les sessions ne sont pas transférées. Importez ce fichier uniquement dans une nouvelle base après sa migration initiale. L’import refuse un administrateur déjà présent. En cas d’import interrompu, terminez la récupération avant d’ouvrir l’atelier distant.
 

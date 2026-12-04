@@ -91,12 +91,14 @@ final class Application
             if($r->path==='/api/auth/login'&&$r->method==='POST')return $this->accounts->login($r,'admin');
             if($r->path==='/api/client/auth/login'&&$r->method==='POST')return $this->accounts->login($r,'client');
             $kind=str_starts_with($r->path,'/api/client/')?'client':'admin';
-            $auth=$this->accounts->session($r,$kind,!($r->method==='GET'&&in_array($r->path,['/api/auth/me','/api/client/auth/me','/api/client/repair-intake/session','/api/admin/notifications','/api/admin/notifications/preview'],true)));
+            $auth=$this->accounts->session($r,$kind,!($r->method==='GET'&&in_array($r->path,['/api/auth/me','/api/client/auth/me','/api/client/repair-intake/session','/api/admin/notifications','/api/admin/notifications/preview','/api/admin/marketing'],true)));
             if($r->mutation())$this->accounts->csrf($r,$auth);
             if($r->path===($kind==='client'?'/api/client/auth/me':'/api/auth/me')&&$r->method==='GET')return $this->response($this->accounts->userView($auth,$kind));
             if($r->path===($kind==='client'?'/api/client/auth/logout':'/api/auth/logout')&&$r->method==='POST')return $this->accounts->logout($r,$auth,$kind);
             if($r->path===($kind==='client'?'/api/client/auth/password':'/api/auth/password')&&$r->method==='POST')return $this->accounts->changePassword($r,$auth,$kind);
             if($kind==='client')return $this->client($r,$auth);
+            if($r->path==='/api/admin/administrators')return $this->accounts->administrators($r,$auth);
+            if(preg_match('~^/api/admin/administrators/([^/]+)(/password)?$~',$r->path,$m))return $this->accounts->administrators($r,$auth,Request::id($m[1],'Administrateur'),isset($m[2]));
             if(preg_match('~^/api/admin/client-access/([^/]+)$~',$r->path,$m))return $this->accounts->clientAccess($r,$auth,Request::id($m[1],'Client'));
             return $this->admin($r,$auth);
         } catch(\Throwable $error) {
@@ -126,6 +128,13 @@ final class Application
     private function admin(Request $r,array $auth):Response
     {
         $wid=$auth['workshop_id'];
+        if($r->path==='/api/admin/marketing'){
+            if($wid!=='root')throw new HttpError(403,'Le suivi marketing est réservé au site Réparapid.');
+            if($r->method!=='GET')throw new HttpError(405,'Méthode non autorisée.');
+            if((parse_url($r->target,PHP_URL_QUERY)??'')!=='')throw new HttpError(400,'Le bilan marketing n’accepte aucun paramètre.');
+            require_once __DIR__.'/Marketing.php';
+            return $this->response(Marketing::published($this->config));
+        }
         if($r->path==='/api/store'&&$r->method==='GET')return $this->response($this->store($wid));
         if($r->path==='/api/admin/invoice-source'&&$r->method==='GET'){$this->accounts->csrf($r,$auth);return $this->response($this->store($wid));}
         if($r->path==='/api/store'&&$r->method==='PUT'){
@@ -186,7 +195,7 @@ final class Application
         $value=Security::token();$csrf=Security::token();$expires=$this->now()+28800000;
         $result=$this->db->transaction(function()use($details,$input,$hash,$value,$csrf,$expires){
             $before=$this->lockedStore('root');
-            $reserved=$this->db->query("SELECT 1 FROM rp_client_accounts WHERE workshop_id='root' AND email=? UNION ALL SELECT 1 FROM rp_admin WHERE email=? UNION ALL SELECT 1 FROM rp_saas_workshops WHERE email=?",[$details['email'],$details['email'],$details['email']])->fetch();
+            $reserved=$this->db->query("SELECT 1 FROM rp_client_accounts WHERE workshop_id='root' AND email=? UNION ALL SELECT 1 FROM rp_admin WHERE email=? UNION ALL SELECT 1 FROM rp_saas_workshops WHERE email=? UNION ALL SELECT 1 FROM rp_staff_admins WHERE workshop_id='root' AND email=?",[$details['email'],$details['email'],$details['email'],$details['email']])->fetch();
             if($reserved)throw new HttpError(409,'Cette adresse possède déjà un accès. Connectez-vous avec votre compte existant.');
             $client=null;$repair=null;
             $after=$this->db->mutateWorkshop('root',$before['revision'],function($current)use($details,$input,$hash,$value,$csrf,$expires,&$client,&$repair){

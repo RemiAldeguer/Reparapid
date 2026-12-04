@@ -39,6 +39,10 @@ try {
   let admin, row;
   try {
     db.exec('BEGIN');
+    const hasStaffTable = db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='staff_admins'").get();
+    if (hasStaffTable && db.prepare('SELECT 1 FROM staff_admins LIMIT 1').get()) {
+      throw new Error('Cet export historique ne peut pas transférer les administrateurs supplémentaires. Utilisez un transfert qui conserve les comptes de l’équipe.');
+    }
     admin = db.prepare('SELECT email, password_hash FROM admin WHERE id = 1').get();
     row = db.prepare('SELECT revision, data FROM workshop WHERE id = 1').get();
     db.exec('COMMIT');

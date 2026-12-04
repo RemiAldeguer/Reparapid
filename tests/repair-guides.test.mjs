@@ -12,6 +12,7 @@ import {legacyPages, legacyRedirects, LEGACY_PUBLISHED_DATE} from '../src/legacy
 import {publicAsset, publicSourceAsset, publicPageRedirect, generatedPublicFiles} from '../server/public-assets.mjs';
 import {verifyPublicAssets} from '../scripts/verify-public-assets.mjs';
 import {generateRepairGuides, guideStylesheets, guideSitemap, loadGuideRenderer, loadLegacyRenderer} from '../scripts/generate-repair-guides.mjs';
+import {buildMarketingSummary,readMarketingSummary} from '../server/marketing-summary.mjs';
 import {createApplication} from '../server/application.mjs';
 import worker from '../cloudflare/worker.mjs';
 
@@ -337,6 +338,7 @@ test('guide generation uses a disposable build, supplies every exact public outp
   assert.ok(privacySource.length<40000,'consent does not load the backoffice');
   assert.ok(!/csrfToken|passwordHash|SYNTHETIC_PRIVATE_EXPORT/.test(privacySource));
   const index=await readFile(path.join(root,'index.html'),'utf8');
+  assert.deepEqual(readMarketingSummary(index,GUIDE_ORIGIN),buildMarketingSummary(process.env),'the protected dashboard reads the same public build configuration as consent');
   assert.ok(index.includes(`<head><script src="${result.privacy.script}"></script>`),'guard runs before any application code');
   const searchScript = result.scripts[0];
   assert.match(searchScript, /^\/assets\/guide-search-[a-f0-9]{8}\.js$/);

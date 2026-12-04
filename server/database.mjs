@@ -4,6 +4,7 @@ import path from 'node:path';
 import { emptyStore } from '../tests/.compiled/domain.cjs';
 import { NOTIFICATION_SCHEMA } from './repair-notifications.mjs';
 import {REGISTRATION_SCHEMA} from './registration-requests.mjs';
+import {STAFF_SCHEMA} from './staff-admins.mjs';
 import {SAAS_SCHEMA} from './workshop-scope.mjs';
 export function openDatabase(filename) {
   if (filename !== ':memory:') mkdirSync(path.dirname(filename), { recursive: true, mode: 0o700 });
@@ -43,6 +44,7 @@ export function openDatabase(filename) {
   db.exec(NOTIFICATION_SCHEMA);
   db.exec(REGISTRATION_SCHEMA);
   db.exec(SAAS_SCHEMA);
+  db.exec(STAFF_SCHEMA);
   if (filename !== ':memory:') chmodSync(filename, 0o600);
   const initial = emptyStore();
   db.prepare('INSERT OR IGNORE INTO workshop(id, revision, data) VALUES(1, ?, ?)')

@@ -9,6 +9,7 @@ import {legacyPages, LEGACY_PUBLISHED_DATE} from '../src/legacy-site-manifest.mj
 import {publicAsset} from '../server/public-assets.mjs';
 import {verifyPublicAssets} from './verify-public-assets.mjs';
 import {trackingConfiguration} from '../src/site-privacy-policy.mjs';
+import {buildMarketingSummary,withMarketingSummary} from '../server/marketing-summary.mjs';
 import {generateGeoDiscovery} from './generate-geo-discovery.mjs';
 
 const projectRoot = fileURLToPath(new URL('../', import.meta.url));
@@ -111,7 +112,7 @@ export async function generateRepairGuides(distPath = path.join(projectRoot, 'di
   const searchFilename = `guide-search-${createHash('sha256').update(searchCode).digest('hex').slice(0, 8)}.js`;
   await mkdir(path.join(root, 'assets'), {recursive: true});
   const privacy=await buildSiteConsent(root);
-  await writeFile(path.join(root,'index.html'),withSiteConsent(homeRenderer.renderPublicHomeDocument({indexHtml}),privacy),'utf8');
+  await writeFile(path.join(root,'index.html'),withSiteConsent(withMarketingSummary(homeRenderer.renderPublicHomeDocument({indexHtml}),buildMarketingSummary(process.env)),privacy),'utf8');
   await writeFile(path.join(root, 'assets', searchFilename), searchCode);
   const scripts = ['/assets/' + searchFilename];
   for (const page of [guideCatalog, ...guideCollections, ...guideManifest]) {

@@ -1,3 +1,4 @@
+import {adminGuardSQL,adminGuardValues} from '../server/staff-admins.mjs';
 import { emptyStore } from '../src/domain.ts';
 import { notificationBatches, insertNotificationsSQL } from '../server/notification-storage.mjs';
 import { NOTIFICATION_PREFERENCES_SCHEMA } from '../server/repair-notifications.mjs';
@@ -69,16 +70,8 @@ function splitJSON(text) {
 
 // The revision and authorization guards run inside the same D1 transaction as
 // every fragment and the publication. A rejected guard inserts no fragments.
-const saveGuard = `EXISTS (
-  SELECT 1 FROM workshop w WHERE w.id = 1 AND w.revision = ?
-    AND EXISTS (SELECT 1 FROM sessions s JOIN admin a ON a.id = s.admin_id
-      WHERE s.token_hash = ? AND s.expires_at > ? AND s.seen_at > ? AND a.role = 'admin')
-)`;
-const proposalSaveGuard = `EXISTS (
-  SELECT 1 FROM workshop w WHERE w.id=1 AND w.revision=?
-    AND EXISTS (SELECT 1 FROM sessions s JOIN admin a ON a.id=s.admin_id
-      WHERE s.token_hash=? AND s.csrf=? AND s.expires_at>? AND s.seen_at>? AND a.role='admin')
-)`;
+const saveGuard = `EXISTS(SELECT 1 FROM workshop w WHERE w.id=1 AND w.revision=? AND ${adminGuardSQL()})`;
+const proposalSaveGuard = `EXISTS(SELECT 1 FROM workshop w WHERE w.id=1 AND w.revision=? AND ${adminGuardSQL(true)})`;
 
 const clientSaveGuard = `EXISTS (
   SELECT 1 FROM workshop w WHERE w.id=1 AND w.revision=?
@@ -91,9 +84,10 @@ const clientSaveGuard = `EXISTS (
 const registrationSaveGuard = `EXISTS (SELECT 1 FROM workshop WHERE id=1 AND revision=?)
   AND NOT EXISTS (SELECT 1 FROM client_accounts WHERE email=?)
   AND NOT EXISTS (SELECT 1 FROM admin WHERE email=?)
-  AND NOT EXISTS (SELECT 1 FROM saas_workshops WHERE email=?)`;
+  AND NOT EXISTS (SELECT 1 FROM saas_workshops WHERE email=?)
+  AND NOT EXISTS (SELECT 1 FROM staff_admins WHERE email=? AND workshop_id='root')`;
 
-export async function saveWorkshop(db, { expectedRevision, data, tokenHash, now, idleMs, notifications = [], cancelNotifications = false, clientAuth = null, registration = null, adminCsrf }) {
+export async function saveWorkshop(db, { expectedRevision, data, tokenHash, now, idleMs, notifications = [], cancelNotifications = false, clientAuth = null, registration = null, adminCsrf, workshopId = null }) {
   if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 0 || expectedRevision >= 1e9) {
     throw new Error('Révision invalide.');
   }
@@ -103,12 +97,12 @@ export async function saveWorkshop(db, { expectedRevision, data, tokenHash, now,
   const generation = crypto.randomUUID();
   const guard = registration ? registrationSaveGuard : clientAuth ? clientSaveGuard : adminCsrf === undefined ? saveGuard : proposalSaveGuard;
   const guardValues = registration
-    ? [expectedRevision, registration.email, registration.email, registration.email]
+    ? [expectedRevision, registration.email, registration.email, registration.email, registration.email]
     : clientAuth
     ? [expectedRevision, tokenHash, clientAuth.clientId, clientAuth.csrf, now, now - idleMs]
     : adminCsrf === undefined
-    ? [expectedRevision, tokenHash, now, now - idleMs]
-    : [expectedRevision, tokenHash, adminCsrf, now, now - idleMs];
+    ? [expectedRevision, ...adminGuardValues(tokenHash,now,idleMs,workshopId)]
+    : [expectedRevision, ...adminGuardValues(tokenHash,now,idleMs,workshopId,adminCsrf)];
   const statements = [];
   for (let start = 0; start < chunks.length; start += CHUNKS_PER_INSERT) {
     const group = chunks.slice(start, start + CHUNKS_PER_INSERT);

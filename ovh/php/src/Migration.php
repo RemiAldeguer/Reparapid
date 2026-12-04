@@ -10,11 +10,11 @@ require_once __DIR__.'/Domain.php';
 
 /** Offline import only. Never called by the public application or an e-mail worker. */
 final class Migration {
-    private const TABLES=['rp_workshop','rp_admin','rp_client_accounts','rp_sessions','rp_client_sessions','rp_saas_session_index','rp_limits','rp_hash_leases','rp_notification_settings','rp_notification_preferences','rp_repair_notifications','rp_saas_workshops','rp_registration_requests'];
+    private const TABLES=['rp_workshop','rp_admin','rp_client_accounts','rp_sessions','rp_client_sessions','rp_saas_session_index','rp_limits','rp_hash_leases','rp_notification_settings','rp_notification_preferences','rp_repair_notifications','rp_saas_workshops','rp_registration_requests','rp_staff_admins','rp_staff_sessions'];
 
     public static function import(Database $db,array $snapshot): array {
         self::record($snapshot,['format','version','exportedAt','workshops','registrationRequests','saasWorkshops']);
-        if(($snapshot['format']??null)!=='reparapid-ovh-snapshot'||($snapshot['version']??null)!==1)self::fail();
+        if(($snapshot['format']??null)!=='reparapid-ovh-snapshot'||!in_array($snapshot['version']??null,[1,2],true))self::fail();
         self::integer($snapshot['exportedAt']??null);
         $workshops=self::list($snapshot['workshops']??null);if(!$workshops)self::fail();
         return $db->transaction(function()use($db,$snapshot,$workshops):array{
@@ -25,9 +25,11 @@ final class Migration {
                 if(!in_array($table['TABLE_NAME'],self::TABLES,true)||$table['ENGINE']!=='InnoDB')throw new StorageError(409,'Le schéma cible doit être dédié et transactionnel.');
             }
             foreach(self::TABLES as$table)if((int)$db->query('SELECT COUNT(*) FROM '.$table)->fetchColumn()!==0)throw new StorageError(409,'La cible contient déjà des données.');
-            $seen=[];$summary=['workshops'=>0,'admins'=>0,'clientAccounts'=>0,'notifications'=>0,'registrations'=>0];
+            $seen=[];$summary=['workshops'=>0,'admins'=>0,'staffAdmins'=>0,'clientAccounts'=>0,'notifications'=>0,'registrations'=>0];$primaryEmails=[];
+            $entryFields=['workshopId','store','admin','clientAccounts','notificationSettings','notificationPreferences','notifications'];if($snapshot['version']===2)$entryFields[]='staffAdmins';
+            foreach($workshops as $raw){$entry=self::record($raw,$entryFields);if($entry['admin']!==null){$account=self::account(self::record($entry['admin'],['id','email','password_hash','role']));$primaryEmails[$account['email']]=true;}}
             foreach($workshops as$raw){
-                $entry=self::record($raw,['workshopId','store','admin','clientAccounts','notificationSettings','notificationPreferences','notifications']);
+                $entry=self::record($raw,$entryFields);
                 $wid=Database::workshopId($entry['workshopId']??null);if(isset($seen[$wid]))self::fail();$seen[$wid]=true;
                 $store=Domain::validateStore($entry['store']??null);
                 $json=json_encode($store,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_PRESERVE_ZERO_FRACTION);
@@ -38,6 +40,14 @@ final class Migration {
                     $admin=self::record($entry['admin'],['id','email','password_hash','role']);
                     if(($admin['id']??null)!==1||($admin['role']??null)!=='admin')self::fail();
                     $admin=self::account($admin);self::insert($db,'rp_admin',['workshop_id'=>$wid,...$admin]);$summary['admins']++;
+                }
+                $staff=$snapshot['version']===2?self::list($entry['staffAdmins']):[];if(count($staff)>20||$staff&&!$admin)self::fail();
+                $clientEmails=[];foreach(self::list($entry['clientAccounts']) as $rawClient){$client=self::record($rawClient,['client_id','email','password_hash','enabled','created_at','updated_at']);if(is_string($client['email']))$clientEmails[$client['email']]=true;}
+                foreach($staff as $rawStaff){
+                    $member=self::account(self::record($rawStaff,['id','workshop_id','name','email','password_hash','enabled','created_at','updated_at']));
+                    if(!is_string($member['id'])||preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\z/D',$member['id'])!==1||$member['workshop_id']!==$wid||isset($primaryEmails[$member['email']])||isset($clientEmails[$member['email']]))self::fail();
+                    self::text($member['name'],80);if($member['name']===''||Domain::trim($member['name'])!==$member['name']||preg_match('/[\x00-\x1f\x7f-\x{009f}]/u',$member['name']))self::fail();
+                    self::integer($member['enabled'],1);self::integer($member['created_at']);self::integer($member['updated_at']);self::insert($db,'rp_staff_admins',$member);$summary['staffAdmins']++;
                 }
                 foreach(self::list($entry['clientAccounts']??null)as$rawAccount){
                     $account=self::account(self::record($rawAccount,['client_id','email','password_hash','enabled','created_at','updated_at']));

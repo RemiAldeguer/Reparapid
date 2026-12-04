@@ -5,16 +5,8 @@ import {guideCatalog, guideCollections, guideManifest, GUIDE_ORIGIN} from '../sr
 import {legacyPages} from '../src/legacy-site-manifest.mjs';
 import {resolvePublicSiteOrigin} from '../src/public-site-origin.mjs';
 
-const services = [
-  ['/a-propos/', 'L’atelier Maxxi Games', 'Présentation de l’atelier et coordonnées du magasin au Kremlin-Bicêtre.'],
-  ['/consoles/', 'Réparation de consoles', 'Familles de consoles et prise en charge.'],
-  ['/accueil/smartphones/', 'Smartphones', 'Informations sur la prise en charge des smartphones.'],
-  ['/tablettes/', 'Tablettes', 'Informations sur la prise en charge des tablettes.'],
-  ['/consoles/nintendo/', 'Consoles Nintendo', 'Informations de réparation pour les consoles Nintendo.'],
-  ['/consoles/sony/', 'Consoles PlayStation', 'Informations de réparation pour les consoles Sony.'],
-  ['/consoles/microsoft/', 'Consoles Xbox', 'Informations de réparation pour les consoles Microsoft.'],
-  ['/consoles/contact-consoles-retro/', 'Consoles rétro', 'Informations de réparation pour les consoles anciennes.'],
-];
+import {discoveryServices as services} from '../src/geo-discovery-manifest.mjs';
+
 const guideLabel = slug => slug.replaceAll('-', ' ').replace(/\b(ps[1-5]|psp|gba|nes|hdmi|usb|oled)\b/g, value => value.toUpperCase())
   .replace(/\biphone\b/g, 'iPhone').replace(/\bxbox\b/g, 'Xbox').replace(/\bswitch\b/g, 'Switch');
 

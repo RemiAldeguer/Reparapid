@@ -5,13 +5,14 @@ import {NOTIFICATION_SCHEMA} from '../server/repair-notifications.mjs';
 import {notificationConfiguration, deliverNotifications, notificationStatus} from '../server/notification-delivery.mjs';
 import {nodeNotificationRepository, insertNotificationsSQL} from '../server/notification-storage.mjs';
 import {notificationAdminRequest} from '../server/notification-admin.mjs';
+import {STAFF_SCHEMA} from '../server/staff-admins.mjs';
 
 const env = {RESEND_API_KEY: 'synthetic-secret-for-tests', MAIL_FROM: 'La Clinique Rétro <reparations@clinic.example>', MAIL_REPLY_TO: 'atelier@example.invalid', MAIL_PORTAL_ORIGIN: 'https://clinic.example'};
 const config = notificationConfiguration(env);
 const start = Date.UTC(2026, 9, 6, 10);
 
 function fixture(t, count = 1) {
-  const db = new DatabaseSync(':memory:'); db.exec(NOTIFICATION_SCHEMA); t.after(() => db.close());
+  const db = new DatabaseSync(':memory:'); db.exec(NOTIFICATION_SCHEMA); db.exec(STAFF_SCHEMA); t.after(() => db.close());
   db.exec('CREATE TABLE workshop(id INTEGER PRIMARY KEY,revision INTEGER NOT NULL); INSERT INTO workshop VALUES(1,7);');
   const repo = {
     async run(sql, parameters = []) {return {changes: Number(db.prepare(sql).run(...parameters).changes)};},

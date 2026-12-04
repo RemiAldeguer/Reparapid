@@ -142,7 +142,7 @@ function validateReview(input) {
 // Provisioning statements must use approval.guard: the unique review token
 // prevents a losing concurrent approval from creating a second workspace.
 export async function reviewRegistrationRequest(repo, id, input, {now = Date.now,
-  uuid = () => crypto.randomUUID(), reviewer, guard, approvalStatements} = {}) {
+  uuid = () => crypto.randomUUID(), reviewer, guard, approvalStatements, approvalConflict} = {}) {
   if (typeof id !== 'string' || !uuidPattern.test(id)) throw new RegistrationError(400, 'Demande invalide.');
   const review = validateReview(input);
   const reviewerName = text(reviewer, {label: 'Le responsable de la revue', minimum: 1, maximum: 254});
@@ -158,6 +158,7 @@ export async function reviewRegistrationRequest(repo, id, input, {now = Date.now
   if (review.status === 'approved' && typeof approvalStatements !== 'function') {
     throw new RegistrationError(503, 'La création des ateliers doit être configurée avant de valider les inscriptions.');
   }
+  const conflict=review.status==='approved'&&approvalConflict?approvalConflict(row):null;
   const at = timestamp(now), reviewToken = identifier(uuid);
   const approval = {at, reviewToken, guard: {
     sql: "EXISTS(SELECT 1 FROM registration_requests WHERE id=? AND status='approved' AND review_token=?)",
@@ -165,8 +166,8 @@ export async function reviewRegistrationRequest(repo, id, input, {now = Date.now
   }};
   const statements = [{sql: `UPDATE registration_requests SET status=?,password_hash=NULL,
       updated_at=?,reviewed_at=?,reviewed_by=?,review_note=?,review_token=?
-    WHERE id=? AND status='pending'${guard ? ` AND (${guard.sql})` : ''}`,
-    values: [review.status, at, at, reviewerName, review.note, reviewToken, id, ...(guard?.values || [])]}];
+    WHERE id=? AND status='pending'${guard ? ` AND (${guard.sql})` : ''}${conflict?` AND NOT (${conflict.sql})`:''}`,
+    values: [review.status, at, at, reviewerName, review.note, reviewToken, id, ...(guard?.values || []),...(conflict?.values||[])]}];
   if (review.status === 'approved') {
     const provision = await approvalStatements(row, approval);
     if (!Array.isArray(provision) || !provision.length || provision.some(item =>
@@ -179,6 +180,7 @@ export async function reviewRegistrationRequest(repo, id, input, {now = Date.now
   const current = await repo.first('SELECT * FROM registration_requests WHERE id=?', [id]);
   if (!current) throw new RegistrationError(404, 'Demande introuvable.');
   if (!result[0]?.changes && current.status === 'pending') {
+    if(conflict&&(!guard||await repo.first(`SELECT 1 WHERE (${guard.sql})`,guard.values||[]))&&await repo.first(`SELECT 1 WHERE (${conflict.sql})`,conflict.values||[]))throw new RegistrationError(409,'Cette adresse possède déjà un compte.');
     throw new RegistrationError(401, 'Votre session a expiré. Reconnectez-vous.');
   }
   if (current.status !== review.status) throw new RegistrationError(409, 'Cette demande a déjà été traitée.');

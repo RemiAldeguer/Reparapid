@@ -24,6 +24,19 @@ Sur la cible PRO recettée, le filtre ModSecurity mutualisé refuse les requête
 
 Le chargement de l’application **ne crée ni table ni compte**. Le schéma et l’import des données exigent une cible contrôlée et une sauvegarde préalable. `release-files.json` contient les empreintes des fichiers du paquet ; il ne remplace pas la sauvegarde des données. Recréer le paquet après une modification de source.
 
+## Ajout des administrateurs du magasin
+
+Une base déjà en service reçoit uniquement les deux tables `rp_staff_admins` et `rp_staff_sessions`. Construire et vérifier une nouvelle release, sauvegarder la base hors du Web puis lancer son script avec la configuration privée courante :
+
+```sh
+php /chemin/nouvelle-release/app/bin/migrate-staff-admins.php --config /chemin/config.php
+php /chemin/nouvelle-release/app/bin/migrate-staff-admins.php --config /chemin/config.php --apply
+```
+
+La première commande inspecte sans modifier ; `--apply` crée seulement les tables manquantes sous un verrou de migration. La vérification contrôle colonnes, index, clés étrangères et contraintes, ainsi que l’empreinte des tables historiques avant/après. Le principal, son mot de passe et ses sessions sont conservés. Une écriture concurrente légitime peut faire échouer cette dernière comparaison : contrôler l’état avant toute reprise. Les deux créations DDL MySQL se valident individuellement ; une interruption partielle se reprend sans suppression. L’HTTP ne crée aucune table.
+
+Après contrôle du schéma, basculer le relais vers la release en conservant la configuration et les sauvegardes privées. Un retour à l’ancien code laisse les tables additives en place. Il ne faut pas revenir sans examen après création de membres : l’ancienne version ne reconnaît ni leurs sessions ni la réservation de leur adresse.
+
 ## Connexion MySQL chiffrée
 
 L’application, le CRON et l’import de snapshot utilisent la même connexion PDO. Le mode privé `database.tlsMode` vaut **`verify-full` par défaut** : hors boucle locale, `database.tlsCaFile` est obligatoire et le nom `host` doit correspondre au certificat serveur. Fournir une CA officiellement authentifiée auprès de l’hébergeur, sans considérer un certificat récupéré sur la connexion comme une preuve de confiance. Le chemin PEM doit être absolu, canonique, hors de `public/`, lisible, sans lien symbolique ni droit d’écriture pour le groupe ou les autres utilisateurs.

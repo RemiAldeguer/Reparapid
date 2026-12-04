@@ -1,4 +1,4 @@
-export type Admin = { email: string; role: 'admin' | 'super_admin'; workshopId: string | null };
+export type Admin = { email: string; role: 'admin' | 'super_admin'; workshopId: string | null; canManageAdmins?: boolean };
 export type Session = { user: Admin; csrfToken: string; expiresAt: number };
 let csrf = '';
 let sessionGeneration = 0;

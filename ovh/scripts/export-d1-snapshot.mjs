@@ -3,11 +3,12 @@ import {readFile,stat,mkdir,realpath,open} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {validateStore,emptyStore} from '../../src/domain.ts';
+import {email} from '../../server/security.mjs';
 
 const MAX_FILE_BYTES=256*1024*1024,MAX_SNAPSHOT_BYTES=64*1024*1024;
 const MAX_STORE_BYTES=20*1024*1024;
 const scopedTables=new Set(['admin','workshop','workshop_chunks','client_accounts','sessions','client_sessions','limits','notification_settings','notification_preferences','repair_notifications']);
-const globalTables=new Set(['d1_migrations','registration_requests','saas_workshops','saas_session_index']);
+const globalTables=new Set(['d1_migrations','registration_requests','saas_workshops','saas_session_index','staff_admins','staff_sessions']);
 const hashPattern=/^scrypt\$(?:32768\$8\$3|131072\$8\$1)\$[0-9a-f]{32}\$[0-9a-f]{128}$/;
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const tenantTable=/^tenant_([0-9a-f]{32})_([a-z_]+)$/;
@@ -71,6 +72,14 @@ function account(row){
   if(!row||typeof row.email!=='string'||row.email.length>254||!exact(/^[^\s@]+@[^\s@]+\.[^\s@]+$/,row.email)||!exact(hashPattern,row.password_hash))fail();
   return row;
 }
+function staffAccount(row,workshopIds){
+  const keys=['id','workshop_id','name','email','password_hash','enabled','created_at','updated_at'];
+  if(!row||Object.keys(row).length!==keys.length||keys.some(key=>!Object.hasOwn(row,key))
+    ||!exact(uuid,row.id)||!workshopIds.has(row.workshop_id)||email(row.email)!==row.email
+    ||typeof row.name!=='string'||row.name!==row.name.trim()||!row.name||row.name.length>80||/[\x00-\x1f\x7f-\x9f]/.test(row.name)
+    ||![0,1].includes(row.enabled))fail();
+  account(row);safeInteger(row.created_at);safeInteger(row.updated_at);return row;
+}
 
 /** Reads only the explicit input. No current production configuration is consulted. */
 export async function createD1Snapshot(input,{now=Date.now()}={}){
@@ -94,6 +103,9 @@ export async function createD1Snapshot(input,{now=Date.now()}={}){
     const metadata=rows('saas_workshops',' ORDER BY id');
     if(metadata.some(row=>!exact(uuid,row.id)))fail();
     const ids=new Set(metadata.map(row=>row.id));
+    const workshopKeys=new Set(['root',...ids]);
+    const staff=rows('staff_admins',' ORDER BY created_at,id').map(row=>staffAccount(row,workshopKeys));
+    if(new Set(staff.map(row=>row.id)).size!==staff.length||new Set(staff.map(row=>row.email)).size!==staff.length)fail();
     for(const name of tables){
       const parsed=tenantTable.exec(name);if(parsed&&!ids.has(identifier(parsed[1]))&&rows(name).length)fail();
     }
@@ -114,11 +126,14 @@ export async function createD1Snapshot(input,{now=Date.now()}={}){
       const store=validateStore(raw);if(store.revision!==row.revision)fail();
       const admins=rows(name('admin'));if(admins.length>1)fail();
       const admin=admins[0]?account(admins[0]):null;if(admin&&(admin.id!==1||admin.role!=='admin'))fail();
+      const staffAdmins=staff.filter(row=>row.workshop_id===wid);
+      if(staffAdmins.length>20||staffAdmins.length&&!admin)fail();
       const clientAccounts=rows(name('client_accounts'),' ORDER BY client_id').map(row=>{
         account(row);safeInteger(row.created_at);safeInteger(row.updated_at);
         if(![0,1].includes(row.enabled)||typeof row.client_id!=='string'||row.enabled&&!store.clients.some(client=>client.id===row.client_id))fail();
         return row;
       });
+      if(staffAdmins.some(staff=>clientAccounts.some(client=>client.email===staff.email)))fail();
       const settings=rows(name('notification_settings')),preferences=rows(name('notification_preferences'));
       if(settings.length>1||preferences.length>1||settings[0]&&![0,1].includes(settings[0].enabled))fail();
       const notifications=rows(name('repair_notifications'),' ORDER BY created_at,id').map(row=>{
@@ -127,13 +142,15 @@ export async function createD1Snapshot(input,{now=Date.now()}={}){
         if(row.sent_at!==null)safeInteger(row.sent_at);
         return {...row,claim_token:'',lease_until:0};
       });
-      workshops.push({workshopId:wid,store,admin,clientAccounts,
+      workshops.push({workshopId:wid,store,admin,staffAdmins,clientAccounts,
         notificationSettings:settings[0]?{enabled:settings[0].enabled}:null,
         notificationPreferences:preferences[0]?{payload:preferences[0].payload}:null,notifications});
     }
+    const principalEmails=new Set(workshops.filter(row=>row.admin).map(row=>row.admin.email));
+    if(staff.some(row=>principalEmails.has(row.email)))fail();
     const registrationRequests=rows('registration_requests',' ORDER BY id');
     for(const row of registrationRequests){if(row.status==='pending')account(row);}
-    return {format:'reparapid-ovh-snapshot',version:1,exportedAt:now,workshops,registrationRequests,saasWorkshops:metadata};
+    return {format:'reparapid-ovh-snapshot',version:2,exportedAt:now,workshops,registrationRequests,saasWorkshops:metadata};
   }finally{db.close();}
 }
 

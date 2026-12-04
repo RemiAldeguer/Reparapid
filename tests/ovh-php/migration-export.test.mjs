@@ -15,10 +15,56 @@ const {filename,sqlFile}=migrationFixture(directory);
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const cli=(input,output)=>spawnSync(process.execPath,['--experimental-strip-types',path.join(root,'ovh/scripts/export-d1-snapshot.mjs'),'--input',input,'--output',output],{encoding:'utf8'});
 
+const staffId='11111111-1111-4111-8111-111111111111';
+const tenantStaffId='22222222-2222-4222-8222-222222222222';
+const staffSchema=`CREATE TABLE staff_admins(id TEXT PRIMARY KEY,workshop_id TEXT NOT NULL,name TEXT NOT NULL,email TEXT NOT NULL UNIQUE,password_hash TEXT NOT NULL,enabled INTEGER NOT NULL,created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL);
+CREATE TABLE staff_sessions(token_hash TEXT PRIMARY KEY,workshop_id TEXT NOT NULL,staff_id TEXT NOT NULL,csrf TEXT NOT NULL,expires_at INTEGER NOT NULL,seen_at INTEGER NOT NULL);`;
+async function staffFixture(label,alter){
+  const file=path.join(directory,'staff-'+label+'.sqlite');await copyFile(filename,file);
+  const db=new DatabaseSync(file);
+  try{
+    db.exec(staffSchema);
+    const encoded=db.prepare('SELECT password_hash FROM admin WHERE id=1').get().password_hash;
+    for(const [id,wid,address,enabled]of[[staffId,'root','staff-root@example.invalid',1],[tenantStaffId,tenantId,'staff-tenant@example.invalid',0]]){
+      db.prepare('INSERT INTO staff_admins VALUES(?,?,?,?,?,?,?,?)').run(id,wid,"Équipe fictive d’atelier 🎮",address,encoded,enabled,100,200);
+      db.prepare('INSERT INTO staff_sessions VALUES(?,?,?,?,?,?)').run('old-staff-session-'+id,wid,id,'old-staff-csrf',9999999999999,100);
+    }
+    alter?.(db);
+  }finally{db.close();}
+  return file;
+}
+
+test('new snapshots retain global staff accounts by workshop without exporting staff sessions',async()=>{
+  const source=await staffFixture('valid'),before=sha(await readFile(source));
+  const snapshot=await createD1Snapshot(source,{now:1800000000000});
+  assert.equal(snapshot.version,2);
+  assert.deepEqual(snapshot.workshops.map(w=>w.staffAdmins.map(a=>[a.id,a.workshop_id,a.enabled])),[[[staffId,'root',1]],[[tenantStaffId,tenantId,0]]]);
+  assert.ok(snapshot.workshops.every(w=>w.staffAdmins[0].password_hash===w.admin.password_hash));
+  assert.ok(!JSON.stringify(snapshot).includes('old-staff-session'));
+  assert.ok(!JSON.stringify(snapshot).includes('old-staff-csrf'));
+  assert.equal(sha(await readFile(source)),before);
+});
+test('legacy sources without staff tables export explicit empty staff collections',async()=>{
+  const snapshot=await createD1Snapshot(filename);
+  assert.equal(snapshot.version,2);
+  assert.ok(snapshot.workshops.every(w=>Array.isArray(w.staffAdmins)&&w.staffAdmins.length===0));
+});
+test('staff migration rejects orphan workshops, owner email collisions and malformed names',async()=>{
+  for(const [label,sql,values]of[
+    ['orphan','UPDATE staff_admins SET workshop_id=? WHERE id=?',['bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',staffId]],
+    ['owner-email','UPDATE staff_admins SET email=? WHERE id=?',['admin-7@example.invalid',staffId]],
+    ['name','UPDATE staff_admins SET name=? WHERE id=?',['\n',staffId]],
+    ['enabled','UPDATE staff_admins SET enabled=? WHERE id=?',[2,staffId]],
+  ]){
+    const file=await staffFixture(label,db=>db.prepare(sql).run(...values));
+    await assert.rejects(createD1Snapshot(file));
+  }
+});
+
 test('SQLite and SQL snapshots preserve every workshop/account/outbox while dropping old sessions and claims',async()=>{
   const before=sha(await readFile(filename));
   const sqlite=await createD1Snapshot(filename,{now:1800000000000}),sql=await createD1Snapshot(sqlFile,{now:1800000000000});
-  assert.deepEqual(sql,sqlite);assert.equal(sql.format,'reparapid-ovh-snapshot');assert.equal(sql.version,1);
+  assert.deepEqual(sql,sqlite);assert.equal(sql.format,'reparapid-ovh-snapshot');assert.equal(sql.version,2);
   assert.deepEqual(sql.workshops.map(w=>w.workshopId),['root',tenantId]);
   assert.deepEqual(sql.workshops.map(w=>w.store.revision),[7,11]);
   assert.deepEqual(sql.registrationRequests.map(r=>r.status),['pending','rejected']);

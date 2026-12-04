@@ -6,6 +6,22 @@ Validation initiale de l’import le **12 octobre 2026**, avec Node **24.19.0** 
 
 Documentation mise à jour le **4 décembre 2026** ; les résultats ci-dessous restent rattachés à leur date de vérification. Pour la reprise détaillée, lire [CONTEXTE_PROJET.md](CONTEXTE_PROJET.md).
 
+## Administrateurs du magasin — 4 décembre 2026
+
+La gestion privée des comptes supplémentaires est implémentée dans les trois backends, avec sessions distinctes du principal, réauthentification, révocation ciblée et contrôles atomiques. La première recette complète passe **845 tests (770 Node + 75 Worker)** et **24 suites PHP/MySQL**, sans échec ni test ignoré. Les cas couvrent notamment les collisions d’adresses, la limite de comptes, les gardes concurrentes après hachage/réception du corps, les sessions révoquées, la séparation entre principal/membre et entre ateliers. Les fixtures historiques de notifications déclarent désormais le schéma utilisé ; aucune assertion n’est retirée pour obtenir ce résultat.
+
+La migration PHP est testée en lecture seule, application additive, reprise partielle, idempotence et refus d’un schéma divergent. Les hachages et sessions historiques restent inchangés. L’export/import D1 version 2 préserve les membres sans leurs sessions, accepte les anciens instantanés et rejette les incohérences avec rollback. L’ancien transfert SQLite vers D1 refuse les bases contenant des membres pour éviter leur perte.
+
+Recette CUA locale sur données fictives : principal protégé et liste d’équipe, création affichée sans saisie de nouvel accès, désactivation puis réactivation d’un membre avec confirmation du principal, champs secrets effacés après réponse, panneau absent chez le membre, accès à son propre compte conservé. À 1280 et 390 px, les dialogues restent lisibles et le document ne déborde pas ; aucune erreur console ni balise tierce. Déconnexion finale et fermeture de l’onglet de recette vérifiées. Aucun membre réel créé en production.
+
+## Dashboard SEO & marketing — 4 décembre 2026
+
+La suite complète finale passe **858 tests (783 Node/domaine/API + 75 Worker)** et **25 suites PHP/MySQL**, sans échec ni test ignoré. Les ajouts vérifient les cohortes de demandes sur 30/90 jours, les bornes UTC, les dossiers manuels exclus, les dates invalides/futures, les modèles manquants et la distinction entre zéro et absence de dénominateur. Les rendus différencient les demandes réelles, la couverture du catalogue et les rapports externes, sans client réel, script tiers, iframe ou trafic simulé.
+
+Les API des trois serveurs autorisent le principal et les membres root, refusent les clients/anonymes et autres ateliers avant lecture, n’acceptent aucune mutation ou paramètre de recherche, et ne prolongent pas l’inactivité sur ce GET. Le snapshot reprend les identifiants publics du même environnement que les balises, les compteurs des catalogues et les liens canoniques ; champs étrangers, incohérences, document manquant/trop grand et origines divergentes sont refusés. Une preuve croisée lit via PHP le JSON d’un vrai paquet généré par JavaScript et contrôlé par son manifeste SHA-256. L’exception HTTP reste limitée à la recette locale explicite ; les origines HTTPS de production restent comparées strictement.
+
+La relecture indépendante de ces deux évolutions n’identifie aucun blocage restant. Les tests emploient uniquement des bases temporaires et des identités fictives ; le serveur MySQL de recette et ses données sont nettoyés. Aucun fournisseur Analytics/Clarity/Resend réel n’est appelé par ces tests. La présence d’une balise dans un build ne démontre ni sa réception ni l’indexation Google.
+
 ## SEO/GEO et services externes — publication vérifiée le 4 décembre 2026
 
 Les nouvelles sources pré-rendent le véritable accueil sans API ni contenu caché réservé aux robots, avec métadonnées canoniques et identité de l’atelier partagée avec les articles et pages historiques. Les formulaires statiques sont désactivés avant JavaScript pour empêcher un repli natif transmettant des données personnelles dans l’URL. Les liens directs de téléphone/e-mail restent utilisables. `llms.txt` ne contient que 132 liens publics canoniques ; son origine, ses chemins, ses secrets et ses liens symboliques sont contrôlés. Les dates de publication des guides sont préservées. Seule la politique de cookies est révisée au 4 décembre pour refléter OVH et la redirection Cloudflare.
