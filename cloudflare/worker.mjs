@@ -13,12 +13,14 @@ import { repairNotifications, notificationStoreView } from '../server/repair-not
 import { notificationConfiguration, deliverNotifications } from '../server/notification-delivery.mjs';
 import { d1NotificationRepository } from '../server/notification-storage.mjs';
 import { notificationAdminRequest, NotificationError } from '../server/notification-admin.mjs';
+import {MarketingSummaryError,readMarketingSummary,MARKETING_HTML_MAX_BYTES} from '../server/marketing-summary.mjs';
 import { responseSecurityHeaders } from '../server/response-security.mjs';
 import { publicAsset, publicPageRedirect } from '../server/public-assets.mjs';
 
 import {REGISTRATION_BODY_LIMIT, RegistrationError, validateRegistrationRequest, submitRegistrationRequest, listRegistrationRequests, reviewRegistrationRequest} from '../server/registration-requests.mjs';
 import {scopedDatabase, provisioningStatements, workshopId as validateWorkshopId} from '../server/workshop-scope.mjs';
 
+import {StaffAdminError,staffSessionSQL,isPrincipal,workshopKey,staffAdminRequest,adminGuardSQL,adminGuardValues} from '../server/staff-admins.mjs';
 const HOUR = 3600000;
 const proposalActions = {publishRepairProposal, decideRepairProposal, declareRepairReturnTransfer,
   confirmRepairReturnPayment, dispatchRepairReturn, completeRepairBuyback, chooseRepairDelivery, completeRepairDelivery, validateRepairDeliveryInput};
@@ -115,8 +117,10 @@ async function withHash(fn) {
 }
 
 const userView = (row, workshopId) => ({
-  user: { email: row.email, role: workshopId ? 'admin' : 'super_admin', workshopId }, csrfToken: row.csrf, expiresAt: row.expires_at,
+  user: { email: row.email, role: !workshopId && isPrincipal(row) ? 'super_admin' : 'admin', workshopId, canManageAdmins:isPrincipal(row) }, csrfToken: row.csrf, expiresAt: row.expires_at,
 });
+
+const isMigrationReadOnly = env => env.MIGRATION_READ_ONLY === true || env.MIGRATION_READ_ONLY === 'true';
 
 async function handle(request, env, headers, url, secure, configured, context) {
   const pathname = url.pathname;
@@ -139,7 +143,7 @@ async function handle(request, env, headers, url, secure, configured, context) {
     });
   }
 
-  if (pathname === '/api/public/registrations' && request.method === 'POST' && env.WORKSHOP_REGISTRATION_ENABLED !== 'true') {
+  if (pathname === '/api/public/registrations' && request.method === 'POST' && env.WORKSHOP_REGISTRATION_ENABLED !== 'true' && !isMigrationReadOnly(env)) {
     throw new HttpError(404, 'Route introuvable.');
   }
   if (request.headers.get('Sec-Fetch-Site') === 'cross-site') {
@@ -150,6 +154,10 @@ async function handle(request, env, headers, url, secure, configured, context) {
   const origin = request.headers.get('Origin');
   if (mutation && (origin !== url.origin || (configured && origin !== configured))) {
     throw new HttpError(403, 'Origine non autorisée.');
+  }
+  if (mutation && isMigrationReadOnly(env)) {
+    headers.set('Retry-After', '60');
+    throw new HttpError(503, 'Le site est en cours de migration. Réessayez dans quelques instants.');
   }
   if (!env.DB) throw new HttpError(503, 'Service indisponible.');
   const platformDB = env.DB;
@@ -166,14 +174,15 @@ async function handle(request, env, headers, url, secure, configured, context) {
     await globalThrottle('signup-global', 30, HOUR);
     const body = await readJSON(request, REGISTRATION_BODY_LIMIT), input = validateRegistrationRequest(body);
     await globalThrottle('signup-email:' + await digest(input.email), 3, HOUR);
-    const reserved = await platformDB.prepare('SELECT 1 FROM admin WHERE email=? UNION ALL SELECT 1 FROM saas_workshops WHERE email=?').bind(input.email, input.email).first();
+    const reserved = await platformDB.prepare('SELECT 1 FROM admin WHERE email=? UNION ALL SELECT 1 FROM saas_workshops WHERE email=? UNION ALL SELECT 1 FROM staff_admins WHERE email=?').bind(input.email, input.email,input.email).first();
     if (reserved) {await withHash(() => hashPassword(input.password)); return json(headers, 202, {accepted: true});}
     return json(headers, 202, await submitRegistrationRequest(d1NotificationRepository(platformDB), body, {hashPassword: value => withHash(() => hashPassword(value))}));
   }
   if (pathname === '/api/auth/login' && request.method === 'POST') {
     await globalThrottle('saas-login-global', 60, 60000);
     parsedBody = await readJSON(request, 4096);
-    workshopId = (await platformDB.prepare('SELECT id FROM saas_workshops WHERE email=?').bind(email(parsedBody.email)).first())?.id || null;
+    workshopId=(await platformDB.prepare('SELECT workshop_id FROM staff_admins WHERE email=?').bind(email(parsedBody.email)).first())?.workshop_id;
+    if(workshopId==='root')workshopId=null;else if(!workshopId)workshopId=(await platformDB.prepare('SELECT id FROM saas_workshops WHERE email=?').bind(email(parsedBody.email)).first())?.id||null;
   } else if (pathname === '/api/client/auth/login' && request.method === 'POST') {
     parsedBody = await readJSON(request, 4096);
     if (parsedBody.workshopId != null) {
@@ -184,7 +193,9 @@ async function handle(request, env, headers, url, secure, configured, context) {
     const kind = pathname.startsWith('/api/client/') ? 'client' : 'admin', name = kind === 'client' ? portalCookieName : adminCookieName;
     const candidates = (request.headers.get('Cookie') || '').split(';').map(x => x.trim()).filter(x => x.startsWith(name + '='));
     if (candidates.length === 1 && /^[A-Za-z0-9_-]{43}$/.test(candidates[0].slice(name.length + 1))) {
-      workshopId = (await platformDB.prepare('SELECT workshop_id FROM saas_session_index WHERE token_hash=? AND kind=? AND expires_at>?').bind(await digest(candidates[0].slice(name.length + 1)), kind, Date.now()).first())?.workshop_id || null;
+      const key=await digest(candidates[0].slice(name.length+1));
+      workshopId=kind==='admin'?(await platformDB.prepare('SELECT workshop_id FROM staff_sessions WHERE token_hash=?').bind(key).first())?.workshop_id:null;
+      if(workshopId==='root')workshopId=null;else if(!workshopId)workshopId=(await platformDB.prepare('SELECT workshop_id FROM saas_session_index WHERE token_hash=? AND kind=? AND expires_at>?').bind(key,kind,Date.now()).first())?.workshop_id||null;
     }
   }
   if (pathname.startsWith('/api/client/') && pathname !== '/api/client/auth/login' && request.headers.get('X-Workshop-ID')) {
@@ -193,7 +204,7 @@ async function handle(request, env, headers, url, secure, configured, context) {
     if (declared !== workshopId) throw new HttpError(401, 'Connexion à cet atelier requise.');
   }
   if (workshopId) db = scopedDatabase(platformDB, workshopId, {kind: 'd1'});
-  await initWorkshop(db, {upgradeNotifications: !!workshopId});
+  if (!isMigrationReadOnly(env)) await initWorkshop(db, {upgradeNotifications: !!workshopId});
   const notificationRepo = d1NotificationRepository(db);
   const mailConfig = notificationConfiguration(env, {workshopId});
   const notificationView = store => notificationStoreView(store, {workshopId, publicIntakeSettings});
@@ -201,6 +212,7 @@ async function handle(request, env, headers, url, secure, configured, context) {
   const notificationsFor = (before, after, at) => mailConfig.configured
     ? repairNotifications(before, notificationView({...after, revision: before.revision + 1}), {origin: mailConfig.portalOrigin, workshopId, now: at}) : [];
   const dispatchNotifications = () => {
+    if (isMigrationReadOnly(env)) return;
     const task = deliverNotifications(notificationRepo, {config: mailConfig, readStore: readNotificationStore, limit: 2})
       .catch(error => console.error('Traitement des notifications interrompu.', error.name));
     if (context?.waitUntil) context.waitUntil(task);
@@ -224,16 +236,19 @@ async function handle(request, env, headers, url, secure, configured, context) {
     const value = candidates[0].slice(cookieName.length + 1);
     if (!/^[A-Za-z0-9_-]{43}$/.test(value)) throw new HttpError(401, 'Session invalide.');
     const key = await digest(value);
-    const row = await db.prepare(`SELECT s.*, a.email, a.role FROM sessions s
+    let row = await db.prepare(`SELECT s.*, a.email, a.role FROM sessions s
       JOIN admin a ON a.id = s.admin_id WHERE s.token_hash = ?`).bind(key).first();
+    if(!row){const staff=await platformDB.prepare(staffSessionSQL).bind(key,workshopKey(workshopId)).first();if(staff&&staff.enabled===1)row={...staff,role:'admin'};}
     const at = Date.now();
     if (!row || row.expires_at <= at || row.seen_at + IDLE_MS <= at) {
       await db.prepare('DELETE FROM sessions WHERE token_hash = ? AND (expires_at <= ? OR seen_at <= ?)')
         .bind(key, at, at - IDLE_MS).run();
+      await platformDB.prepare('DELETE FROM staff_sessions WHERE token_hash=? AND workshop_id=? AND (expires_at<=? OR seen_at<=? OR staff_id IN(SELECT id FROM staff_admins WHERE enabled=0))').bind(key,workshopKey(workshopId),at,at-IDLE_MS).run();
       throw new HttpError(401, 'Votre session a expiré. Reconnectez-vous.');
     }
     if (row.role !== 'admin') throw new HttpError(403, 'Accès administrateur requis.');
-    if (touch) {
+    if(touch&&row.staff_id){const changed=await platformDB.prepare('UPDATE staff_sessions SET seen_at=MAX(seen_at,?) WHERE token_hash=? AND workshop_id=? AND expires_at>? AND seen_at>? AND EXISTS(SELECT 1 FROM staff_admins a WHERE a.id=staff_sessions.staff_id AND a.workshop_id=staff_sessions.workshop_id AND a.enabled=1)').bind(at,key,workshopKey(workshopId),at,at-IDLE_MS).run();if(changed.meta?.changes!==1)throw new HttpError(401,'Votre session a expiré. Reconnectez-vous.');}
+    else if (touch) {
       const changed = await db.prepare(`UPDATE sessions SET seen_at = MAX(seen_at, ?)
         WHERE token_hash = ? AND expires_at > ? AND seen_at > ?
         AND EXISTS (SELECT 1 FROM admin WHERE admin.id = sessions.admin_id AND role = 'admin')`)
@@ -293,8 +308,8 @@ async function handle(request, env, headers, url, secure, configured, context) {
       const encoded = await withHash(() => hashPassword(input.password));
       const current = await readWorkshop(db), previousRevision = current.revision;
       const before = structuredClone(current);
-      const reserved = await db.prepare('SELECT 1 FROM client_accounts WHERE email=? UNION ALL SELECT 1 FROM admin WHERE email=? UNION ALL SELECT 1 FROM saas_workshops WHERE email=?')
-        .bind(input.customer.email, input.customer.email, input.customer.email).first();
+      const reserved = await db.prepare('SELECT 1 FROM client_accounts WHERE email=? UNION ALL SELECT 1 FROM admin WHERE email=? UNION ALL SELECT 1 FROM saas_workshops WHERE email=? UNION ALL SELECT 1 FROM staff_admins WHERE email=? AND workshop_id=?')
+        .bind(input.customer.email,input.customer.email,input.customer.email,input.customer.email,workshopKey(workshopId)).first();
       if (reserved) throw new HttpError(409, 'Cette adresse possède déjà un accès. Connectez-vous avec votre compte existant.');
       const client = createClient(current, input.customer);
       const {repair} = createPublicRepair(current, client.id, input.intake);
@@ -304,8 +319,8 @@ async function handle(request, env, headers, url, secure, configured, context) {
         notifications: notificationsFor(before, current, at),
         registration: {clientId: client.id, email: input.customer.email, passwordHash: encoded, csrf, expiresAt: expires}});
       if (!changed) {
-        const duplicate = await db.prepare('SELECT 1 FROM client_accounts WHERE email=? UNION ALL SELECT 1 FROM admin WHERE email=? UNION ALL SELECT 1 FROM saas_workshops WHERE email=?')
-          .bind(input.customer.email, input.customer.email, input.customer.email).first();
+        const duplicate = await db.prepare('SELECT 1 FROM client_accounts WHERE email=? UNION ALL SELECT 1 FROM admin WHERE email=? UNION ALL SELECT 1 FROM saas_workshops WHERE email=? UNION ALL SELECT 1 FROM staff_admins WHERE email=? AND workshop_id=?')
+          .bind(input.customer.email,input.customer.email,input.customer.email,input.customer.email,workshopKey(workshopId)).first();
         if (duplicate) throw new HttpError(409, 'Cette adresse possède déjà un accès. Connectez-vous avec votre compte existant.');
         throw new HttpError(409, 'L’atelier a changé. Réessayez votre demande.');
       }
@@ -326,6 +341,21 @@ async function handle(request, env, headers, url, secure, configured, context) {
     const address = email(body.email);
     const emailKey = 'email:' + await digest(address || 'invalid');
     await throttle(emailKey, 5, HOUR / 4);
+    const staff=await platformDB.prepare('SELECT * FROM staff_admins WHERE email=? AND workshop_id=?').bind(address,workshopKey(workshopId)).first();
+    if(staff){
+      const valid=await withHash(()=>verifyPassword(body.password,staff.enabled===1?staff.password_hash:undefined));
+      if(!valid||staff.enabled!==1)throw new HttpError(401,'Identifiants incorrects.');
+      const value=token(),csrf=token(),key=await digest(value),at=Date.now(),expires=at+SESSION_MS;
+      const results=await db.batch([
+        platformDB.prepare('INSERT INTO staff_sessions(token_hash,workshop_id,staff_id,csrf,expires_at,seen_at) SELECT ?,workshop_id,id,?,?,? FROM staff_admins WHERE id=? AND workshop_id=? AND enabled=1 AND password_hash=?').bind(key,csrf,expires,at,staff.id,workshopKey(workshopId),staff.password_hash),
+        db.prepare('DELETE FROM limits WHERE key=? AND EXISTS(SELECT 1 FROM staff_sessions WHERE token_hash=?)').bind(emailKey,key),
+        platformDB.prepare('DELETE FROM staff_sessions WHERE staff_id=? AND workshop_id=? AND (expires_at<=? OR seen_at<=?)').bind(staff.id,workshopKey(workshopId),at,at-IDLE_MS),
+        platformDB.prepare('DELETE FROM staff_sessions WHERE staff_id=? AND workshop_id=? AND token_hash NOT IN(SELECT token_hash FROM staff_sessions WHERE staff_id=? AND workshop_id=? ORDER BY (token_hash=?) DESC,seen_at DESC,token_hash DESC LIMIT 10)').bind(staff.id,workshopKey(workshopId),staff.id,workshopKey(workshopId),key),
+      ]);
+      if(results[0].meta?.changes!==1)throw new HttpError(401,'Identifiants incorrects.');
+      headers.set('Set-Cookie',cookie(value,Math.floor(SESSION_MS/1000)));
+      return json(headers,200,userView({...staff,staff_id:staff.id,csrf,expires_at:expires},workshopId));
+    }
     const admin = await db.prepare('SELECT * FROM admin WHERE id = 1').first();
     if (!admin) throw new HttpError(503, 'Le compte administrateur doit être initialisé sur le serveur.');
     const match = address === admin.email;
@@ -489,9 +519,33 @@ async function handle(request, env, headers, url, secure, configured, context) {
     }
     throw new HttpError(404, 'Route introuvable.');
   }
-  const auth = await session(!(request.method === 'GET' && ['/api/admin/notifications', '/api/admin/notifications/preview'].includes(pathname)));
+  const auth = await session(!(request.method === 'GET' && ['/api/admin/notifications', '/api/admin/notifications/preview', '/api/admin/marketing'].includes(pathname)));
   if (mutation && !equal(request.headers.get('X-CSRF-Token'), auth.csrf)) {
     throw new HttpError(403, 'Jeton de protection invalide. Rechargez la page.');
+  }
+  if (pathname === '/api/admin/marketing') {
+    if (workshopId) throw new HttpError(403, 'Le bilan du site est réservé à son atelier.');
+    if (request.method !== 'GET') throw new HttpError(405, 'Méthode non autorisée.');
+    if (url.search) throw new HttpError(400, 'Aucun paramètre de recherche n’est accepté.');
+    try {
+      if (!env.ASSETS) throw new MarketingSummaryError();
+      const assetURL = new URL(request.url); assetURL.pathname = '/index.html'; assetURL.search = ''; assetURL.hash = '';
+      const response = await env.ASSETS.fetch(new Request(assetURL, {method: 'GET'}));
+      if (response.status !== 200 || !response.body) throw new MarketingSummaryError();
+      const reader = response.body.getReader(), chunks = []; let size = 0;
+      try {
+        while (true) {
+          const {value, done} = await reader.read(); if (done) break;
+          size += value.byteLength;
+          if (size > MARKETING_HTML_MAX_BYTES) { await reader.cancel(); throw new MarketingSummaryError(); }
+          chunks.push(value);
+        }
+      } finally { reader.releaseLock(); }
+      const bytes = new Uint8Array(size); let offset = 0;
+      for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+      const siteOrigin = configured || url.origin;
+      return json(headers, 200, readMarketingSummary(new TextDecoder('utf-8', {fatal: true}).decode(bytes), siteOrigin.startsWith('https:') ? siteOrigin : undefined));
+    } catch { throw new MarketingSummaryError(); }
   }
   const proposalRoute = pathname.match(/^\/api\/admin\/repairs\/([^/]+)\/(proposal|delivery)$/);
   if (proposalRoute) {
@@ -508,7 +562,7 @@ async function handle(request, env, headers, url, secure, configured, context) {
     if ((isDelivery?applyAdminDelivery:applyAdminProposal)(current, repairId, input, proposalActions)) {
       validateStore(current);
       const at = Date.now();
-      const changed = await saveWorkshop(db, {expectedRevision: input.revision, data: current,
+      const changed = await saveWorkshop(db, {workshopId,expectedRevision: input.revision, data: current,
         tokenHash: fresh.token_hash, adminCsrf: fresh.csrf, now: at, idleMs: IDLE_MS,
         notifications: notificationsFor(before, current, at)});
       if (!changed) {
@@ -525,8 +579,10 @@ async function handle(request, env, headers, url, secure, configured, context) {
     if (!equal(request.headers.get('X-CSRF-Token'), auth.csrf)) throw new HttpError(403, 'Jeton de protection invalide. Rechargez la page.');
     return json(headers, 200, await readWorkshop(db));
   }
+  const staffResponse=await staffAdminRequest({pathname,method:request.method,repo:notificationRepo,platformRepo:d1NotificationRepository(platformDB),auth,workshopId,readJSON:max=>readJSON(request,max),withHash,hashPassword,verifyPassword,email,checkPassword,throttle,now:Date.now});
+  if(staffResponse)return json(headers,staffResponse.status,staffResponse.data);
   if (pathname.startsWith('/api/super-admin/')) {
-    if (workshopId) throw new HttpError(403, 'Accès super administrateur requis.');
+    if (workshopId || !isPrincipal(auth)) throw new HttpError(403, 'Accès super administrateur requis.');
     const repo = d1NotificationRepository(platformDB);
     if (pathname === '/api/super-admin/registrations' && request.method === 'GET') return json(headers, 200, await listRegistrationRequests(repo, url.searchParams.get('status') || 'all'));
     const review = pathname.match(/^\/api\/super-admin\/registrations\/([^/]+)\/review$/);
@@ -534,8 +590,9 @@ async function handle(request, env, headers, url, secure, configured, context) {
       const body = await readJSON(request, 4096), at = Date.now();
       const result = await reviewRegistrationRequest(repo, review[1], body, {reviewer: auth.email,
         guard: {sql: "EXISTS(SELECT 1 FROM sessions s JOIN admin a ON a.id=s.admin_id WHERE s.token_hash=? AND s.csrf=? AND s.expires_at>? AND s.seen_at>? AND a.role='admin')", values: [auth.token_hash, auth.csrf, at, at - IDLE_MS]},
+        approvalConflict: row=>({sql:'EXISTS(SELECT 1 FROM admin WHERE email=?) OR EXISTS(SELECT 1 FROM staff_admins WHERE email=?) OR EXISTS(SELECT 1 FROM saas_workshops WHERE email=?)',values:[row.email,row.email,row.email]}),
         approvalStatements: async (row, approval) => {
-          if (await platformDB.prepare('SELECT 1 FROM admin WHERE email=?').bind(row.email).first()) throw new HttpError(409, 'Cette adresse possède déjà un compte.');
+          if (await platformDB.prepare('SELECT 1 FROM admin WHERE email=? UNION ALL SELECT 1 FROM staff_admins WHERE email=?').bind(row.email,row.email).first()) throw new HttpError(409, 'Cette adresse possède déjà un compte.');
           const store = emptyStore(); store.settings.workshop = row.workshop_name; store.settings.owner = row.name.slice(0,80);
           return provisioningStatements(row, {...approval, store}, 'd1');
         },
@@ -545,14 +602,24 @@ async function handle(request, env, headers, url, secure, configured, context) {
     throw new HttpError(404, 'Route introuvable.');
   }
   if (pathname === '/api/auth/logout' && request.method === 'POST') {
-    await db.batch([db.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(auth.token_hash), db.prepare('DELETE FROM saas_session_index WHERE token_hash=?').bind(auth.token_hash)]);
+    await db.batch([auth.staff_id?platformDB.prepare('DELETE FROM staff_sessions WHERE token_hash=? AND workshop_id=?').bind(auth.token_hash,workshopKey(workshopId)):db.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(auth.token_hash),db.prepare('DELETE FROM saas_session_index WHERE token_hash=?').bind(auth.token_hash)]);
     headers.set('Set-Cookie', cookie('', 0));
     return json(headers, 200, { ok: true });
   }
   if (pathname === '/api/auth/password' && request.method === 'POST') {
-    await throttle('password:' + auth.admin_id, 5, HOUR / 4);
+    await throttle('password:' + (auth.staff_id||auth.admin_id), 5, HOUR / 4);
     const body = await readJSON(request, 4096);
     try { checkPassword(body.newPassword); } catch (error) { throw new HttpError(400, error.message); }
+    if(auth.staff_id){
+      const staff=await platformDB.prepare('SELECT password_hash FROM staff_admins WHERE id=? AND workshop_id=? AND enabled=1').bind(auth.staff_id,workshopKey(workshopId)).first();
+      if(!staff)throw new HttpError(401,'Connexion administrateur requise.');
+      const encoded=await withHash(async()=>{if(!await verifyPassword(body.currentPassword,staff.password_hash))throw new HttpError(400,'Mot de passe actuel incorrect.');return hashPassword(body.newPassword);});
+      const at=Date.now();const results=await platformDB.batch([
+        platformDB.prepare('UPDATE staff_admins SET password_hash=?,updated_at=? WHERE id=? AND workshop_id=? AND enabled=1 AND password_hash=? AND EXISTS(SELECT 1 FROM staff_sessions s WHERE s.token_hash=? AND s.staff_id=staff_admins.id AND s.workshop_id=staff_admins.workshop_id AND s.csrf=? AND s.expires_at>? AND s.seen_at>?)').bind(encoded,at,auth.staff_id,workshopKey(workshopId),staff.password_hash,auth.token_hash,auth.csrf,at,at-IDLE_MS),
+        platformDB.prepare('DELETE FROM staff_sessions WHERE staff_id=? AND workshop_id=? AND EXISTS(SELECT 1 FROM staff_admins WHERE id=? AND workshop_id=? AND password_hash=?)').bind(auth.staff_id,workshopKey(workshopId),auth.staff_id,workshopKey(workshopId),encoded),
+      ]);if(results[0].meta?.changes!==1){await session(false);throw new HttpError(409,'Le compte a changé. Reconnectez-vous.');}
+      headers.set('Set-Cookie',cookie('',0));return json(headers,200,{ok:true});
+    }
     const admin = await db.prepare("SELECT password_hash FROM admin WHERE id = 1 AND role = 'admin'").first();
     if (!admin) throw new HttpError(409, 'Le compte a changé. Reconnectez-vous.');
     const encoded = await withHash(async () => {
@@ -587,15 +654,14 @@ async function handle(request, env, headers, url, secure, configured, context) {
     if (request.method === 'GET') {
       return json(headers, 200, { access: clientAccess(await db.prepare('SELECT * FROM client_accounts WHERE client_id=?').bind(clientId).first()) });
     }
-    const authGuard = `EXISTS (SELECT 1 FROM sessions s JOIN admin a ON a.id=s.admin_id
-      WHERE s.token_hash=? AND s.csrf=? AND s.expires_at>? AND s.seen_at>? AND a.role='admin')
-      AND EXISTS (SELECT 1 FROM workshop WHERE id=1 AND revision=?)`;
+    const authGuard = `${adminGuardSQL(true)} AND EXISTS(SELECT 1 FROM workshop WHERE id=1 AND revision=?)`;
     if (request.method === 'POST') {
-      await throttle('client-access:' + auth.admin_id, 30, HOUR / 4);
+      await throttle('client-access:' + (auth.staff_id||auth.admin_id), 30, HOUR / 4);
       const body = parsedBody || await readJSON(request, 4096), address = email(body.email);
       if (!address) throw new HttpError(400, 'Adresse e-mail invalide.');
       const admin = await db.prepare('SELECT email FROM admin WHERE id=1').first();
       if (address === admin?.email) throw new HttpError(400, 'L’adresse administrateur ne peut pas servir d’accès client.');
+      if(await platformDB.prepare('SELECT 1 FROM staff_admins WHERE email=? AND workshop_id=?').bind(address,workshopKey(workshopId)).first())throw new HttpError(400,'Adresse administrateur réservée.');
       const duplicate = await db.prepare('SELECT client_id FROM client_accounts WHERE email=? AND client_id!=?').bind(address, clientId).first();
       if (duplicate) throw new HttpError(409, 'Cette adresse possède déjà un accès client.');
       try { checkPassword(body.password); } catch (error) { throw new HttpError(400, error.message); }
@@ -605,9 +671,10 @@ async function handle(request, env, headers, url, secure, configured, context) {
         results = await db.batch([
           db.prepare(`INSERT INTO client_accounts(client_id,email,password_hash,enabled,created_at,updated_at)
             SELECT ?,?,?,1,?,? WHERE ${authGuard} AND NOT EXISTS (SELECT 1 FROM admin WHERE email=?)
+          AND NOT EXISTS(SELECT 1 FROM staff_admins WHERE email=? AND workshop_id=?)
             ON CONFLICT(client_id) DO UPDATE SET email=excluded.email,password_hash=excluded.password_hash,
               enabled=1,updated_at=excluded.updated_at`)
-            .bind(clientId, address, encoded, at, at, auth.token_hash, auth.csrf, at, at - IDLE_MS, store.revision, address),
+            .bind(clientId, address, encoded, at, at, ...adminGuardValues(auth.token_hash,at,IDLE_MS,workshopId,auth.csrf),store.revision,address,address,workshopKey(workshopId)),
           db.prepare(`DELETE FROM client_sessions WHERE client_id=?
             AND EXISTS (SELECT 1 FROM client_accounts WHERE client_id=? AND password_hash=?)`).bind(clientId, clientId, encoded),
         ]);
@@ -627,7 +694,7 @@ async function handle(request, env, headers, url, secure, configured, context) {
       const at = Date.now();
       const results = await db.batch([
         db.prepare(`UPDATE client_accounts SET enabled=0,updated_at=? WHERE client_id=? AND ${authGuard}`)
-          .bind(at, clientId, auth.token_hash, auth.csrf, at, at - IDLE_MS, store.revision),
+          .bind(at, clientId, ...adminGuardValues(auth.token_hash,at,IDLE_MS,workshopId,auth.csrf),store.revision),
         db.prepare(`DELETE FROM client_sessions WHERE client_id=?
           AND EXISTS (SELECT 1 FROM client_accounts WHERE client_id=? AND enabled=0)`).bind(clientId, clientId),
       ]);
@@ -648,7 +715,7 @@ async function handle(request, env, headers, url, secure, configured, context) {
     pathname, method: request.method, searchParams: url.searchParams,
     readJSON: max => readJSON(request, max), repo: notificationRepo, config: mailConfig,
     readStore: readNotificationStore,
-    tokenHash: auth.token_hash, idleMs: IDLE_MS, dispatch: dispatchNotifications,
+    tokenHash: auth.token_hash, idleMs: IDLE_MS, workshopId, dispatch: dispatchNotifications,
   });
   if (notificationResponse) return json(headers, 200, notificationResponse);
   if (pathname === '/api/store' && request.method === 'PUT') {
@@ -693,7 +760,7 @@ async function handle(request, env, headers, url, secure, configured, context) {
     if (mode === 'edit' && mailConfig.configured) {
       notifications = notificationsFor(before, data, at);
     }
-    const changed = await saveWorkshop(db, {
+    const changed = await saveWorkshop(db, {workshopId,
       expectedRevision: body.revision, data, tokenHash: auth.token_hash, now: at, idleMs: IDLE_MS,
       notifications, cancelNotifications: mode !== 'edit',
     });
@@ -715,17 +782,20 @@ export default {
       const { secure, configured } = validateOrigin(url, env);
       return await handle(request, env, headers, url, secure, configured, context);
     } catch (error) {
-      const status = error instanceof HttpError || error instanceof NotificationError || error instanceof RegistrationError || error instanceof ClientPartAvailabilityError || error instanceof RepairIntakeError || error instanceof RepairProposalError ? error.status : error instanceof StoreSizeError ? 413 : 500;
+      const status = error instanceof MarketingSummaryError || error instanceof StaffAdminError || error instanceof HttpError || error instanceof NotificationError || error instanceof RegistrationError || error instanceof ClientPartAvailabilityError || error instanceof RepairIntakeError || error instanceof RepairProposalError ? error.status : error instanceof StoreSizeError ? 413 : 500;
       return json(headers, status, { error: status === 500 ? 'Erreur interne du serveur.' : error.message });
     }
   },
   async scheduled(_controller, env) {
+    if (isMigrationReadOnly(env)) return;
     const config = notificationConfiguration(env);
     if (!env.DB || !config.serviceConfigured) return;
     await deliverNotifications(d1NotificationRepository(env.DB), {config,
       readStore: async () => notificationStoreView(await readWorkshop(env.DB), {publicIntakeSettings})});
+    if (isMigrationReadOnly(env)) return;
     const rows = (await env.DB.prepare('SELECT id FROM saas_workshops ORDER BY created_at').all()).results;
     for (const row of rows) {
+      if (isMigrationReadOnly(env)) break;
       const db = scopedDatabase(env.DB, row.id, {kind: 'd1'});
       await initWorkshop(db, {upgradeNotifications: true});
       await deliverNotifications(d1NotificationRepository(db), {config: notificationConfiguration(env, {workshopId: row.id}), readStore: () => readWorkshop(db), limit: 2});

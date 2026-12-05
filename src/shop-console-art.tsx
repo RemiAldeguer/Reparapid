@@ -1,3 +1,4 @@
+import {PhoneArt, ControllerArt, phoneArtFamily} from './device-art';
 import {useId, type ReactNode} from 'react';
 import {shopConsoleKind, type ShopConsoleItem} from './shop-console-kind';
 import {ConsoleSurfaceDetails} from './shop-console-details';
@@ -137,6 +138,12 @@ function OtherConsole({paint}: {paint: Paint}) {
 
 export function ShopConsoleArt({item, small = false, className = '', label}: {item: ShopConsoleItem; small?: boolean; className?: string; label?: string}) {
   const id = useId().replace(/:/g, ''), kind = shopConsoleKind(item);
+  const name = item.model || '', brand = item.brand || '';
+  const phoneFamily = phoneArtFamily(brand, name);
+  const deviceClassName = `console-art shop-console-art${small ? ' small' : ''}${className ? ` ${className}` : ''}`;
+  if (phoneFamily) return <PhoneArt device={{family: phoneFamily, model: name}} label={label} className={deviceClassName}/>;
+  if (/joy.con|dualshock|dualsense|controller|manette|xbox elite|autre accessoire/i.test(name)) return <ControllerArt device={{family: brand === 'Sony' ? 'PlayStation' : brand === 'Nintendo' ? 'Nintendo' : 'Xbox', model: name}} label={label} className={deviceClassName}/>;
+
   const paint: Paint = {dark: `url(#${id}-dark)`, light: `url(#${id}-light)`, screen: `url(#${id}-screen)`, metal: `url(#${id}-metal)`};
   let art: ReactNode;
   if (kind === 'steam-deck') art = <SteamDeck paint={paint}/>;

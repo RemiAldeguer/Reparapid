@@ -1,0 +1,50 @@
+<?php
+declare(strict_types=1);
+namespace Reparapid\Ovh\Tests\Marketing;
+require_once __DIR__.'/../../ovh/php/src/Application.php';
+use Reparapid\Ovh\{Application,Database,Domain,Request,Security};
+function expect(bool $ok,string $label):void {if(!$ok)throw new \RuntimeException($label);}
+$dsn=getenv('OVH_MYSQL_TEST_DSN')?:'';
+if(!preg_match('/\Amysql:host=127\.0\.0\.1;port=\d+;dbname=reparapid_test_[a-z0-9_]+;charset=utf8mb4\z/',$dsn))throw new \RuntimeException('Fresh local fixture schema required');
+$pdo=new \PDO($dsn,getenv('OVH_MYSQL_TEST_USER')?:'root',getenv('OVH_MYSQL_TEST_PASSWORD')?:'');
+expect((int)$pdo->query('SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE()')->fetchColumn()===0,'Refusing existing fixture data');
+foreach(explode(';',file_get_contents(__DIR__.'/../../ovh/php/schema.sql'))as$sql)if(trim($sql)!=='')$pdo->exec($sql);
+$db=new Database($pdo);$now=1796400000000;$tenant='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';$staffId='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';$tenantStaffId='cccccccc-cccc-4ccc-8ccc-cccccccccccc';$csrf=Security::token();$rootToken=Security::token();$staffToken=Security::token();$tenantToken=Security::token();$tenantStaffToken=Security::token();$clientToken=Security::token();$root=sys_get_temp_dir().'/reparapid-marketing-fixture-'.bin2hex(random_bytes(6));mkdir($root,0700);mkdir($root.'/public',0700);
+$origin='https://reparapid.example.invalid';
+$snapshot=['version'=>1,'scope'=>'public-site','origin'=>$origin,'content'=>['indexablePages'=>145,'guides'=>120,'guideCatalogs'=>3,'servicePages'=>21,'discoveryLinks'=>132],'resources'=>['sitemap'=>$origin.'/sitemap.xml','robots'=>$origin.'/robots.txt','llms'=>$origin.'/llms.txt'],'integrations'=>['ga4'=>['configured'=>true,'measurementId'=>'G-FIXTURE123'],'clarity'=>['configured'=>true,'projectId'=>'fixture123']],'measurements'=>['trafficAvailable'=>false,'searchPerformanceAvailable'=>false]];
+$write=static function(?array $data=null,?string $html=null)use($root,$snapshot){$body=$html??'<!doctype html><html><head><script id="reparapid-marketing-summary" type="application/json">'.json_encode($data??$snapshot,JSON_THROW_ON_ERROR|JSON_UNESCAPED_SLASHES).'</script></head><body>Public fixture</body></html>';file_put_contents($root.'/public/index.html',$body);file_put_contents($root.'/manifest.json',json_encode(['assets'=>['/'=>['filename'=>'index.html','contentType'=>'text/html; charset=utf-8','size'=>strlen($body),'sha256'=>hash('sha256',$body)]],'redirects'=>[]],JSON_THROW_ON_ERROR));};$write();
+foreach(['root',$tenant]as$wid){$store=Domain::emptyStore();$store['clients']=[['id'=>'fixture-client','code'=>'CLT-001','name'=>'PRIVATE_CLIENT_NAME','email'=>'client@example.invalid','phone'=>'','address'=>'','notes'=>'PRIVATE_CLIENT_NOTE','createdAt'=>'2026-12-04T00:00:00.000Z']];$db->query('INSERT INTO rp_workshop(workshop_id,revision,data) VALUES(?,0,?)',[$wid,json_encode($store,JSON_THROW_ON_ERROR)]);$db->query('INSERT INTO rp_admin(workshop_id,id,email,password_hash,role) VALUES(?,1,?,?,?)',[$wid,$wid.'@example.invalid','PRIVATE_PASSWORD_HASH','admin']);}
+foreach([[$rootToken,'root'],[$tenantToken,$tenant]]as[$token,$wid])$db->query('INSERT INTO rp_sessions(token_hash,workshop_id,admin_id,csrf,expires_at,seen_at) VALUES(?,?,1,?,?,?)',[Security::digest($token),$wid,$csrf,$now+3600000,$now-1000]);
+$db->query('INSERT INTO rp_staff_admins(id,workshop_id,name,email,password_hash,enabled,created_at,updated_at) VALUES(?,?,?,?,?,1,?,?)',[$staffId,'root','Fixture staff','staff@example.invalid','PRIVATE_PASSWORD_HASH',$now,$now]);$db->query('INSERT INTO rp_staff_sessions(token_hash,workshop_id,staff_id,csrf,expires_at,seen_at) VALUES(?,?,?,?,?,?)',[Security::digest($staffToken),'root',$staffId,$csrf,$now+3600000,$now-1000]);
+$db->query('INSERT INTO rp_staff_admins(id,workshop_id,name,email,password_hash,enabled,created_at,updated_at) VALUES(?,?,?,?,?,1,?,?)',[$tenantStaffId,$tenant,'Fixture tenant staff','tenant-staff@example.invalid','PRIVATE_PASSWORD_HASH',$now,$now]);$db->query('INSERT INTO rp_staff_sessions(token_hash,workshop_id,staff_id,csrf,expires_at,seen_at) VALUES(?,?,?,?,?,?)',[Security::digest($tenantStaffToken),$tenant,$tenantStaffId,$csrf,$now+3600000,$now-1000]);
+$db->query('INSERT INTO rp_client_accounts(workshop_id,client_id,email,password_hash,enabled,created_at,updated_at) VALUES(?,?,?,?,1,?,?)',['root','fixture-client','client@example.invalid','PRIVATE_PASSWORD_HASH',$now,$now]);$db->query('INSERT INTO rp_client_sessions(token_hash,workshop_id,client_id,csrf,expires_at,seen_at) VALUES(?,?,?,?,?,?)',[Security::digest($clientToken),'root','fixture-client',$csrf,$now+3600000,$now-1000]);
+$config=['origin'=>$origin,'publicPath'=>$root.'/public','assetManifest'=>$root.'/manifest.json','notificationEnv'=>['RESEND_API_KEY'=>'PRIVATE_SERVER_SECRET','MAIL_TEST_RECIPIENT'=>'PRIVATE_TEST_ADDRESS']];$app=new Application($db,$config,fn()=>$now,static fn()=>throw new \RuntimeException('Unexpected mail transport'));
+$send=static fn(array $headers=[],string $method='GET',string $path='/api/admin/marketing')=>$app->handle(new Request($method,$path,$headers+['Origin'=>$origin,'Content-Type'=>'application/json'],'{}','127.0.0.1'));
+$auth=static fn(string $token)=>['Cookie'=>'__Host-clinique_session='.$token,'X-CSRF-Token'=>$csrf];
+$check=static function($response,int $status):array {expect($response->status===$status,'Unexpected marketing status '.$response->status.' instead of '.$status);expect(($response->headers['Cache-Control']??null)==='no-store','Marketing cache leaked');expect(($response->headers['Content-Type']??null)==='application/json; charset=utf-8','Marketing JSON required');foreach(['PRIVATE_','password_hash','csrfToken','client@example.invalid']as$private)expect(!str_contains($response->body,$private),'Private data leaked');return json_decode($response->body,true,512,JSON_THROW_ON_ERROR);};
+$before=[];foreach(['rp_workshop','rp_sessions','rp_staff_sessions','rp_client_sessions','rp_repair_notifications','rp_limits']as$table)$before[$table]=$db->query('SELECT * FROM '.$table)->fetchAll();
+$passed=0;
+try{
+ expect($check($send($auth($rootToken)),200)===$snapshot,'Principal snapshot mismatch');$passed++;
+ expect($check($send($auth($staffToken)),200)===$snapshot,'Staff snapshot mismatch');$passed++;
+ $development=new Application($db,[...$config,'origin'=>'http://127.0.0.1:5137','production'=>false],fn()=>$now);$check($development->handle(new Request('GET','/api/admin/marketing',['Cookie'=>'clinique_session='.$rootToken],'','127.0.0.1')),200);
+ $check($send(),401);$check($send(['Cookie'=>'__Host-clinique_client_session='.$clientToken]),401);$check($send($auth($tenantToken)),403);$check($send(['X-Workshop-Id'=>'root']+$auth($tenantToken)),403);$check($send($auth($tenantStaffToken)),403);$passed++;
+ foreach($before as$table=>$rows)expect($db->query('SELECT * FROM '.$table)->fetchAll()===$rows,'Marketing GET mutated '.$table);
+ $check($send($auth($rootToken),'POST'),405);$check($send($auth($rootToken),'GET','/api/admin/marketing?scope=private'),400);$check($send($auth($rootToken),'GET','/api/admin/marketing?='),400);$check($send(['Sec-Fetch-Site'=>'cross-site']+$auth($rootToken)),403);$check($send(['Origin'=>'https://other.invalid']+$auth($rootToken),'POST'),403);$passed++;
+ $disabled=$snapshot;$disabled['integrations']=['ga4'=>['configured'=>false,'measurementId'=>''],'clarity'=>['configured'=>false,'projectId'=>'']];$write($disabled);expect($check($send($auth($rootToken)),200)===$disabled,'Missing integration must remain unavailable');$passed++;
+ foreach([
+  ['version'=>2],['scope'=>'private'],['origin'=>'https://foreign.invalid'],['private'=>'PRIVATE_SECRET'],
+  ['content'=>[...$snapshot['content'],'guides'=>-1]],['content'=>[...$snapshot['content'],'indexablePages'=>144]],
+  ['content'=>[...$snapshot['content'],'guides'=>120.5]],['content'=>[...$snapshot['content'],'visits'=>99]],
+  ['resources'=>[...$snapshot['resources'],'sitemap'=>'https://foreign.invalid/sitemap.xml']],
+  ['integrations'=>[...$snapshot['integrations'],'ga4'=>['configured'=>false,'measurementId'=>'G-FIXTURE123']]],
+  ['integrations'=>[...$snapshot['integrations'],'clarity'=>['configured'=>true,'projectId'=>'PRIVATE_BAD_KEY!']]],
+  ['measurements'=>['trafficAvailable'=>true,'searchPerformanceAvailable'=>false]],
+ ]as$patch){$write(array_replace($snapshot,$patch));$check($send($auth($rootToken)),503);}$passed++;
+ foreach(['<html>Missing metadata</html>','<script id="reparapid-marketing-summary" type="application/json">not-json</script>',str_repeat('<script id="reparapid-marketing-summary" type="application/json">'.json_encode($snapshot).'</script>',2),'<script id="reparapid-marketing-summary" type="text/plain">'.json_encode($snapshot).'</script>','<script type="application/json" id="reparapid-marketing-summary">'.json_encode($snapshot).'</script>','<script id="reparapid-marketing-summary" type="application/json">'.str_repeat(' ',65537).json_encode($snapshot).'</script>',str_repeat(' ',2097153)]as$html){$write(null,$html);$check($send($auth($rootToken)),503);}$passed++;
+ $write();file_put_contents($root.'/public/index.html','Changed unverified public bytes');$check($send($auth($rootToken)),503);$passed++;
+ $write();rename($root.'/public/index.html',$root.'/outside.html');symlink($root.'/outside.html',$root.'/public/index.html');$check($send($auth($rootToken)),503);unlink($root.'/public/index.html');rename($root.'/outside.html',$root.'/public/index.html');$passed++;
+ foreach(['rp_workshop','rp_repair_notifications','rp_limits']as$table)expect($db->query('SELECT * FROM '.$table)->fetchAll()===$before[$table],'Marketing request mutated '.$table);$passed++;
+ $db->query('UPDATE rp_staff_admins SET enabled=0 WHERE id=?',[$staffId]);$check($send($auth($staffToken)),401);$passed++;
+ echo 'Marketing '.$passed." composed scenarios passed, public metadata only; no external request or email\n";
+}finally{foreach(['public/index.html','outside.html','manifest.json']as$file)if(is_link($root.'/'.$file)||is_file($root.'/'.$file))unlink($root.'/'.$file);rmdir($root.'/public');rmdir($root);}

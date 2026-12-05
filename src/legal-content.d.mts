@@ -18,7 +18,7 @@ export interface LegalSource {
   readonly url: string;
 }
 
-export const LEGAL_VERSION: '2026-11-22';
+export const LEGAL_VERSION: '2026-11-23.2';
 export const LEGAL_SOURCES_CHECKED_AT: '2026-11-22';
 export const LEGAL_OPERATOR: Readonly<{
   legalName: 'VESTY GAMES 3';
@@ -36,5 +36,6 @@ export const LEGAL_OPERATOR: Readonly<{
 export const WITHDRAWAL_TEMPLATE: string;
 export const LEGAL_DOCUMENTS: Readonly<Record<LegalDocumentKind, LegalDocument>>;
 export const LEGAL_SOURCES: readonly LegalSource[];
+export function legalDocumentVersion(kind: LegalDocumentKind): '2026-12-04' | typeof LEGAL_VERSION;
 export function legalDocumentText(kind: LegalDocumentKind): string;
 export const LEGAL_CGV_TEXT: string;

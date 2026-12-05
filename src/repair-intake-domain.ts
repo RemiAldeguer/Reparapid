@@ -1,7 +1,7 @@
 import {addEvent, createRepair, nextConsoleCode, now, uid, validatePublicIntakeSettings, validatePublicRepairPackages, validateStore} from './domain.ts';
 import type {ConsoleItem, PublicIntakeSettings, PublishedRepairPackage, Repair, Store} from './domain.ts';
 
-import {INTAKE_MODELS, faultSuggestions} from './repair-intake-catalog.ts';
+import {INTAKE_MODELS, faultSuggestions, isCustomIntakeModel} from './repair-intake-catalog.ts';
 export {INTAKE_MODELS, faultSuggestions} from './repair-intake-catalog.ts';
 export type {IntakeModel} from './repair-intake-catalog.ts';
 
@@ -27,8 +27,8 @@ export function validateIntakeInput(raw: unknown): IntakeInput {
   const modelId=text('modelId','Le modèle',80,false);
   if(!INTAKE_MODELS.some(model=>model.id===modelId))throw Error('Choisissez un modèle de console.');
   const customModel=text('customModel','Le modèle de console',120);
-  if(modelId==='other'&&!customModel)throw Error('Précisez le modèle de votre console.');
-  if(modelId!=='other'&&customModel)throw Error('Le modèle personnalisé est réservé au choix « Autre console ».');
+  if(isCustomIntakeModel(modelId)&&!customModel)throw Error('Précisez le modèle de votre appareil.');
+  if(!isCustomIntakeModel(modelId)&&customModel)throw Error('Le modèle personnalisé est réservé au choix « Autre appareil ».');
   if(!Array.isArray(value.selectedFaults)||value.selectedFaults.length>10)throw Error('La liste des pannes signalées est invalide.');
   const suggestions=faultSuggestions(modelId);
   const selectedFaults=[...new Set(value.selectedFaults.map(fault=>{
@@ -63,7 +63,7 @@ export function createPublicRepair(store: Store,clientId: string,rawInput: Intak
   if(existing)return {repair:existing,console:store.consoles.find(console=>console.id===existing.consoleId)!};
   const selected=INTAKE_MODELS.find(model=>model.id===input.modelId)!;
   const draft=structuredClone(store),createdAt=now();
-  const consoleItem:ConsoleItem={id:uid(),code:nextConsoleCode(draft),clientId,brand:selected.brand,model:input.modelId==='other'?input.customModel:selected.model,variant:'',serial:input.serial,state:'en-panne',condition:'',acquiredAt:'',purchasePrice:0,estimatedValue:0,source:'Demande de réparation en ligne',location:'En attente d’envoi',accessories:input.accessories,notes:'',illustration:selected.illustration,photos:[],archived:false,createdAt};
+  const consoleItem:ConsoleItem={id:uid(),code:nextConsoleCode(draft),clientId,brand:selected.brand,model:isCustomIntakeModel(input.modelId)?input.customModel:selected.model,variant:'',serial:input.serial,state:'en-panne',condition:'',acquiredAt:'',purchasePrice:0,estimatedValue:0,source:'Demande de réparation en ligne',location:'En attente d’envoi',accessories:input.accessories,notes:'',illustration:selected.illustration,photos:[],archived:false,createdAt};
   draft.consoles.unshift(consoleItem);
   addEvent(draft,`Console ${consoleItem.code} déclarée en ligne par ${draft.clients.find(client=>client.id===clientId)!.name}.`,'created',{clientId,consoleId:consoleItem.id});
   const symptoms=[...input.selectedFaults,...(input.description?[input.description]:[])].join('\n');

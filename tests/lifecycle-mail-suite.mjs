@@ -43,10 +43,12 @@ function sampleStore() {
   return {store, clients, legacyId, publicIds};
 }
 
-async function fixture(t, platform, {configured = true, testRecipient} = {}) {
+async function fixture(t, platform, {configured = true, testRecipient, testRecipients, shopRecipients} = {}) {
   const initial = sampleStore(), origin = platform === 'node' ? 'http://127.0.0.1:3041' : 'https://lifecycle.example';
   const mailEnv = {...(configured ? {RESEND_API_KEY: fakeKey, MAIL_FROM: 'sender@example.invalid', MAIL_PORTAL_ORIGIN: origin} : {}),
-    ...(testRecipient === undefined ? {} : {MAIL_TEST_RECIPIENT: testRecipient})};
+    ...(testRecipient === undefined ? {} : {MAIL_TEST_RECIPIENT: testRecipient}),
+    ...(testRecipients === undefined ? {} : {MAIL_TEST_RECIPIENTS: testRecipients}),
+    ...(shopRecipients === undefined ? {} : {MAIL_SHOP_RECIPIENTS: shopRecipients})};
   const sent = [], jobs = [];
   let sqlite, app, call, beforePublication, scheduledNotifications, providerStatus = 200;
   const provider = async (url, options) => {
@@ -188,6 +190,42 @@ function assertPair(f, revision, repairId, eventType, {prefix = '', workshopId, 
 async function successful(f, result) {assert.equal(result.status, 200, JSON.stringify(result.data)); await f.drain(); return result.data;}
 
 export function registerLifecycleMailTests(platform) {
+  test(`${platform}: live routing separates client emails from the private shop inbox list`, async t => {
+    const recipients = ['admin-one@example.invalid', 'admin-two@example.invalid'];
+    const f = await fixture(t, platform, {shopRecipients: recipients.join(',')}), tenant = f.provision();
+    const status = await f.request('/api/admin/notifications', f.admin);
+    assert.equal(status.status, 200); assert.deepEqual(status.data.shopRecipients, recipients);
+    assert.deepEqual(status.data.testRecipients, []);
+    const tenantStatus = await f.request('/api/admin/notifications', tenant.admin);
+    assert.equal(tenantStatus.status, 200); assert.ok(!tenantStatus.data.shopRecipients.some(email => recipients.includes(email)));
+    for (const response of [await f.request('/api/public/repair-intake'), await f.request('/api/admin/notifications'), await f.request('/api/client/portal', f.client)]) {
+      for (const recipient of recipients) assert.ok(!JSON.stringify(response.data).includes(recipient));
+    }
+    await successful(f, await f.publish());
+    assert.equal(f.sent.length, 2);
+    assert.equal(f.sent.filter(mail => JSON.stringify(mail.body.to) === JSON.stringify(recipients)).length, 1);
+    assert.equal(f.sent.filter(mail => JSON.stringify(mail.body.to) === JSON.stringify([f.clients[0].email])).length, 1);
+    assert.ok(f.sent.every(mail => !mail.body.cc && !mail.body.bcc));
+  });
+
+  test(`${platform}: multiple test inboxes replace real recipients and remain private to the root workshop administrators`, async t => {
+    const recipients = ['first@example.invalid', 'second@example.invalid'];
+    const f = await fixture(t, platform, {testRecipient: recipients[0], testRecipients: recipients.join(',')}), tenant = f.provision();
+    const status = await f.request('/api/admin/notifications', f.admin);
+    assert.equal(status.status, 200); assert.equal(status.data.testRecipient, recipients[0]);
+    assert.deepEqual(status.data.testRecipients, recipients);
+    const tenantStatus = await f.request('/api/admin/notifications', tenant.admin);
+    assert.equal(tenantStatus.status, 200); assert.equal(tenantStatus.data.testRecipient, '');
+    assert.deepEqual(tenantStatus.data.testRecipients, []);
+    for (const response of [await f.request('/api/public/repair-intake'), await f.request('/api/admin/notifications'), await f.request('/api/client/portal', f.client)]) {
+      for (const recipient of recipients) assert.ok(!JSON.stringify(response.data).includes(recipient));
+    }
+    await successful(f, await f.publish());
+    assert.equal(f.sent.length, 2);
+    for (const mail of f.sent) {assert.deepEqual(mail.body.to, recipients); assert.ok(!mail.body.cc && !mail.body.bcc);}
+    assert.deepEqual(new Set(f.rows().map(row => row.recipient)), new Set([f.clients[0].email, f.read().settings.publicIntake.email]));
+  });
+
   test(`${platform}: test routing redirects both audiences without exposing the private inbox publicly`, async t => {
     const recipient = 'tester@example.invalid', f = await fixture(t, platform, {testRecipient: recipient});
     const status = await f.request('/api/admin/notifications', f.admin);

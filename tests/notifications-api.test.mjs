@@ -41,7 +41,7 @@ async function fixture(t, platform, {configured = true, legacyStage = false} = {
   }
   const mailEnv = configured ? {RESEND_API_KEY: fakeKey, MAIL_FROM: 'sender@atelier.example', MAIL_PORTAL_ORIGIN: origin} : {};
   const sent = [], jobs = [];
-  let providerStatus = 200, sqlite, call, app;
+  let providerStatus = 200, sqlite, call, app, workerEnv;
   const provider = async (url, options) => {
     assert.equal(String(url), 'https://api.resend.com/emails', 'only the synthetic provider endpoint is allowed');
     sent.push({headers: new Headers(options.headers), body: JSON.parse(options.body)});
@@ -80,7 +80,8 @@ async function fixture(t, platform, {configured = true, legacyStage = false} = {
       },
     };
     t.mock.method(globalThis, 'fetch', provider);
-    call = (path, options) => worker.fetch(new Request(origin + path, options), {DB: db, ...mailEnv}, {waitUntil(job) {jobs.push(job);}});
+    workerEnv = {DB: db, ...mailEnv};
+    call = (path, options) => worker.fetch(new Request(origin + path, options), workerEnv, {waitUntil(job) {jobs.push(job);}});
     t.after(async () => {await Promise.all(jobs); sqlite.close();});
   }
   const at = Date.now(), adminToken = 'A'.repeat(43), clientToken = 'B'.repeat(43), csrf = 'synthetic-admin-csrf';
@@ -95,7 +96,7 @@ async function fixture(t, platform, {configured = true, legacyStage = false} = {
   const client = {cookie: `${platform === 'node' ? 'clinique_client_session' : '__Host-clinique_client_session'}=${clientToken}`, csrf: 'synthetic-client-csrf'};
   async function request(path, {method = 'GET', body, cookie = '', csrf = '', headers = {}} = {}) {
     const response = await call(path, {method, headers: {Origin: origin, ...(body === undefined ? {} : {'Content-Type': 'application/json'}), ...(cookie ? {Cookie: cookie} : {}), ...(csrf ? {'X-CSRF-Token': csrf} : {}), ...headers}, ...(body === undefined ? {} : {body: JSON.stringify(body)})});
-    return {status: response.status, data: await response.json()};
+    return {status: response.status, headers: response.headers, data: await response.json()};
   }
   async function drain() {
     if (app) await app.processNotifications();
@@ -105,8 +106,74 @@ async function fixture(t, platform, {configured = true, legacyStage = false} = {
   const storedStore = () => platform === 'node'
     ? JSON.parse(sqlite.prepare('SELECT data FROM workshop WHERE id=1').get().data)
     : JSON.parse(sqlite.prepare('SELECT c.data FROM workshop w JOIN workshop_chunks c ON c.generation=w.generation WHERE w.id=1 ORDER BY c.position').all().map(row => row.data).join(''));
-  return {...source, auth, client, sqlite, sent, request, drain, save, storedStore, setProviderStatus(status) {providerStatus = status;}};
+  return {...source, auth, client, sqlite, sent, request, drain, save, storedStore,
+    setReadOnly(value) {mailEnv.MIGRATION_READ_ONLY = value; if (workerEnv) workerEnv.MIGRATION_READ_ONLY = value;},
+    scheduled: () => workerEnv ? worker.scheduled({}, workerEnv) : app.processNotifications(),
+    setProviderStatus(status) {providerStatus = status;}};
 }
+
+for (const platform of ['node', 'worker']) {
+  test(`${platform}: migration freeze rejects every API mutation before authentication, parsing or writes and keeps private reads protected`, async t => {
+    const f = await fixture(t, platform);
+    f.setReadOnly('true');
+    assert.equal((await f.request('/api/auth/me')).status, 401);
+    assert.equal((await f.request('/api/auth/me', f.auth)).status, 200);
+    assert.equal((await f.request('/api/client/portal', f.client)).status, 200);
+    assert.equal((await f.request('/api/public/repair-intake')).status, 200);
+    const snapshot = () => Object.fromEntries(['workshop', 'admin', 'sessions', 'client_accounts', 'client_sessions', 'limits', 'repair_notifications', 'notification_settings', 'notification_preferences']
+      .map(table => [table, JSON.stringify(f.sqlite.prepare(`SELECT * FROM ${table} ORDER BY 1`).all())]));
+    const before = snapshot();
+    for (const [method, path] of [
+      ['POST', '/api/auth/login'], ['POST', '/api/auth/logout'], ['POST', '/api/auth/password'],
+      ['POST', '/api/client/auth/login'], ['POST', '/api/client/auth/logout'],
+      ['POST', '/api/public/registrations'], ['POST', '/api/public/repair-intake/register'],
+      ['POST', '/api/client/repair-intake'], ['PUT', '/api/store'],
+      ['POST', '/api/admin/repairs/fake/proposal'], ['POST', '/api/client/repairs/fake/delivery'],
+      ['PUT', '/api/admin/notifications'], ['POST', '/api/admin/notifications/retry'],
+      ['PATCH', '/api/unknown'], ['DELETE', '/api/unknown'],
+    ]) {
+      const response = await f.request(path, {method, body: {}, ...f.auth});
+      assert.equal(response.status, 503, `${method} ${path}`);
+      assert.equal(response.headers.get('Retry-After'), '60');
+      assert.match(response.data.error, /migration/i);
+    }
+    assert.equal((await f.request('/api/auth/login', {method: 'POST', body: {}, headers: {Origin: 'https://foreign.invalid'}})).status, 403);
+    assert.equal((await f.request('/api/auth/login', {method: 'POST', body: {}, headers: {'Sec-Fetch-Site': 'cross-site'}})).status, 403);
+    assert.deepEqual(snapshot(), before, 'maintenance must not touch hashes, throttles, sessions, notifications or business data');
+    for (const value of ['false', '', false, undefined]) {
+      f.setReadOnly(value);
+      const current = await f.request('/api/store', f.auth);
+      assert.equal((await f.save(current.data, current.data.revision)).status, 200, 'the freeze is reversible and disabled by default');
+    }
+    f.setReadOnly(true);
+    assert.equal((await f.request('/api/auth/logout', {method: 'POST', ...f.auth})).status, 503, 'internal boolean true also freezes mutations');
+  });
+
+  test(`${platform}: migration freeze leaves pending mail untouched across dispatch and scheduled consumers until resumed`, async t => {
+    const f = await fixture(t, platform), repair = f.aRepairs[0], console = f.store.consoles.find(item => item.id === repair.consoleId);
+    const payload = {clientName: 'Client fictif', workshopName: 'Atelier fictif', consoleName: console.model, consoleCode: console.code, repairCode: repair.code, oldStage: 'À faire', newStage: 'Diagnostic', portalUrl: 'https://atelier.example/#/espace-client'};
+    f.sqlite.prepare(`INSERT INTO repair_notifications(id,client_id,console_id,repair_id,recipient,payload,status,attempts,created_at,next_attempt_at,claim_token,lease_until,provider_id,error)
+      VALUES('migration-fake-event',?,?,?,?,?,'pending',0,1,1,'',0,'','')`).run(f.a.id, console.id, repair.id, f.a.email, JSON.stringify(payload));
+    const rows = () => f.sqlite.prepare('SELECT * FROM repair_notifications').all();
+    const before = rows();
+    f.setReadOnly('true');
+    await f.drain(); await f.scheduled();
+    assert.deepEqual(rows(), before, 'frozen consumers must neither claim, cancel nor consume an attempt');
+    assert.equal(f.sent.length, 0);
+    f.setReadOnly('false');
+    await f.scheduled(); await f.drain();
+    assert.equal(f.sent.length, 1, 'resuming must deliver the preserved message exactly once');
+    assert.equal(rows()[0].status, 'sent');
+    assert.equal(rows()[0].attempts, 1);
+  });
+}
+
+test('worker: migration freeze rejects mutations and skips scheduled processing before any D1 access', async () => {
+  const env = {MIGRATION_READ_ONLY: 'true', RESEND_API_KEY: fakeKey, MAIL_FROM: 'sender@atelier.example', APP_ORIGIN: 'https://atelier.example', DB: {prepare() {throw Error('D1 must remain untouched');}}};
+  const response = await worker.fetch(new Request(env.APP_ORIGIN + '/api/auth/login', {method: 'POST', headers: {Origin: env.APP_ORIGIN}, body: 'invalid-json'}), env, {});
+  assert.equal(response.status, 503); assert.equal(response.headers.get('Retry-After'), '60');
+  await worker.scheduled({}, env);
+});
 
 for (const platform of ['node', 'worker']) {
   test(`${platform}: email previews require an admin and never queue, send or edit business data`, async t => {

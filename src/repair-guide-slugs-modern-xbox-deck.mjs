@@ -1,0 +1,18 @@
+export const xboxDeckModernGuideSlugs = [
+  'xbox-series-mise-a-jour-hors-ligne-osu1',
+  'xbox-series-jeu-plante-retour-accueil',
+  'xbox-series-x-installation-disque-arretee',
+  'xbox-series-x-disque-non-reconnu',
+  'xbox-series-stockage-usb-non-detecte',
+  'xbox-series-wifi-connexion-reseau',
+  'xbox-series-manette-deconnexion-appairage',
+  'xbox-series-son-hdmi-absent',
+  'xbox-series-captures-clips-impossibles',
+  'xbox-series-jeu-numerique-licence',
+  'steam-deck-wifi-deconnexions',
+  'steam-deck-jeu-fichiers-corrompus',
+  'steam-deck-microsd-non-detectee',
+  'steam-deck-bluetooth-association-dock',
+  'steam-deck-dock-ecran-externe-noir',
+  'steam-deck-steamos-recuperation-donnees',
+];

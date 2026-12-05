@@ -1,0 +1,30 @@
+<?php
+declare(strict_types=1);
+// Copy to release/private/config.php outside the site's document root.
+// Set permissions to 0600. Replace placeholders locally; never commit secrets.
+return [
+    'production'=>true,
+    'origin'=>'https://reparapid.fr',
+    'publicPath'=>dirname(__DIR__).'/public',
+    'assetManifest'=>dirname(__DIR__).'/app/resources/public-assets.json',
+    'database'=>[
+        'dsn'=>'mysql:host=MYSQL_HOST;dbname=MYSQL_DATABASE;charset=utf8mb4',
+        'user'=>'MYSQL_USER',
+        'password'=>'',
+        // Default: verify the remote server's certificate chain and hostname.
+        // Explicit alternative 'encrypted': require TLS without certificate identity checks.
+        'tlsMode'=>'verify-full',
+        // Required in remote verify-full mode: an authenticated official CA,
+        // as an absolute canonical PEM path outside public/.
+        'tlsCaFile'=>'',
+    ],
+    'notificationEnv'=>[
+        'RESEND_API_KEY'=>'',
+        'MAIL_FROM'=>'',
+        'MAIL_REPLY_TO'=>'',
+        'MAIL_PORTAL_ORIGIN'=>'https://reparapid.fr',
+        // Keep the existing private test destination until explicitly released.
+        // Fill it directly on the host. An invalid non-empty value blocks sends.
+        'MAIL_TEST_RECIPIENT'=>'DESTINATAIRE_DE_TEST_A_CONFIGURER',
+    ],
+];

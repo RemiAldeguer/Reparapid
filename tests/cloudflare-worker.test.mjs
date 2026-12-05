@@ -21,6 +21,7 @@ async function fixture(t) {
   sqlite.exec(readFileSync(new URL('../cloudflare/migrations/0003_email_notifications.sql', import.meta.url), 'utf8'));
   sqlite.exec(readFileSync(new URL('../cloudflare/migrations/0004_saas_registrations.sql', import.meta.url), 'utf8'));
   sqlite.exec(readFileSync(new URL('../cloudflare/migrations/0005_notification_preferences.sql', import.meta.url), 'utf8'));
+  sqlite.exec(readFileSync(new URL('../cloudflare/migrations/0006_staff_admins.sql', import.meta.url), 'utf8'));
   sqlite.prepare("INSERT INTO admin(id,email,password_hash,role) VALUES(1,'admin@example.invalid',?,'admin')").run(passwordHash);
   const db = {
     beforeBatch: undefined,
@@ -84,7 +85,7 @@ test('Login issues the expected secure cookie and me does not extend idle life',
   const before = f.sqlite.prepare('SELECT seen_at FROM sessions').get().seen_at;
   const me = await f.call('/api/auth/me', 'GET', undefined, { Cookie: auth.cookie });
   assert.equal(me.status, 200);
-  assert.deepEqual((await me.json()).user, { email: 'admin@example.invalid', role: 'super_admin', workshopId: null });
+  assert.deepEqual((await me.json()).user, { email: 'admin@example.invalid', role: 'super_admin', workshopId: null, canManageAdmins:true });
   assert.equal(f.sqlite.prepare('SELECT seen_at FROM sessions').get().seen_at, before);
   assert.equal((await f.call('/api/auth/me', 'GET', undefined, { Cookie: auth.cookie + '; ' + auth.cookie })).status, 401);
   f.sqlite.prepare('UPDATE sessions SET seen_at = ?').run(Date.now() - 1800000);

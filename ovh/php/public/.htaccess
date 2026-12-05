@@ -1,0 +1,22 @@
+Options -Indexes -MultiViews
+DirectoryIndex index.php
+
+# A missing rewrite module must fail closed instead of exposing copied files.
+<IfModule !mod_rewrite.c>
+  Require all denied
+</IfModule>
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^index\.php$ - [END]
+  RewriteRule ^ index.php [END,QSA]
+</IfModule>
+
+<FilesMatch "(^\.|\.(env|ini|log|sql|sqlite|db|bak|backup|map|json)$|^(?!index\.php$).*\.(php[0-9]*|phtml|phar|inc)$)">
+  Require all denied
+</FilesMatch>
+<IfModule mod_headers.c>
+  Header always unset X-Powered-By
+</IfModule>
+<IfModule mod_expires.c>
+  ExpiresActive Off
+</IfModule>

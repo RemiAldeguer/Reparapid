@@ -1,0 +1,97 @@
+.rp-reputation {
+  padding: 68px 0;
+  background: #f5f5f5;
+  border-block: 1px solid #e5e5e5;
+  scroll-margin-top: 24px;
+}
+
+.rp-reputation .rp-section-heading > div { min-width: 0; }
+.rp-reputation .rp-section-heading > .rp-button { flex-shrink: 0; }
+.rp-reputation .rp-eyebrow { color: #96231d; }
+.rp-reputation-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 230px) minmax(0, 1fr);
+  gap: 30px;
+  align-items: center;
+  padding: 27px 30px;
+  background: #fff;
+  border: 1px solid #dedede;
+  border-left: 4px solid #b21414;
+  border-radius: 8px;
+}
+.rp-reputation-score { display: grid; justify-items: start; gap: 4px; }
+.rp-reputation-google { color: #185abc; font: 600 12px/1.5 Arial, sans-serif; }
+.rp-reputation-score > strong { color: #222; font-size: 46px; font-weight: 750; line-height: 1.2; letter-spacing: -1.6px; }
+.rp-reputation-score > strong > span { color: #656565; font-size: 22px; font-weight: 500; letter-spacing: 0; }
+.rp-reputation-count { color: #555; font-size: 12px; }
+.rp-reputation-scope { min-width: 0; padding-left: 30px; border-left: 1px solid #e5e5e5; }
+.rp-reputation-scope p { color: #424242; font-size: 14px; line-height: 1.85; }
+.rp-reputation-scope p + p { margin-top: 8px; color: #636363; font-size: 12px; }
+.rp-reputation-scope time { white-space: nowrap; }
+.rp-reputation-selection { margin: 26px 0 15px; color: #5b5b5b; font-size: 12px; line-height: 1.8; }
+.rp-reputation-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.rp-reputation-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  padding: 25px;
+  border: 1px solid #dedede;
+  border-top: 3px solid #a32720;
+  border-radius: 8px;
+  background: #fff;
+}
+.rp-reputation-card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.rp-reputation-stars { display: inline-flex; gap: 2px; color: #9b6700; flex-shrink: 0; }
+.rp-reputation-stars > svg { width: 17px; height: 17px; fill: currentColor; }
+.rp-reputation-card blockquote { flex: 1; margin: 25px 0 19px; color: #282828; font-size: 21px; font-weight: 550; line-height: 1.55; letter-spacing: -.3px; overflow-wrap: anywhere; }
+.rp-reputation-excerpt { color: #696969; font-size: 10px; line-height: 1.7; }
+.rp-reputation-author { display: flex; align-items: center; gap: 11px; margin-top: 17px; padding-top: 17px; border-top: 1px solid #e7e7e7; }
+.rp-reputation-avatar { display: grid; place-items: center; flex-shrink: 0; width: 39px; height: 39px; border-radius: 50%; color: #9b211b; background: #f4e3e1; font-size: 11px; font-weight: 700; }
+.rp-reputation-author > span:last-child { min-width: 0; }
+.rp-reputation-author strong { display: block; color: #303030; font: 700 13px/1.6 Arial, sans-serif; overflow-wrap: anywhere; }
+.rp-reputation-author > span:last-child > span { display: block; color: #656565; font-size: 11px; line-height: 1.8; }
+.rp-reputation-directories { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 32px; align-items: center; margin-top: 32px; padding-top: 28px; border-top: 1px solid #dadada; }
+.rp-reputation-directory-intro h3 { margin: 0 0 8px; color: #2b2b2b; font-size: 18px; font-weight: 650; line-height: 1.5; }
+.rp-reputation-directory-intro p { margin: 0; color: #636363; font-size: 11px; line-height: 1.9; }
+.rp-reputation-directory-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.rp-reputation-directory { display: flex; flex-direction: column; min-width: 0; padding: 18px; border: 1px solid #d5d5d5; border-radius: 7px; background: #fff; }
+.rp-reputation-directory:hover { border-color: #a32720; background: #fcf8f7; }
+.rp-reputation-directory-name { color: #343434; font-size: 13px; font-weight: 700; }
+.rp-reputation-directory-link { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 5px; color: #9b211b; font-size: 11px; font-weight: 650; line-height: 1.8; }
+.rp-reputation-directory-link > svg { flex-shrink: 0; }
+.rp-reputation-directory-note { margin-top: 8px; color: #666; font-size: 10px; }
+
+@media (max-width: 1050px) {
+  .rp-reputation-grid { gap: 16px; }
+  .rp-reputation-card { padding: 20px; }
+  .rp-reputation-card blockquote { font-size: 19px; }
+  .rp-reputation-directories { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 24px; }
+  .rp-reputation-directory { padding: 15px; }
+}
+
+@media (max-width: 850px) {
+  .rp-reputation .rp-section-heading { align-items: flex-start; flex-direction: column; }
+  .rp-reputation-grid { grid-template-columns: minmax(0, 1fr); }
+  .rp-reputation-card { padding: 25px; }
+  .rp-reputation-card blockquote { font-size: 22px; }
+  .rp-reputation-directories { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .rp-reputation-summary { grid-template-columns: minmax(0, 180px) minmax(0, 1fr); gap: 20px; padding: 25px; }
+  .rp-reputation-scope { padding-left: 20px; }
+}
+
+@media (max-width: 580px) {
+  .rp-reputation { padding: 43px 0; scroll-margin-top: 16px; }
+  .rp-reputation .rp-section-heading { gap: 20px; margin-bottom: 24px; }
+  .rp-reputation .rp-section-heading > .rp-button { width: 100%; white-space: normal; }
+  .rp-reputation-summary { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 22px; }
+  .rp-reputation-scope { padding: 16px 0 0; border-top: 1px solid #e5e5e5; border-left: 0; }
+  .rp-reputation-scope p { font-size: 12px; }
+  .rp-reputation-scope p + p { font-size: 11px; }
+  .rp-reputation-selection { margin-top: 22px; font-size: 11px; }
+  .rp-reputation-card { padding: 22px; }
+  .rp-reputation-card blockquote { font-size: 21px; }
+  .rp-reputation-directory-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .rp-reputation-directory { padding: 18px; }
+  .rp-reputation-directories { margin-top: 26px; padding-top: 23px; }
+}

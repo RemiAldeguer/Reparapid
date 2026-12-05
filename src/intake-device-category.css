@@ -1,0 +1,80 @@
+@import './intake-device-category-icons.license.css';
+
+.intake-device-categories {
+  display: grid;
+  container: device-selector / inline-size;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  margin: 18px 0;
+  padding: 4px;
+  border: 1px solid #e3dcd8;
+  border-radius: 10px;
+  background: #f5f2f0;
+}
+
+.intake-device-categories > button {
+  --device-icon-ink: #38312e;
+  --device-icon-face: #b52b28;
+  --device-icon-detail: #fffaf7;
+  --device-icon-screen: #fffaf7;
+  --device-icon-glint: #b52b28;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 52px;
+  padding: 5px 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: #423936;
+  font: 700 13px/1.3 Arial, sans-serif;
+  cursor: pointer;
+}
+
+.intake-device-glyph {
+  display: block;
+  flex: none;
+  width: 36px;
+  height: 36px;
+}
+
+.intake-device-categories > button:hover:enabled { background: #fff; }
+.intake-device-categories > button[aria-pressed="true"],
+.intake-device-categories > button[aria-pressed="true"]:hover:enabled {
+  --device-icon-ink: #fffaf7;
+  --device-icon-face: #ba2c28;
+  --device-icon-detail: #fffaf7;
+  --device-icon-screen: #443936;
+  --device-icon-glint: #ffaba2;
+  border-color: #292524;
+  background: #292524;
+  color: #fff;
+}
+
+.intake-device-categories > button:focus-visible { outline: 3px solid #b21414; outline-offset: 2px; }
+.intake-device-categories > button:disabled { opacity: .65; cursor: default; }
+
+@container device-selector (max-width: 395px) {
+  .intake-device-categories > button {
+    flex-direction: column;
+    gap: 3px;
+    min-height: 68px;
+    padding: 5px 2px;
+    font-size: 12px;
+  }
+  .intake-device-glyph { width: 34px; height: 34px; }
+}
+
+@media (forced-colors: active) {
+  .intake-device-categories > button,
+  .intake-device-categories > button[aria-pressed="true"] {
+    --device-icon-ink: ButtonText;
+    --device-icon-face: ButtonText;
+    --device-icon-detail: ButtonFace;
+    --device-icon-screen: ButtonFace;
+    --device-icon-glint: ButtonText;
+  }
+  .intake-device-categories > button[aria-pressed="true"] { border: 2px solid Highlight; }
+}

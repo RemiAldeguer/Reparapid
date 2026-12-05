@@ -1,3 +1,4 @@
+import {adminGuardSQL,adminGuardValues} from './staff-admins.mjs';
 import {notificationStatus} from './notification-delivery.mjs';
 import {validateNotificationPreferences, NOTIFICATION_EVENTS} from './repair-notifications.mjs';
 import {notificationEnabledSQL} from './notification-storage.mjs';
@@ -7,13 +8,12 @@ export class NotificationError extends Error {
   constructor(status, message) { super(message); this.status = status; }
 }
 
-const sessionGuard = `EXISTS(SELECT 1 FROM sessions s JOIN admin a ON a.id=s.admin_id
-  WHERE s.token_hash=? AND s.expires_at>? AND s.seen_at>? AND a.role='admin')`;
+const sessionGuard=adminGuardSQL();
 
 // The caller has already enforced origin, admin authentication and CSRF. A
 // write also checks the session in SQL, after its body has finished arriving.
 export async function notificationAdminRequest({pathname, method, searchParams, readJSON, repo,
-  config, tokenHash, idleMs, now: clock = Date.now, dispatch, readStore}) {
+  config, tokenHash, idleMs, workshopId=null, now: clock = Date.now, dispatch, readStore}) {
   if (!['/api/admin/notifications', '/api/admin/notifications/retry', '/api/admin/notifications/preview'].includes(pathname)) return null;
   if (pathname === '/api/admin/notifications/preview' && method === 'GET') {
     try {return notificationPreview(searchParams);}
@@ -35,7 +35,7 @@ export async function notificationAdminRequest({pathname, method, searchParams, 
       catch (error) {throw new NotificationError(400, error.message);}
     }
     if (body.enabled === true && !config.configured) throw new NotificationError(503, 'Configurez le service d’e-mail et l’expéditeur avant d’activer les notifications.');
-    const time = clock(), guard = [tokenHash, time, time - idleMs];
+    const time = clock(), guard = adminGuardValues(tokenHash,time,idleMs,workshopId);
     const statements = [];
     if (Object.hasOwn(body, 'enabled')) statements.push({sql: `UPDATE notification_settings SET enabled=? WHERE id=1 AND ${sessionGuard}`, values: [body.enabled ? 1 : 0, ...guard]});
     if (preferences) statements.push({sql: `UPDATE notification_preferences SET payload=? WHERE id=1 AND ${sessionGuard}`, values: [JSON.stringify(preferences), ...guard]});
@@ -59,7 +59,7 @@ export async function notificationAdminRequest({pathname, method, searchParams, 
     const result = await repo.run(`UPDATE repair_notifications SET status='pending',attempts=0,next_attempt_at=?,
       claim_token='',lease_until=0,error='' WHERE id=? AND status='failed' AND created_at>?
       AND ${notificationEnabledSQL} AND ${sessionGuard}`,
-      [time, body.id, time - 23 * 60 * 60 * 1000, tokenHash, time, time - idleMs]);
+      [time, body.id, time - 23 * 60 * 60 * 1000, ...adminGuardValues(tokenHash,time,idleMs,workshopId)]);
     if (!result.changes) throw new NotificationError(409, 'Cet envoi ne peut pas être relancé. Vérifiez son état et l’activation des notifications.');
     dispatch();
     return {ok: true};

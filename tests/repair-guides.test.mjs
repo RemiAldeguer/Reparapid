@@ -7,11 +7,13 @@ import {mkdtemp, mkdir, readFile, realpath, rm, symlink, writeFile} from 'node:f
 import path from 'node:path';
 import os from 'node:os';
 import {fileURLToPath} from 'node:url';
-import {guideCatalog, guideManifest, guideCollections, GUIDE_ORIGIN, GUIDE_PUBLISHED_DATE} from '../src/repair-guides-manifest.mjs';
+import {guideCatalog, guideManifest, guideCollections, GUIDE_ORIGIN, GUIDE_PUBLISHED_DATE, guidePublishedDate} from '../src/repair-guides-manifest.mjs';
+import {servicePages} from '../src/repair-services-manifest.mjs';
 import {legacyPages, legacyRedirects, LEGACY_PUBLISHED_DATE} from '../src/legacy-site-manifest.mjs';
 import {publicAsset, publicSourceAsset, publicPageRedirect, generatedPublicFiles} from '../server/public-assets.mjs';
 import {verifyPublicAssets} from '../scripts/verify-public-assets.mjs';
 import {generateRepairGuides, guideStylesheets, guideSitemap, loadGuideRenderer, loadLegacyRenderer} from '../scripts/generate-repair-guides.mjs';
+import {buildMarketingSummary,readMarketingSummary} from '../server/marketing-summary.mjs';
 import {createApplication} from '../server/application.mjs';
 import worker from '../cloudflare/worker.mjs';
 
@@ -25,14 +27,14 @@ async function populate(root, filename, body = 'SYNTHETIC_GUIDE') {
   await writeFile(path.join(root, filename), body);
 }
 const pages = [guideCatalog, ...guideCollections, ...guideManifest];
-const publicPages = [...pages, ...legacyPages];
+const publicPages = [...pages, ...legacyPages, ...servicePages];
 const redirectAliases = from => from.endsWith('/') ? [from, from.slice(0, -1), from + 'index.html'] : [from];
 const escapedText = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#x27;');
 const unknownPaths = ['/guides/inconnu/', '/guides/inconnu/index.html', '/guides/backup.html', '/guides/PS5/', '/guides//', '/guides/index.html.bak', '/guides/' + guideManifest[0].slug + '/secret.html'];
 
 test('public site origin defaults to the current host and accepts only explicit HTTPS origins', async () => {
   const {DEFAULT_PUBLIC_SITE_ORIGIN, PUBLIC_SITE_ORIGIN, resolvePublicSiteOrigin} = await import('../src/public-site-origin.mjs');
-  assert.equal(DEFAULT_PUBLIC_SITE_ORIGIN, 'https://reparapid.aldeguer-remi.workers.dev');
+  assert.equal(DEFAULT_PUBLIC_SITE_ORIGIN, 'https://reparapid.fr');
   assert.equal(resolvePublicSiteOrigin(), DEFAULT_PUBLIC_SITE_ORIGIN);
   assert.equal(PUBLIC_SITE_ORIGIN, resolvePublicSiteOrigin(process.env.PUBLIC_SITE_ORIGIN));
   assert.equal(resolvePublicSiteOrigin('https://reparapid.fr'), 'https://reparapid.fr');
@@ -74,12 +76,12 @@ test('build origin updates the homepage, static guide canonical and sitemap toge
   assert.ok(output.guide.includes('rel="canonical" href="https://reparapid.fr/guides/ps5-bruit-ventilateur-nettoyage/"'));
   assert.ok(output.sitemap.includes('<loc>https://reparapid.fr/</loc>'));
   assert.ok(!output.sitemap.includes('workers.dev'));
-  assert.equal(GUIDE_ORIGIN, process.env.PUBLIC_SITE_ORIGIN ? new URL(process.env.PUBLIC_SITE_ORIGIN).origin : 'https://reparapid.aldeguer-remi.workers.dev');
+  assert.equal(GUIDE_ORIGIN, process.env.PUBLIC_SITE_ORIGIN ? new URL(process.env.PUBLIC_SITE_ORIGIN).origin : 'https://reparapid.fr');
 });
 
-test('public guide manifest declares 120 distinct slugs, category pages and only known page aliases', () => {
-  assert.equal(guideManifest.length, 120);
-  assert.equal(new Set(guideManifest.map(page => page.slug)).size, 120);
+test('public guide manifest declares 168 distinct slugs, category pages and only known page aliases', () => {
+  assert.equal(guideManifest.length, 168);
+  assert.equal(new Set(guideManifest.map(page => page.slug)).size, 168);
   assert.equal(new Set(pages.map(page => page.pathname)).size, pages.length);
   assert.equal(new Set(pages.map(page => page.filename)).size, pages.length);
   assert.ok(guideManifest.every(page => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(page.slug)));
@@ -230,7 +232,7 @@ for (const platform of ['node', 'worker']) {
 
 test('a cookie policy update has its own consistent document and sitemap date', async () => {
   const page = legacyPages.find(item => item.pathname === '/politique-de-cookies-ue/');
-  assert.equal(page.lastmod, '2026-12-01');
+  assert.equal(page.lastmod, '2026-12-04');
   const xml = guideSitemap();
   const policyEntry = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].find(match => match[1].includes(GUIDE_ORIGIN + page.pathname))[1];
   assert.ok(policyEntry.includes(`<lastmod>${page.lastmod}</lastmod>`));
@@ -241,6 +243,8 @@ test('a cookie policy update has its own consistent document and sitemap date', 
   const json = JSON.parse(/<script type="application\/ld\+json">([\s\S]+?)<\/script>/.exec(html)[1]);
   assert.equal(json['@graph'].find(item => item['@type'] === 'WebPage').dateModified, page.lastmod);
   assert.match(html, new RegExp(`datetime="${page.lastmod}"`, 'i'));
+  assert.ok(html.includes('OVH PRO')&&html.includes('son API')&&html.includes('base de données'));
+  assert.ok(!html.includes('Cloudflare assure actuellement sa distribution'));
 });
 
 test('public guide Node realpath refuses known article symlinks and symlinked guide directories', async t => {
@@ -294,8 +298,8 @@ test('guide renderer emits complete indexable articles, honest metadata, visible
     assert.ok(html.includes('name="description"'));
     assert.ok(html.includes('name="robots" content="index,follow"'));
     assert.ok(html.includes('data-console-kind=') || html.includes('data-guide-device='));
-    assert.ok(html.includes(`dateTime="${GUIDE_PUBLISHED_DATE}"`) || html.includes(`datetime="${GUIDE_PUBLISHED_DATE}"`));
-    assert.ok(html.includes('13 octobre 2026'));
+    assert.ok(html.includes(`dateTime="${page.publishedAt}"`) || html.includes(`datetime="${page.publishedAt}"`));
+    assert.ok(html.includes(({'2026-10-13':'13 octobre 2026','2026-10-14':'14 octobre 2026','2026-12-05':'5 décembre 2026'})[page.publishedAt]));
     if (guide.deviceType === 'smartphone') assert.ok(html.includes('href="/#/accueil?section=rp-contact"'));
     else assert.ok(html.includes('href="/#/demande-reparation'));
     assert.ok(html.includes('href="/guides/"'));
@@ -306,7 +310,7 @@ test('guide renderer emits complete indexable articles, honest metadata, visible
     const article = json['@graph'].find(item => item['@type'] === 'Article');
     assert.equal(article.headline, guide.title);
     assert.equal(article.mainEntityOfPage, GUIDE_ORIGIN + page.pathname);
-    assert.equal(article.datePublished, GUIDE_PUBLISHED_DATE);
+    assert.equal(article.datePublished, page.publishedAt);
     assert.equal(article.image, undefined, 'the brand logo must not impersonate an article illustration');
     assert.ok(json['@graph'].some(item => item['@type'] === 'BreadcrumbList'));
     assert.ok(!json['@graph'].some(item => item['@type'] === 'FAQPage'));
@@ -324,10 +328,10 @@ test('guide renderer emits complete indexable articles, honest metadata, visible
 
 test('guide generation uses a disposable build, supplies every exact public output and rejects symlinks before writing', async t => {
   const root = await directory(t);
-  await populate(root, 'index.html', '<!doctype html><html><head><link rel="stylesheet" crossorigin href="./assets/index-Abcd1234.css"></head><body></body></html>');
+  await populate(root, 'index.html', '<!doctype html><html><head><link rel="stylesheet" crossorigin href="./assets/index-Abcd1234.css"></head><body><div id="root"></div></body></html>');
   await populate(root, 'assets/index-Abcd1234.css', '/* synthetic CSS */');
   const result = await generateRepairGuides(root);
-  assert.equal(result.pages, pages.length + legacyPages.length);
+  assert.equal(result.pages, pages.length + legacyPages.length + servicePages.length);
   assert.equal(result.scripts.length, 1);
   assert.match(result.privacy.script,/^\/assets\/site-consent-[a-f0-9]{8}\.js$/);
   assert.match(result.privacy.stylesheet,/^\/assets\/site-consent-[a-f0-9]{8}\.css$/);
@@ -335,6 +339,7 @@ test('guide generation uses a disposable build, supplies every exact public outp
   assert.ok(privacySource.length<40000,'consent does not load the backoffice');
   assert.ok(!/csrfToken|passwordHash|SYNTHETIC_PRIVATE_EXPORT/.test(privacySource));
   const index=await readFile(path.join(root,'index.html'),'utf8');
+  assert.deepEqual(readMarketingSummary(index,GUIDE_ORIGIN),buildMarketingSummary(process.env),'the protected dashboard reads the same public build configuration as consent');
   assert.ok(index.includes(`<head><script src="${result.privacy.script}"></script>`),'guard runs before any application code');
   const searchScript = result.scripts[0];
   assert.match(searchScript, /^\/assets\/guide-search-[a-f0-9]{8}\.js$/);
@@ -395,7 +400,7 @@ test('console and smartphone catalogs contain the right articles and distinct ca
   const phones = guides.filter(guide => guide.deviceType === 'smartphone');
   const consoles = guides.filter(guide => guide.deviceType !== 'smartphone');
   assert.equal(phones.length, 48);
-  assert.equal(consoles.length, 72);
+  assert.equal(consoles.length, 120);
   for (const page of guideCollections) {
     const html = renderer.renderGuideDocument({collection: page.collection, stylesheets: ['/assets/index-Abcd1234.css']});
     const wanted = page.collection === 'smartphones' ? phones : consoles;

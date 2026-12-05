@@ -2,44 +2,55 @@
 
 Site de réparation de consoles pour **RépaRapid · Maxxi Games**, au Kremlin-Bicêtre, et application de gestion des dossiers du magasin. Cette copie indépendante de La Clinique Rétro a été créée le 12 octobre 2026 ; elle conserve le métier et l’administration de l’application d’origine. Le dépôt contient les sources, les migrations, les tests et la documentation ; chaque installation démarre avec sa propre base vide.
 
-**Vitrine publiée : [https://reparapid.aldeguer-remi.workers.dev](https://reparapid.aldeguer-remi.workers.dev).** Nouveau parcours de réparation publié et vérifié le 12 octobre 2026 : HTML, JavaScript et CSS identiques au build, coordonnées publiques accessibles et routes privées refusant les accès anonymes. La D1 dédiée est conservée ; une cinquième migration additive pour les préférences d’e-mail a été appliquée le 20 novembre 2026. Le compte administrateur principal a été créé et sa connexion vérifiée le **13 octobre 2026**, sans modification des clients, dossiers ou données de l’atelier. Les paramètres d’envoi sont configurés en mode test ; l’expéditeur de démonstration Resend est limité à la boîte du compte.
+**Site publié : [https://reparapid.fr](https://reparapid.fr), sur l’hébergement OVH PRO existant depuis le 4 décembre 2026.** Le frontend et l’API PHP/MySQL remplacent WordPress, avec reprise des comptes, dossiers, révisions et historiques. L’import a été contrôlé avant activation des écritures OVH ; les anciennes sessions sont exclues. La source D1 reste conservée et gelée. L’ancienne adresse Cloudflare redirige désormais les navigations vers ce domaine en 308 ; ses anciennes API répondent 410 sans accéder aux données.
 
-Historique — mise à jour publiée le **22 novembre 2026** : CGU/CGV, mentions et rétractation, liens Instagram/TikTok Maxxi Games, et onglet **E-mails** pour les activations Client/Magasin et les aperçus. **694 tests réussis (632 + 62 Cloudflare)**, TypeScript et build validés ; assets servis conformes et routes privées protégées. Aucune nouvelle migration ni modification des données métier D1. Le fournisseur d’e-mail reste à configurer, et les informations légales manquantes restent signalées ci-dessous.
+La clé Resend est configurée côté serveur OVH et le domaine d’expédition Réparapid est vérifié, avec TLS obligatoire. Le mode test global est retiré : les messages clients vont uniquement à leur adresse de contact, sans copie au magasin ; les alertes magasin vont aux trois boîtes administrateurs configurées en privé. Le test autorisé depuis l’expéditeur du domaine a obtenu HTTP 200 et le statut fournisseur **Delivered** pour ses deux destinataires. Les identifiants réels Analytics et Clarity sont servis après consentement. Des visites et événements `page_view` sont visibles en temps réel dans GA4 ; aucun enregistrement Clarity n’était encore affiché au dernier contrôle. Les vérifications et leurs limites sont détaillées dans [TESTS.md](TESTS.md).
 
-Le domaine [reparapid.fr](https://reparapid.fr/) conserve son site WordPress. Aucune bascule DNS ni modification de ce site n’a été effectuée ; l’application Cloudflare utilise actuellement l’adresse `workers.dev` ci-dessus.
+Historique : le parcours initial Cloudflare a été publié le 12 octobre 2026, son compte administrateur vérifié le 13 octobre et la migration additive des préférences d’e-mail appliquée le 20 novembre. Ces dates ne décrivent pas la configuration d’envoi actuelle sur OVH.
+
+Historique — mise à jour publiée le **22 novembre 2026** : CGU/CGV, mentions et rétractation, liens Instagram/TikTok Maxxi Games, et onglet **E-mails** pour les activations Client/Magasin et les aperçus. **694 tests réussis (632 + 62 Cloudflare)**, TypeScript et build validés ; assets servis conformes et routes privées protégées. Aucune nouvelle migration ni modification des données métier D1. À cette date, le fournisseur d’e-mail restait à configurer ; les informations légales manquantes restent signalées ci-dessous.
+
+La bascule a conservé les DNS du domaine principal, de `www` et de la messagerie. WordPress et les sauvegardes finales sont conservés en privé pour récupération. Après toute nouvelle écriture OVH, un retour arrière nécessite une sauvegarde et un rapprochement des données ; ne pas réactiver aveuglément l’ancienne D1. [État et procédure de migration](docs/migration-ovh.md).
 
 ## Politique de cookies
 
-La [politique de cookies](https://reparapid.aldeguer-remi.workers.dev/politique-de-cookies-ue/) détaille les sessions nécessaires et les outils facultatifs. Un panneau commun à l’accueil, aux pages vitrine et aux tutoriels propose **Tout refuser**, **Tout accepter** et **Personnaliser**, avec le même format pour accepter et refuser. Les choix indépendants **Statistiques Google Analytics 4** et **Clics et mouvements Microsoft Clarity** sont désactivés par défaut. Le bouton **Cookies** permet de les modifier ; le choix est conservé 180 jours.
+La [politique de cookies](https://reparapid.fr/politique-de-cookies-ue/) détaille les sessions nécessaires et les outils facultatifs. Un panneau commun à l’accueil, aux pages vitrine et aux tutoriels propose **Tout refuser**, **Tout accepter** et **Personnaliser**, avec le même format pour accepter et refuser. Les choix indépendants **Statistiques Google Analytics 4** et **Clics et mouvements Microsoft Clarity** sont désactivés par défaut. Le bouton **Cookies** permet de les modifier ; le choix est conservé 180 jours.
 
-Les intégrations sont prêtes mais restent inactives sans leurs identifiants publics. Définir `PUBLIC_GA4_ID` et `PUBLIC_CLARITY_ID` dans l’environnement de compilation, puis reconstruire avec `PUBLIC_SITE_ORIGIN` correspondant à la cible. Aucun secret d’API n’est nécessaire. Les espaces client, formulaire et backoffice sont exclus ; les outils ne démarrent qu’après accord sur une page publique autorisée. [Configuration et recette des statistiques](docs/consentement-statistiques.md).
+Les projets GA4 et Clarity sont créés et leurs identifiants réels sont intégrés au petit bootstrap publié, après validation des conditions par l’utilisateur. Ils restent absents de cette documentation ; ce sont des identifiants publics de balises, sans clé API. La recette réelle a vérifié les scripts présents selon chaque choix, les transitions vers les espaces privés et le retrait. GA4 reçoit des événements en temps réel ; l’apparition des enregistrements et cartes de chaleur Clarity reste à confirmer. Les observations des scripts ne constituent pas une capture exhaustive du réseau. [Configuration et recette des statistiques](docs/consentement-statistiques.md).
 
-Le chemin historique est conservé et la version de la politique est datée du 23 novembre 2026, indépendamment des CGV et des autres pages. Le champ facultatif `lastmod` du manifeste aligne sa date dans le HTML, le JSON-LD et le sitemap.
+Le chemin historique est conservé. La politique publiée est datée du 4 décembre 2026 pour décrire l’hébergement OVH et la redirection de l’ancienne adresse Cloudflare, indépendamment des CGV. Le champ facultatif `lastmod` du manifeste aligne sa date dans le HTML, le JSON-LD et le sitemap ; les dates des autres pages restent inchangées.
 
-## Préparation du remplacement de reparapid.fr
+## Production OVH et anciennes URL
+
+La production réutilise **l’hébergement OVH PRO existant**, avec PHP/MySQL. Le portage, les outils de transfert et la construction du paquet sont dans [ovh/README.md](ovh/README.md). Node et le Worker applicatif restent des implémentations de référence et des options pour d’autres installations ; ils ne sont plus les serveurs d’écriture de cette production. La racine imposée par OVH contient trois fichiers réguliers, dont un relais PHP vers la release protégée ; les sources serveur et la configuration restent hors du Web.
 
 Le relevé du 22 novembre 2026 récupère **170 anciennes URL** : 22 chemins HTML conservés, 9 regroupements par redirection permanente et 139 alias de médias inventoriés. Les 21 pages statiques ajoutées au nouveau site gardent les slugs consoles, smartphones, tablettes et atelier ; leurs métadonnées, leur contenu et leurs liens restent spécifiques à leur sujet. Les smartphones et tablettes orientent vers le contact du magasin, le formulaire actuel étant réservé aux consoles.
 
-[Inventaire JSON](docs/seo/anciens-slugs-2026-11-22.json), [CSV](docs/seo/anciens-slugs-2026-11-22.csv) et [procédure de migration](docs/seo/migration-reparapid.md). Le relevé ne remplace pas Search Console ni les journaux historiques. **Les 139 fichiers médias doivent être préservés avant la bascule.** Aucune modification DNS ou WordPress n’a été effectuée.
+[Inventaire JSON](docs/seo/anciens-slugs-2026-11-22.json), [CSV](docs/seo/anciens-slugs-2026-11-22.csv) et [procédure SEO](docs/seo/migration-reparapid.md). Les **139 médias historiques** vérifiés sont inclus dans la release OVH. Le relevé et la conservation des chemins ne prouvent pas une indexation ni un classement dans Google.
 
-`src/legacy-site-manifest.mjs` est la liste exacte des pages et redirections ; `src/legacy-site-pages.tsx` porte leur contenu. Le générateur commun produit 144 pages statiques et un sitemap de 145 URL, accueil compris. `PUBLIC_SITE_ORIGIN` aligne canonical, métadonnées, robots et sitemap ; son défaut reste l’adresse workers.dev. Pour la future bascule seulement : `PUBLIC_SITE_ORIGIN=https://reparapid.fr npm run build`, avec contrôle des origines serveur et d’envoi. Le domaine ne se change pas par ce build seul.
+`src/legacy-site-manifest.mjs` est la liste exacte des pages et redirections ; `src/legacy-site-pages.tsx` porte leur contenu. Le générateur commun produit 144 pages statiques et un sitemap de 145 URL, accueil compris. `PUBLIC_SITE_ORIGIN` vaut désormais `https://reparapid.fr` par défaut et aligne canonical, métadonnées, robots et sitemap ; une autre installation peut fournir sa propre origine HTTPS. Une publication OVH exige aussi le paquet PHP, sa configuration privée et les contrôles d’exploitation.
+
+**SEO/GEO publié et vérifié le 4 décembre :** le véritable accueil est pré-rendu en HTML visible sans JavaScript, sans appel API ni contenu réservé aux robots. L’identité publique de l’atelier est partagée par l’accueil, les pages historiques et les articles. `llms.txt` est un index complémentaire de 132 liens canoniques vers les services et tutoriels, soumis au contrôle de secrets. Les formulaires pré-rendus ne peuvent pas soumettre de données personnelles avant activation par JavaScript. Les versions bureau et mobile ont été vérifiées avec et sans JavaScript. Aucune garantie de classement ou de citation IA n’est annoncée. [Audit et suivi SEO/GEO](docs/seo/geo-seo-2026-12-04.md).
 
 Les interactions de la vitrine, du formulaire et du portail ont reçu des retours visuels brefs, désactivés avec `prefers-reduced-motion`. **734 tests (672 + 62 Cloudflare)**, TypeScript, build et publication workers.dev vérifiés ; les données D1 sont préservées. Détails dans [TESTS.md](TESTS.md).
 
-La configuration effective de cette machine est `.wrangler/reparapid.production.jsonc`, exclue de Git. Elle contient les identifiants du compte et de la D1 dédiée. Le fichier versionné `wrangler.jsonc` reste un modèle portable avec un identifiant nul : configurez une nouvelle base pour une autre installation. Aucun déploiement Cloudflare n’est effectué par la CI GitHub.
+La configuration de l’ancienne application Cloudflare de cette machine est `.wrangler/reparapid.production.jsonc`, exclue de Git. Elle contient les identifiants de son compte et de sa D1 conservée ; ce n’est plus la configuration de publication du site OVH. Le fichier versionné `wrangler.jsonc` reste un modèle portable avec un identifiant nul : configurez une nouvelle base pour une autre installation. Aucun déploiement Cloudflare n’est effectué par la CI GitHub.
 
-Pour republier cette installation depuis cette machine :
-
-```sh
-npm run build
-npx wrangler deploy --config .wrangler/reparapid.production.jsonc --keep-vars
-```
+Pour republier **la production OVH**, construire pour `https://reparapid.fr`, créer une nouvelle release avec les outils de `ovh/`, puis suivre ses contrôles de publication. **Ne pas redéployer le Worker applicatif sur l’ancienne adresse de production** : cela pourrait rouvrir l’ancienne base. Sa redirection utilise un point d’entrée stateless et une configuration privée dédiée, sans accès à la D1 ni assets ou tâche planifiée actifs ; le binding D1 reste conservé.
 
 **Réparer. Préserver. Rejouer.**
 
 **Reprise dans une nouvelle session IA :** commencer par [CONTEXTE_PROJET.md](CONTEXTE_PROJET.md), le guide de l’architecture, du métier, de la sécurité, du déploiement et des évolutions de cette conversation. [AGENTS.md](AGENTS.md) sert de point d’entrée aux agents ; [TESTS.md](TESTS.md) consigne la validation actuelle.
 
 La vitrine permet à un particulier de demander une réparation, de créer son compte et de préparer l’envoi de sa console. Après diagnostic, le magasin publie le devis et les frais de retour propres au dossier. Le client accepte la réparation, demande le retour ou accepte une offre de rachat pour pièces si la console est irréparable. Le magasin confirme manuellement le virement de retour puis l’expédition ; le devis accepté est repris pour la facturation de la réparation. L’accès **Magasin** ouvre l’application protégée : clients, consoles, dossiers, stock, paiements et exports. L’espace client présente uniquement les consoles et demandes de son propriétaire. Le socle d’ateliers distincts est conservé côté serveur ; le rôle effectif du compte du magasin reste celui de la plateforme, tandis que l’interface affiche Administrateur.
+
+## Visibilité Google, IA et avis Maxxi Games
+
+**Publié et contrôlé sur reparapid.fr : code `0008f81`, 873 tests réussis, 151 pages auditées et 961 contrôles HTTP conformes.** Le favicon reprend le vrai logo Réparapid en PNG192 à l’adresse stable `/favicon.png`. Google a reçu une demande de réindexation de l’accueil ; le renouvellement de son ancienne icône dépend de sa prochaine exploration.
+
+Une deuxième passe renforce six pages de réparation (PS5, Switch 2, Xbox Series, PS4, Switch et Xbox One), leurs liens avec les hubs et les 120 tutoriels, les données structurées et les dates éditoriales vérifiées. Le catalogue compte désormais **151 pages indexables** et l’index complémentaire `llms.txt` **138 liens canoniques**. Les interfaces privées et le formulaire sont chargés à la demande : le JavaScript initial compressé de l’accueil diminue de **49,1 %**, le CSS de **46,5 %**, à environnement comparable. Ces mesures de fichiers ne sont pas des Core Web Vitals.
+
+La section d’avis privilégie la fiche Google de **Maxxi Games : 4,6/5 et 427 avis**, relevés le 4 décembre 2026. Trois courts extraits concernent le travail du technicien ; les liens Gamepedia et Magasin.tel sont identifiés comme reprises Google, sans addition de leurs notes. Aucune note agrégée n’est ajoutée aux données structurées de l’établissement. La propriété HTTPS Search Console est validée et le sitemap envoyé ; cela ne prouve ni l’indexation des nouvelles pages ni une position future. [Périmètre et validation](spec/SPEC-seo-visibility.md).
 
 ## Virements et récupération de la console
 
@@ -53,7 +64,7 @@ Les CGV courantes restent en version **2026-11-23.2** ; les accords enregistrés
 
 ## Protections de sécurité
 
-Les accès clients et magasin restent contrôlés côté serveur : sessions opaques, cookies protégés, CSRF, vérification du propriétaire et séparation des ateliers. Les données et exports privés ne deviennent pas des fichiers publics. La clé d’envoi Resend appartient aux secrets Cloudflare en production, jamais aux variables `VITE_*` ni aux sources. La clé d’envoi de test est configurée comme secret serveur, sans être affichée au navigateur.
+Les accès clients et magasin restent contrôlés côté serveur : sessions opaques, cookies protégés, CSRF, vérification du propriétaire et séparation des ateliers. Les données et exports privés ne deviennent pas des fichiers publics. La clé d’envoi Resend appartient à la configuration privée de l’hébergement, jamais aux variables `VITE_*` ni aux sources. Elle est configurée dans la production OVH actuelle ; les messages clients et magasin suivent désormais leurs destinataires distincts.
 
 Le build refuse des formats de clés connus et les valeurs exactes des principaux secrets serveur lorsqu’elles sont disponibles dans l’environnement de compilation, sans les afficher. Ce contrôle couvre les fichiers publics HTML/JS/CSS et les guides ; il complète la liste des assets autorisés et ne constitue pas un détecteur universel. Les dépendances de développement sont également auditées. La CI installe sans scripts et refuse les alertes hautes ou critiques.
 
@@ -77,19 +88,19 @@ Le client accepte expressément le devis et les CGV ; le bouton d’un devis pay
 
 Les e-mails clients et magasin reprennent le logo original, le noir et rouge RépaRapid, une fiche de dossier, la frise d’avancement et une prochaine action adaptée au destinataire. Les retours et rachats ne sont pas présentés comme des réparations terminées. La version texte reste disponible ; les éléments essentiels fonctionnent sans chargement d’image. Le logo PNG est le seul asset, auto-hébergé et sans identifiant de client. Les ateliers distincts affichent leur propre nom.
 
-`server/notification-email.mjs` est le modèle HTML commun à Node et Worker, également utilisé dans l’aperçu. `src/notification-preview-document.mjs` neutralise les liens et les contenus actifs ; seule l’URL exacte du logo public local est autorisée. Les exemples ne consultent aucun dossier et n’envoient aucun e-mail. La présentation ne modifie ni les destinataires, ni les préférences enregistrées, ni les clés d’idempotence. Le routage privé de test reste actif.
+`server/notification-email.mjs` est le modèle HTML commun à Node et Worker, également utilisé dans l’aperçu. `src/notification-preview-document.mjs` neutralise les liens et les contenus actifs ; seule l’URL exacte du logo public local est autorisée. Les exemples ne consultent aucun dossier et n’envoient aucun e-mail. La présentation ne modifie ni les destinataires, ni les préférences enregistrées, ni les clés d’idempotence. Le routage réel par audience est désormais actif sur OVH.
 
 Validation : **753 tests (688 + 65 Cloudflare)**, TypeScript, build de 126 modules / 158 fichiers et assemblage Worker réussis. Recette navigateur sur données fictives : e-mails à 320 px et sur ordinateur, aperçu réel inerte dans le backoffice, confirmation de devis simplifiée et absence d’action de rétractation dans le portail. Publication contrôlée sur 100 % du trafic : neuf fichiers/pages conformes au paquet validé, accès privés refusés et métadonnées D1 inchangées. Aucun envoi réel effectué pour cette recette.
 
 La section **Les réseaux de Maxxi Games** relie les comptes [Instagram du magasin](https://www.instagram.com/maxxigames_kremlinbicetre/) et [TikTok du magasin](https://www.tiktok.com/@maxxigameskremlinbicetre). Elle n’intègre aucun widget externe ni compteur inventé. Le parcours et les avis restent respectivement les deuxième et troisième sections de l’accueil.
 
-## Préparer le remplacement de reparapid.fr
+## Domaine canonique et conservation SEO
 
-L’[inventaire et le plan de migration](docs/seo/migration-reparapid.md) conservent **170 slugs de l’ancien site** : 31 pages/archives et 139 alias d’images. Le nouveau site sert 22 chemins HTML à l’identique, accueil compris, et neuf regroupements par redirection permanente 308. Les pages consoles, marques, smartphones, tablettes, atelier, blog et cookies sont de vrais documents HTML. Les 139 médias originaux sont archivés et vérifiés en sauvegarde privée ; ils restent à servir sur la cible avant activation de leurs alias. Aucun DNS ni WordPress modifié.
+L’[inventaire et le plan de migration](docs/seo/migration-reparapid.md) conservent **170 slugs de l’ancien site** : 31 pages/archives et 139 alias d’images. Le nouveau site sert 22 chemins HTML à l’identique, accueil compris, et neuf regroupements par redirection permanente 308. Les pages consoles, marques, smartphones, tablettes, atelier, blog et cookies sont de vrais documents HTML. Les 139 médias originaux vérifiés sont inclus sur OVH avec leurs alias. Le remplacement de WordPress le 4 décembre a conservé les DNS du domaine principal et de la messagerie.
 
 `src/legacy-site-manifest.mjs` déclare les chemins ; `src/legacy-site-pages.tsx` porte les contenus. Le générateur des guides produit aussi ces 21 pages, avec métadonnées propres et sitemap commun (145 URL). Les pages smartphones/tablettes orientent vers le contact magasin ; le formulaire de dossier reste consacré aux consoles.
 
-L’origine canonique reste celle de `workers.dev`. Pour la future bascule uniquement :
+L’origine canonique publiée est `https://reparapid.fr`. Pour les prochaines publications OVH :
 
 ```sh
 PUBLIC_SITE_ORIGIN=https://reparapid.fr npm run build
@@ -99,15 +110,15 @@ Cette variable exige une origine HTTPS sans identifiants, chemin, paramètres ou
 
 ## Tutoriels de réparation de consoles et smartphones
 
-Le catalogue [/guides/](https://reparapid.aldeguer-remi.workers.dev/guides/) rassemble **120 tutoriels en français**, dont **96 ajoutés lors de cette reprise**. Deux pages facilitent la navigation : [Consoles et manettes](https://reparapid.aldeguer-remi.workers.dev/guides/consoles/) (**72 guides**) et [Smartphones](https://reparapid.aldeguer-remi.workers.dev/guides/smartphones/) (**48 guides**). Les familles sont PlayStation (19), Nintendo (29), Xbox (14), Sega (7), Steam Deck (3), iPhone (24), Samsung Galaxy (10), Google Pixel (8), Xiaomi/Redmi/Poco (4) et Motorola (2).
+Le catalogue [/guides/](https://reparapid.fr/guides/) rassemble **120 tutoriels en français**, dont **96 ajoutés lors de cette reprise**. Deux pages facilitent la navigation : [Consoles et manettes](https://reparapid.fr/guides/consoles/) (**72 guides**) et [Smartphones](https://reparapid.fr/guides/smartphones/) (**48 guides**). Les familles sont PlayStation (19), Nintendo (29), Xbox (14), Sega (7), Steam Deck (3), iPhone (24), Samsung Galaxy (10), Google Pixel (8), Xiaomi/Redmi/Poco (4) et Motorola (2).
 
 Chaque article présente symptômes, matériel, procédure, contrôles, conditions d’arrêt, deux exemples, deux questions fréquentes et sources primaires liées : **240 exemples et 240 FAQ**. Les remplacements concernent des modèles précis ; les étapes abrégées renvoient aux procédures illustrées du fabricant ou d’iFixit. Les démontages précisent les risques de batteries et nappes, ainsi que les limites de calibration et d’étanchéité. Aucun prix, délai ou témoignage client n’est inventé. Les guides smartphones renvoient au contact de l’atelier ; ils ne créent pas de demande dans le formulaire réservé aux consoles.
 
 Le contenu complet est rendu en HTML statique pendant le build et reste lisible sans JavaScript. Une recherche progressive, limitée au catalogue et aux deux catégories, filtre localement par famille, marque, modèle et panne, avec normalisation des accents et cumul des mots. Elle indique le nombre de résultats, permet d’effacer la recherche et masque les familles vides. Sans JavaScript, toutes les cartes et liens restent visibles. Ce petit script n’utilise ni stockage, ni réseau, ni bundle de gestion. Les illustrations natives comprennent consoles, manettes et smartphones ; les trois cartes de l’accueil ouvrent des guides Switch, PS5 et iPhone.
 
-Les titres/descriptions uniques, canonical/Open Graph, fil d’Ariane et données structurées `Article`/`BreadcrumbList` sont conservés. Les trois catalogues utilisent `CollectionPage` avec la liste de leurs articles ; les FAQ restent visibles sans schéma `FAQPage`. La date éditoriale est fixe, indépendante du rebuild. Le sitemap contient **124 URL** : accueil, catalogue, deux catégories et 120 articles ; aucune API ou route hash privée. `robots.txt` annonce le sitemap et exclut `/api/` de l’exploration, sans remplacer les autorisations serveur.
+Les titres/descriptions uniques, canonical/Open Graph, fil d’Ariane et données structurées `Article`/`BreadcrumbList` sont conservés. Les trois catalogues utilisent `CollectionPage` avec la liste de leurs articles ; les FAQ restent visibles sans schéma `FAQPage`. La date éditoriale est fixe, indépendante du rebuild. Le sitemap commun contient **145 URL** : accueil, catalogue, deux catégories, 120 articles et 21 pages historiques ; aucune API ou route hash privée. `robots.txt` annonce le sitemap et exclut `/api/` de l’exploration, sans remplacer les autorisations serveur.
 
-Le canonical reste **https://reparapid.aldeguer-remi.workers.dev**. Le WordPress et le DNS de **reparapid.fr** restent inchangés. Aucune indexation ou position Google n’est prouvée ; Search Console n’a pas été consultée. Le Journal d’activité et sa route d’interface restent retirés ; les événements du domaine sont conservés.
+Le canonical publié est désormais **https://reparapid.fr**. WordPress est conservé hors du chemin publié ; les DNS du domaine principal et de la messagerie restent inchangés. Aucune indexation ou position Google n’est prouvée ; Search Console n’a pas été consultée. Le Journal d’activité et sa route d’interface restent retirés ; les événements du domaine sont conservés.
 
 **Validation : 523 tests réussis (478 + 45)**, 13 tests de guides et TypeScript revérifiés après les dernières précisions, build final de 94 modules et 135 fichiers. La publication reçoit 100 % du trafic Cloudflare ; 123 pages et les ressources SEO/recherche correspondent au build, avec 140 contrôles SEO réussis et sept assets principaux conformes, dont le logo Maxxi Games. Les API privées restent refusées aux visiteurs anonymes. Recette visuelle réelle à 1280 px ; les tentatives de viewport mobile sont restées à cette largeur et ne constituent pas une nouvelle validation sur téléphone. Le détail et les limites figurent dans [TESTS.md](TESTS.md). Le résultat antérieur de 522 tests, 25 pages et 37 contrôles SEO concerne le premier catalogue de 24 articles.
 
@@ -119,7 +130,7 @@ Les 24 articles initiaux sont dans `src/repair-guides-content.ts`, qui agrège `
 
 Pour consulter localement, construire puis utiliser `npm start` ou un serveur Node temporaire servant le `dist/` validé. Vite ne génère pas ces pages à la volée. Node et Worker partagent la liste exacte des fichiers dans `server/public-assets.mjs` : GET/HEAD des pages connues, 308 pour leurs alias sans slash et `index.html`, refus des chemins inconnus et liens symboliques. La liste source accepte seulement les assets de marque déclarés ; elle n’autorise aucun HTML, export ou fichier SEO copié dans `public/`.
 
-Une publication utilise la configuration privée `.wrangler/reparapid.production.jsonc`, avec `run_worker_first=true`, `html_handling: "none"` et `not_found_handling: "none"`. Comparer le build final aux pages, scripts et assets réellement servis. Cette évolution ne demande aucune migration ni import D1. Pour un futur changement de domaine, utiliser `PUBLIC_SITE_ORIGIN` au build, vérifier les origines applicatives, reconstruire et contrôler les canonical, robots et sitemap.
+Pour une installation Worker indépendante, sa configuration doit utiliser `run_worker_first=true`, `html_handling: "none"` et `not_found_handling: "none"`. Comparer le build final aux pages, scripts et assets réellement servis. Cette évolution ne demande aucune migration ni import D1. Pour un futur changement de domaine, utiliser `PUBLIC_SITE_ORIGIN` au build, vérifier les origines applicatives, reconstruire et contrôler les canonical, robots et sitemap.
 
 ## Identité visuelle RépaRapid
 
@@ -338,7 +349,7 @@ La prévisualisation présente le sujet, le contenu et les scénarios disponible
 
 Aucun transfert ni effacement de l’ancien localStorage n’est automatique. Lorsqu’une sauvegarde ancienne est accessible sur la même origine, un bouton permet de la récupérer. L’authentification **ne protège pas rétroactivement** les fichiers HTML autonomes, les exports JSON ou le localStorage de l’ancienne version. Protégez ou supprimez ces copies après une migration vérifiée.
 
-Les nouvelles données d’atelier sont dans SQLite pour Node ou D1 pour Cloudflare, pas dans localStorage. Un changement n’est confirmé qu’après validation serveur. Pendant l’enregistrement, les nouvelles actions sont bloquées. En cas d’échec ou de conflit, un écran permet de récupérer le brouillon JSON puis de recharger l’état serveur ; aucun écrasement concurrent n’est effectué automatiquement. Une expiration de session peut faire perdre une modification non confirmée : ne fermez pas l’onglet pendant l’enregistrement.
+Les nouvelles données de cette production sont dans MySQL sur OVH. Les autres installations utilisent SQLite pour Node ou D1 pour Cloudflare, sans stockage métier dans localStorage. Un changement n’est confirmé qu’après validation serveur. Pendant l’enregistrement, les nouvelles actions sont bloquées. En cas d’échec ou de conflit, un écran permet de récupérer le brouillon JSON puis de recharger l’état serveur ; aucun écrasement concurrent n’est effectué automatiquement. Une expiration de session peut faire perdre une modification non confirmée : ne fermez pas l’onglet pendant l’enregistrement.
 
 ## Configuration et hébergement
 
@@ -352,7 +363,7 @@ Le fichier `.env` est facultatif en local. Copiez `.env.example` pour personnali
 | `PORT` | Port de l’API et du site, par défaut `3040`. |
 | `DATABASE_PATH` | Base SQLite persistante, par défaut `data/clinique.sqlite`. Le chemin relatif part de la racine du projet. |
 
-En production, installez l’application sur un serveur Node avec un disque persistant et un reverse proxy HTTPS. Servez l’interface et `/api/` sous **la même origine** et préservez les en-têtes `Origin` du navigateur. L’API refuse de démarrer en production sans origine HTTPS. N’exposez pas directement son port HTTP ; le proxy assure la terminaison TLS. Le dossier de données ne doit jamais être servi par le proxy.
+Pour une installation utilisant **le backend Node**, installez l’application sur un serveur avec un disque persistant et un reverse proxy HTTPS. La production Réparapid utilise désormais la cible PHP/MySQL décrite dans [ovh/README.md](ovh/README.md). Servez l’interface et `/api/` sous **la même origine** et préservez les en-têtes `Origin` du navigateur. L’API refuse de démarrer en production sans origine HTTPS. N’exposez pas directement son port HTTP ; le proxy assure la terminaison TLS. Le dossier de données ne doit jamais être servi par le proxy.
 
 Le serveur Node héberge plusieurs ateliers séparés dans **une instance serveur**, avec un super administrateur et un administrateur par atelier. N’utilisez pas la base SQLite sur un système de fichiers réseau ou dans plusieurs réplicas. GitHub Pages et un hébergement purement statique ne peuvent pas faire fonctionner cette authentification. Le code peut rester public sans publier le compte ou les données.
 
@@ -373,7 +384,7 @@ Le serveur ne fait pas confiance aux en-têtes `X-Forwarded-For` fournis par les
 
 Les informations effectivement affichées à un utilisateur autorisé restent lisibles dans le DOM et les outils de son navigateur. La protection repose sur l’autorisation serveur, la minimisation des données envoyées et le retrait des vues après la session ; elle ne cherche pas à masquer les données à leur propre destinataire. L’écran de connexion et le HTML public ne contiennent aucune donnée métier.
 
-Ce socle ne remplace pas un audit de sécurité. Il ne comprend pas de MFA, de comptes administrateurs multiples, de connexion sociale ni de récupération par e-mail. La base n’est pas chiffrée par l’application : les accès système, le disque et les sauvegardes doivent être protégés par l’exploitant.
+Ce socle ne remplace pas un audit de sécurité. Il ne comprend pas de MFA, de connexion sociale ni de récupération par e-mail. Les comptes supplémentaires du magasin sont gérés uniquement par son compte principal depuis les réglages. La base n’est pas chiffrée par l’application : les accès système, le disque et les sauvegardes doivent être protégés par l’exploitant.
 
 ### Protection des fichiers publics — validée le 13 octobre
 
@@ -393,9 +404,23 @@ L’inscription publique conserve une différence de réponse entre une créatio
 
 Les illustrations de l’atelier utilisent `ShopConsoleArt` comme la vitrine, avec un adaptateur dans `console-appearance.ts` et des cadres bornés dans `workshop-console-art.css`. Les matériaux, ombres, reflets de verre et commandes sont affinés dans ce SVG ; `shop-console-details.tsx` ajoute les détails de surface en respectant les transformations et les accessoires au premier plan. La parité des 38 modèles du catalogue est testée ; les photos restent prioritaires et les modèles non couverts gardent un repli. Les détails de recette et les limites de viewport de chaque reprise figurent dans [TESTS.md](TESTS.md).
 
+## Administrateurs du magasin
+
+Dans **Réglages & sauvegardes → Administrateurs**, le compte principal peut créer jusqu’à 20 accès supplémentaires, les désactiver/réactiver et changer leur mot de passe. Chaque action exige son mot de passe actuel. Le compte principal reste protégé ; un compte secondaire dispose des fonctions du magasin, sans gérer l’équipe ni la plateforme. L’inscription publique d’administrateurs reste fermée et aucun e-mail d’invitation n’est envoyé automatiquement.
+
+Les sessions des membres sont distinctes de celles du principal. La désactivation et le changement de mot de passe ferment les sessions concernées ; la modification de son propre mot de passe reste limitée à son compte. Les accès restent hors de la sauvegarde métier et de sa restauration. Le mot de passe principal existant est préservé lors de la migration additive.
+
+Node crée les deux tables au démarrage comme le reste de son schéma local ; les installations D1 doivent appliquer `0006_staff_admins.sql` sur leur propre cible. Pour la production OVH, utiliser exclusivement la [migration additive explicite](ovh/README.md#ajout-des-administrateurs-du-magasin), jamais une nouvelle installation ou un import de remplacement. L’ancienne production D1 reste gelée.
+
+## SEO & marketing
+
+L’onglet **SEO & marketing** du magasin rassemble les demandes issues du formulaire, leur évolution sur 30/90 jours et les modèles les plus demandés. Les devis acceptés décrivent la cohorte des demandes, sans prétendre mesurer un taux de conversion des visites. Les dossiers créés manuellement sont exclus et les dates sont regroupées en UTC.
+
+La couverture technique présente le catalogue livré, les liens sitemap/robots/llms et les balises configurées dans cette version. Les rapports Analytics, Clarity et Search Console s’ouvrent chez leurs fournisseurs ; aucune connexion à leurs API ni donnée de trafic simulée. La présence d’une balise ne prouve pas sa réception ou une indexation Google. Aucun script tiers ne se charge dans le backoffice. Les ateliers distincts n’accèdent pas à ce suivi du site principal.
+
 ## Changement et récupération du mot de passe
 
-Dans l’application : **Réglages & sauvegardes → Compte administrateur**. Le mot de passe actuel est requis. Toutes les sessions sont invalidées après le changement.
+Dans l’application : **Réglages & sauvegardes → Compte administrateur**. Le mot de passe actuel est requis. Les sessions de ce compte sont invalidées après le changement.
 
 En cas d’oubli, depuis le terminal du serveur avec le même chemin de base :
 
@@ -411,7 +436,7 @@ Exportez régulièrement un JSON depuis l’application. Pour sauvegarder aussi 
 
 ## Hébergement Cloudflare
 
-Reparapid est publié sur [https://reparapid.aldeguer-remi.workers.dev](https://reparapid.aldeguer-remi.workers.dev), avec une base D1 dédiée. Sur cette machine, utilisez la configuration privée `.wrangler/reparapid.production.jsonc` pour agir sur cette installation.
+Cette section décrit le backend Cloudflare pour **une installation indépendante**. L’ancienne production Réparapid sur workers.dev est désormais une redirection stateless vers [reparapid.fr](https://reparapid.fr) ; son API est retirée et sa D1 conservée ne reçoit plus d’écritures. Ne pas appliquer les commandes de déploiement applicatif suivantes à cette ancienne production.
 
 Le dossier `cloudflare/` fournit une API Workers avec une base D1 persistante et les mêmes écrans d’administration. Seuls les fichiers de `dist/` autorisés par la liste publique partagée sont servis. Le serveur Node local reste disponible avec `npm start` ; sa base SQLite et la base Cloudflare sont indépendantes après le transfert.
 
@@ -426,6 +451,8 @@ npm run cloudflare:export
 npx wrangler d1 execute reparapid --remote --file .backups/cloudflare-transfer.sql
 npm run cloudflare:deploy
 ```
+
+`cloudflare:export` refuse une base contenant des administrateurs secondaires afin de ne pas perdre leurs accès ; ce transfert historique SQLite vers D1 ne les prend pas en charge. L’export D1 vers OVH en version 2 préserve les membres et leurs hachages, sans leurs sessions, et l’import accepte encore les instantanés version 1.
 
 `cloudflare:export` vérifie le mot de passe administrateur local et prépare un fichier SQL privé dans `.backups/`, exclu de Git et des fichiers publiés. Le compte garde son e-mail et son mot de passe ; les sessions ne sont pas transférées. Importez ce fichier uniquement dans une nouvelle base après sa migration initiale. L’import refuse un administrateur déjà présent. En cas d’import interrompu, terminez la récupération avant d’ouvrir l’atelier distant.
 
@@ -444,40 +471,51 @@ Le dernier programme démarre l’environnement de test sur `http://127.0.0.1:87
 
 ## Activer les e-mails de suivi
 
+**Production OVH au 4 décembre 2026 :** clé Resend dans un fichier privé hors du Web, domaine Réparapid vérifié et TLS obligatoire. Le mode test global est retiré sur demande de l’utilisateur : client seul pour ses messages, liste privée de trois boîtes pour les alertes magasin. Les objets utilisent l’identité Réparapid, sans réécriture des données importées. Le test antérieur autorisé est confirmé comme livré à ses deux destinataires ; aucun nouveau test réel n’est envoyé pour cette séparation. Les commandes Wrangler ci-dessous concernent uniquement une installation Cloudflare indépendante.
+
 L’envoi utilise l’API HTTP [Resend](https://resend.com/docs/api-reference/emails/send-email), sans dépendance supplémentaire. Le site peut rester sur `workers.dev`, mais pour envoyer aux clients l’adresse d’expédition doit appartenir à un [domaine vérifié dans Resend](https://resend.com/docs/add-a-domain). Une adresse Gmail ou l’expéditeur de démonstration Resend ne permet pas l’envoi aux clients arbitraires.
 
 Pour tester uniquement vers l’adresse associée à votre compte Resend, vous pouvez utiliser `RépaRapid <onboarding@resend.dev>` comme `MAIL_FROM` et conserver cette même adresse comme destinataire privé de test. Cette exception ne permet pas d’envoyer aux clients arbitraires. [Restriction officielle du domaine de test](https://resend.com/docs/knowledge-base/403-error-resend-dev-domain). Pour la production, vérifier le domaine ou un sous-domaine d’expédition, puis utiliser une adresse de ce domaine.
 
-Créez une clé Resend avec permission d’envoi limitée à ce domaine, puis renseignez les paramètres du Worker sans coller la clé dans le chat, le frontend ou un export JSON :
+Créez une clé Resend avec permission d’envoi limitée à ce domaine, sans la coller dans le chat, le frontend ou un export JSON. Sur OVH, renseignez `notificationEnv` dans le fichier de configuration privé selon [le guide OVH](ovh/README.md). Pour une installation Worker indépendante :
 
 ```sh
 npx wrangler secret put RESEND_API_KEY --config .wrangler/reparapid.production.jsonc
 npx wrangler secret put MAIL_FROM --config .wrangler/reparapid.production.jsonc
 ```
 
-Saisissez la clé au premier prompt. Au second, saisissez par exemple `RépaRapid <expediteur@example.invalid>`. Ces valeurs restent côté serveur. `MAIL_REPLY_TO` indique l’adresse de réponse de l’atelier et `MAIL_PORTAL_ORIGIN` l’origine HTTPS du site ; renseignez leurs valeurs pour Reparapid dans le Worker ou dans la configuration privée `.wrangler/reparapid.production.jsonc`. Pour cette production, appliquez toujours les migrations avec `npx wrangler d1 migrations apply reparapid --remote --config .wrangler/reparapid.production.jsonc`. La migration additive **0005_notification_preferences.sql** conserve la file et les données existantes ; les anciens ateliers distincts reçoivent leur table de préférences à leur première requête ou au passage du traitement planifié. Pour une autre installation, utilisez sa propre configuration et sa D1 dédiée.
+Sur une installation Worker indépendante, saisir la clé au premier prompt et l’expéditeur au second, par exemple `RépaRapid <expediteur@example.invalid>`, avec sa propre configuration privée et sa D1 dédiée. `MAIL_REPLY_TO` indique l’adresse de réponse de l’atelier et `MAIL_PORTAL_ORIGIN` son origine HTTPS. La migration additive **0005_notification_preferences.sql** concerne ces installations D1 ; **ne pas l’appliquer pour activer les e-mails de la production OVH**, qui utilise MySQL. Les valeurs d’envoi restent exclusivement côté serveur.
 
-En local, renseignez les mêmes paramètres dans `.env`, puis redémarrez `npm start`. Sans configuration complète, l’interface affiche **À configurer** et aucun e-mail n’est envoyé. Une fois configuré, ouvrez l’onglet **E-mails** pour vérifier l’expéditeur et l’activation. Les adresses de notification sont celles de la fiche client et du contact public enregistré du magasin, indépendamment des identifiants de connexion. La configuration incomplète n’empêche pas de créer ou de traiter une demande. Cette installation dispose des paramètres d’envoi de démonstration et du routage privé de test. Les aperçus ne prouvent aucune délivrabilité réelle ; un envoi et sa réception restent à vérifier.
+En local, renseignez les mêmes paramètres dans `.env`, puis redémarrez `npm start`. Sans configuration complète, l’interface affiche **À configurer** et aucun e-mail n’est envoyé. Une fois configuré, ouvrez l’onglet **E-mails** pour vérifier l’expéditeur et l’activation. Les adresses de notification sont celles de la fiche client et du contact public enregistré du magasin, indépendamment des identifiants de connexion. La configuration incomplète n’empêche pas de créer ou de traiter une demande. La production OVH utilise un expéditeur du domaine vérifié et sépare les destinataires clients et magasin. Les aperçus ne prouvent aucune délivrabilité réelle ; seul un contrôle de livraison distinct peut la confirmer.
 
 **Prévisualiser** ouvre le rendu HTML ou le texte du modèle partagé avec les envois, pour le client ou le magasin. Les scénarios couvrent aussi les branches : demande publique/dossier atelier, console réparable/irréparable, choix réparation/retour/rachat, retour avec/sans suivi. **GET `/api/admin/notifications/preview`** exige une session administrateur et accepte seulement `event`, `audience` et une `variant` autorisée, sans paramètre répété. L’exemple utilise uniquement une identité et des adresses fictives ; il ne consulte aucun dossier réel, ne met rien en file et n’envoie aucun message.
 
-Chaque notification est inscrite dans une file persistante dans la même transaction que la publication du dossier, du devis ou de la réponse client. `PUT /api/admin/notifications` accepte `{enabled: boolean}` et/ou `{preferences: {client: {événement: boolean}, shop: {événement: boolean}}}` ; les événements inconnus et les autres types sont refusés. Le GET authentifié fournit le catalogue `events`, les préférences complètes, le contact magasin et l’historique filtré. Ces routes conservent leurs protections admin, origine et CSRF. Une sauvegarde refusée n’inscrit aucun message. L’envoi démarre après cette sauvegarde ; le Worker reprend les messages en attente toutes les cinq minutes, et le serveur Node toutes les minutes. Le destinataire, le propriétaire, les préférences et la révision de l’atelier sont revérifiés avant chaque tentative ; un changement concurrent force une nouvelle lecture sans consommer de tentative. Les anciens messages de statut restent lisibles et relançables, y compris dans un atelier distinct. Les pannes et limites temporaires déclenchent des tentatives espacées, au maximum six par message. La même [clé d’idempotence Resend](https://resend.com/docs/dashboard/emails/idempotency-keys) est conservée ; les nouvelles tentatives s’arrêtent après 23 heures pour rester dans sa fenêtre de 24 heures. Un échec récent peut être relancé depuis l’historique. Les contenus d’erreurs du fournisseur et la clé API ne sont pas exposés.
+Chaque notification est inscrite dans une file persistante dans la même transaction que la publication du dossier, du devis ou de la réponse client. `PUT /api/admin/notifications` accepte `{enabled: boolean}` et/ou `{preferences: {client: {événement: boolean}, shop: {événement: boolean}}}` ; les événements inconnus et les autres types sont refusés. Le GET authentifié fournit le catalogue `events`, les préférences complètes, le contact magasin et l’historique filtré. Ces routes conservent leurs protections admin, origine et CSRF. Une sauvegarde refusée n’inscrit aucun message. L’envoi démarre après cette sauvegarde lorsque le service est configuré. Sur les autres installations, le Worker reprend la file toutes les cinq minutes et Node toutes les minutes ; sur OVH, le traitement post-réponse est borné et le CRON mutualisé est au mieux horaire. Aucun consommateur d’envoi OVH ne doit être activé tant que sa configuration reste incomplète. Le destinataire, le propriétaire, les préférences et la révision de l’atelier sont revérifiés avant chaque tentative ; un changement concurrent force une nouvelle lecture sans consommer de tentative. Les anciens messages de statut restent lisibles et relançables, y compris dans un atelier distinct. Les pannes et limites temporaires déclenchent des tentatives espacées, au maximum six par message. La même [clé d’idempotence Resend](https://resend.com/docs/dashboard/emails/idempotency-keys) est conservée ; les nouvelles tentatives s’arrêtent après 23 heures pour rester dans sa fenêtre de 24 heures. Un échec récent peut être relancé depuis l’historique. Les contenus d’erreurs du fournisseur et la clé API ne sont pas exposés.
 
 ### Mode test des notifications RépaRapid
 
-Le secret serveur facultatif `MAIL_TEST_RECIPIENT` remplace **tous les destinataires clients et magasin de l’atelier principal** par une seule boîte de test. Il ne crée ni copie CC/BCC ni destinataire supplémentaire. Les autres ateliers gardent leurs propres destinataires. Les coordonnées des fiches clients, le contact public du magasin et les préférences par événement restent la référence des destinataires habituels.
+Les paramètres serveur facultatifs `MAIL_TEST_RECIPIENT` (une boîte, compatible avec les anciennes installations) et `MAIL_TEST_RECIPIENTS` (liste CSV de une à cinq adresses distinctes) remplacent **tous les destinataires clients et magasin de l’atelier principal** par les boîtes de test autorisées. Aucun destinataire habituel, CC ou BCC n’est ajouté à cette liste. Les autres ateliers gardent leurs propres destinataires. Les coordonnées des fiches clients, le contact public du magasin et les préférences par événement restent la référence des destinataires habituels.
+
+En fonctionnement normal, **les e-mails clients vont uniquement au client**, sans copie aux administrateurs. `MAIL_SHOP_RECIPIENTS` permet de configurer côté serveur une liste privée de une à cinq adresses pour les **messages magasin seulement**. Ses règles de validation et de normalisation sont celles de la liste de test ; une valeur invalide bloque les envois. Absente ou strictement vide : contact magasin habituel. Les variables de test, lorsqu’elles sont présentes et valides, gardent la priorité sur les deux audiences. Le contact public du magasin reste nécessaire aux contrôles de création et de propriété ; l’historique conserve ce destinataire métier. Le DTO privé et l’onglet **E-mails** présentent la liste magasin effective. [Contrat](spec/SPEC-routage-emails.md).
+
+Sur OVH, renseigner la liste directement dans `notificationEnv` du fichier de configuration privé, par exemple `MAIL_TEST_RECIPIENTS` avec la valeur fictive `test-un@example.invalid,test-deux@example.invalid`, et retirer l’ancien scalaire. Les adresses réelles ne doivent pas être versionnées. L’envoi à plusieurs boîtes nécessite un domaine Resend vérifié et un expéditeur de ce domaine ; l’expéditeur de démonstration reste limité à la boîte du compte Resend. Pour une installation Worker indépendante uniquement :
 
 ```sh
-npx wrangler secret put MAIL_TEST_RECIPIENT --config .wrangler/reparapid.production.jsonc
+npx wrangler secret put MAIL_TEST_RECIPIENTS --config .wrangler/reparapid.production.jsonc
 ```
 
-Saisir l’adresse privée au prompt, sans la versionner. En local, utiliser la même variable dans `.env`. Une adresse de test invalide bloque les envois du magasin principal ; elle ne rétablit jamais implicitement les destinataires réels. Une valeur vide ou l’absence du secret rétablit le routage habituel. Pour terminer la période de test :
+Saisir la liste privée au prompt, sans la versionner. En local, utiliser la même variable dans `.env`. Les espaces autour des adresses sont retirés, les doublons sont supprimés et l’ordre est conservé. Liste vide entre deux virgules, adresse invalide, caractère de contrôle, type autre qu’une chaîne, plus de cinq adresses distinctes ou chaîne dépassant 4096 caractères bloquent les envois du magasin principal ; aucun repli sur le client. Si les deux variables sont renseignées, l’adresse scalaire doit appartenir à la liste, sinon la configuration est refusée. Seule l’absence ou la valeur strictement vide des deux variables rétablit le routage habituel. Pour terminer la période de test sur une installation Worker indépendante :
 
 ```sh
 npx wrangler secret delete MAIL_TEST_RECIPIENT --config .wrangler/reparapid.production.jsonc
+npx wrangler secret delete MAIL_TEST_RECIPIENTS --config .wrangler/reparapid.production.jsonc
 ```
 
-L’onglet **E-mails** et le suivi e-mail des fiches clients affichent le mode test aux administrateurs. L’historique garde les **destinataires prévus du dossier** : ce n’est pas une preuve que ces adresses ont reçu un message de test. La boîte de test n’apparaît ni dans les réponses publiques ni dans le portail client. Le mode test respecte pauses, préférences, propriétaires, révisions et clés d’idempotence ; il ne rejoue aucun ancien événement.
+L’onglet **E-mails** et le suivi e-mail des fiches clients affichent toute la liste de test aux administrateurs. Le DTO conserve `testRecipient` (première adresse) pour compatibilité et ajoute `testRecipients`. L’historique garde les **destinataires prévus du dossier** : ce n’est pas une preuve que ces adresses ont reçu un message de test. La liste de test n’apparaît ni dans les réponses publiques ni dans le portail client. Le mode test respecte pauses, préférences, propriétaires, révisions et clés d’idempotence ; il ne rejoue aucun ancien événement.
+
+**État OVH après publication de la séparation :** mode test désactivé, trois destinataires magasin privés et chaque client seul destinataire de ses messages. La configuration et les trois accès administrateurs sont vérifiés en ligne, sans envoi de test supplémentaire.
+
+**État OVH avant séparation des audiences, le 4 décembre 2026 :** trois boîtes de test autorisées ont été configurées en privé et confirmées par l’API administrateur. L’expéditeur utilise le domaine Réparapid vérifié ; le test autorisé vers les deux premières boîtes est confirmé comme livré. La troisième boîte a été ajoutée ensuite, sans nouvel envoi réel de vérification. La création d’un administrateur n’ajoute pas automatiquement son adresse aux notifications.
 
 **État au 23 novembre 2026 :** routage privé de test et paramètres Resend configurés sur Cloudflare pour l’adresse demandée ; `RESEND_API_KEY`, `MAIL_FROM` et `MAIL_REPLY_TO` sont présents comme secrets, sans réception réelle démontrée pendant cette reprise. L’adresse de test ne fournit pas d’expéditeur ni de clé d’envoi ; aucun e-mail réel n’a été envoyé pendant la recette.
 
@@ -509,6 +547,6 @@ Les tests couvrent le parcours public de réparation, ses suggestions, la créat
 
 `src/` contient l’interface, le contrôle de session, les formulaires et les règles métier ; `repair-intake-domain.ts` partage le catalogue et les règles de déclaration publique. Les modules `repair-guides*` portent les tutoriels statiques, rendus par `scripts/generate-repair-guides.mjs` et vérifiés par `tests/repair-guides.test.mjs`. `server/` contient l’API, SQLite et les frontières de données publiques. `scripts/admin.mjs` gère le compte SQLite ; `scripts/cloudflare-admin-create.mjs` initialise uniquement le premier compte D1. Les tests du parcours de demande sont dans `tests/repair-intake-domain.test.cjs` et `tests/repair-intake-api.test.mjs`.
 
-Les conditions, accords et rétractations sont couverts par `tests/repair-legal.test.mjs`, `tests/legal-receipts.test.mjs` et les scénarios Node/Worker de `tests/proposals-api.test.mjs`. Les pages juridiques et les réseaux sociaux complètent la vitrine sans modifier le WordPress de reparapid.fr.
+Les conditions, accords et rétractations sont couverts par `tests/repair-legal.test.mjs`, `tests/legal-receipts.test.mjs` et les scénarios Node/Worker de `tests/proposals-api.test.mjs`. Les pages juridiques et les réseaux sociaux complètent la vitrine publiée sur reparapid.fr depuis la bascule OVH.
 
 MIT. Voir `LICENSE` et `THIRD_PARTY_NOTICES.md`. Les noms des consoles servent à l’identification ; l’application n’est pas affiliée aux fabricants.

@@ -42,6 +42,38 @@ function portalOrigin(input) {
   } catch {return '';}
 }
 
+const routingAddress = input => typeof input === 'string' && !/[\x00-\x1f\x7f]/.test(input) ? address(input) : '';
+function recipientList(raw) {
+  const recipients = typeof raw === 'string' && raw.length <= 4096 ? raw.split(',').map(routingAddress) : [];
+  const distinct = [...new Set(recipients)];
+  return recipients.length && recipients.every(Boolean) && distinct.length <= 5 ? distinct : null;
+}
+
+function testRouting(env, workshopId) {
+  const empty = {testRecipients: [], routingIssue: ''};
+  if (workshopId !== null) return empty;
+  const requested = name => Object.hasOwn(env, name) && env[name] !== '';
+  const scalarRequested = requested('MAIL_TEST_RECIPIENT');
+  const pluralRequested = requested('MAIL_TEST_RECIPIENTS');
+  const scalar = scalarRequested ? routingAddress(env.MAIL_TEST_RECIPIENT) : '';
+  if (scalarRequested && !scalar) return {...empty, routingIssue: 'L’adresse de redirection des e-mails de test est invalide.'};
+  if (!pluralRequested) return {testRecipients: scalar ? [scalar] : [], routingIssue: ''};
+  const distinct = recipientList(env.MAIL_TEST_RECIPIENTS);
+  if (!distinct) {
+    return {...empty, routingIssue: 'La liste de redirection des e-mails de test est invalide.'};
+  }
+  if (scalarRequested && !distinct.includes(scalar)) return {...empty, routingIssue: 'Les adresses de redirection des e-mails de test sont incompatibles.'};
+  return {testRecipients: distinct, routingIssue: ''};
+}
+
+function shopRouting(env, workshopId) {
+  const empty = {shopRecipients: [], routingIssue: ''};
+  if (workshopId !== null || !Object.hasOwn(env, 'MAIL_SHOP_RECIPIENTS') || env.MAIL_SHOP_RECIPIENTS === '') return empty;
+  const recipients = recipientList(env.MAIL_SHOP_RECIPIENTS);
+  return recipients ? {shopRecipients: recipients, routingIssue: ''}
+    : {...empty, routingIssue: 'La liste des destinataires du magasin est invalide.'};
+}
+
 /** Internal configuration. The API must allowlist public fields, never apiKey. */
 export function notificationConfiguration(env = {}, {workshopId = null} = {}) {
   const apiKey = value(env.RESEND_API_KEY);
@@ -54,12 +86,13 @@ export function notificationConfiguration(env = {}, {workshopId = null} = {}) {
   else if (!from) serviceIssue = 'L’adresse d’expédition reste à configurer avec un domaine vérifié.';
   else if (rawReplyTo && !replyTo) serviceIssue = 'L’adresse de réponse est invalide.';
   else if (!origin) serviceIssue = 'L’adresse de l’espace client reste à configurer.';
-  // The private test inbox belongs to the main shop only. Invalid routing must
+  // The private test inboxes belong to the main shop only. Invalid routing must
   // stop that shop's sends rather than silently restoring real recipients.
-  const testRequested = workshopId === null && Object.hasOwn(env, 'MAIL_TEST_RECIPIENT') && env.MAIL_TEST_RECIPIENT !== '';
-  const testRecipient = testRequested ? address(env.MAIL_TEST_RECIPIENT) : '';
-  const issue = testRequested && !testRecipient ? 'L’adresse de redirection des e-mails de test est invalide.' : serviceIssue;
-  return {configured: !issue, serviceConfigured: !serviceIssue, provider: 'resend', from, replyTo, portalOrigin: origin, issue, apiKey, testRecipient};
+  const {testRecipients, routingIssue} = testRouting(env, workshopId);
+  const shop = shopRouting(env, workshopId);
+  const testRecipient = testRecipients[0] || '';
+  const issue = routingIssue || shop.routingIssue || serviceIssue;
+  return {configured: !issue, serviceConfigured: !serviceIssue, provider: 'resend', from, replyTo, portalOrigin: origin, issue, apiKey, testRecipient, testRecipients, shopRecipients: shop.shopRecipients};
 }
 
 function parsePayload(row) {
@@ -167,10 +200,13 @@ export async function deliverNotifications(repo, {config, readStore, fetch: fetc
     }
     row.attempts = Number(row.attempts) + 1;
     try {
+      const recipients = config.testRecipients?.length ? config.testRecipients
+        : config.testRecipient ? [config.testRecipient]
+        : notificationMetadata(payload).audience === 'shop' && config.shopRecipients?.length ? config.shopRecipients : [row.recipient];
       const response = await fetchImpl('https://api.resend.com/emails', {
         method: 'POST',
         headers: {'Content-Type': 'application/json', Authorization: `Bearer ${config.apiKey}`, 'Idempotency-Key': row.id},
-        body: JSON.stringify({from: config.from, to: [config.testRecipient || row.recipient], subject: message.subject, html: message.html, text: message.text, ...(config.replyTo ? {reply_to: config.replyTo} : {})}),
+        body: JSON.stringify({from: config.from, to: recipients, subject: message.subject, html: message.html, text: message.text, ...(config.replyTo ? {reply_to: config.replyTo} : {})}),
         signal: AbortSignal.timeout(10_000),
       });
       time = clock();
@@ -217,6 +253,8 @@ export async function notificationStatus(repo, config, {clientId, readStore} = {
   return {
     configured: !!config?.configured, provider: 'resend', sender: config?.from || '', replyTo: config?.replyTo || '', issue: config?.issue || '', enabled: !!settings?.enabled, counts,
     testRecipient: config?.testRecipient || '',
+    testRecipients: config?.testRecipients || (config?.testRecipient ? [config.testRecipient] : []),
+    shopRecipients: config?.shopRecipients?.length ? config.shopRecipients : (shopRecipient ? [shopRecipient] : []),
     events: NOTIFICATION_EVENTS, preferences, shopRecipient, shopRecipientMissing: !shopRecipient,
     recent: rows.map(row => {
       const payload = parsePayload(row);

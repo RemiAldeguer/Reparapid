@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
 import {useId, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject} from 'react';
 import {Icon} from './ui';
+import type {IntakeDeviceType} from './repair-intake-catalog';
 import sonyLogo from './assets/console-brands/sony.svg?inline';
 import nintendoLogo from './assets/console-brands/nintendo.svg?inline';
 import microsoftLogo from './assets/console-brands/microsoft.png?inline';
@@ -20,10 +21,10 @@ export function ConsoleBrandLogo({brand}: {brand: string}) {
 
 export type HomeConsoleChoice = {value: string; label: string; searchLabel?: string; visual: ReactNode};
 type Props = {
-  label?: string; placeholder?: string; value: string; options: HomeConsoleChoice[];
+  label?: string; placeholder?: string; deviceType?: IntakeDeviceType; value: string; options: HomeConsoleChoice[];
   onChange: (value: string) => void; inputRef: RefObject<HTMLInputElement | null>;
   onConfirm?: (value: string) => void;
-  disabled?: boolean; invalid?: boolean; errorId?: string; descriptionId?: string;
+  disabled?: boolean; descriptionId?: string;
 };
 
 function normalizeSearch(value: string) {
@@ -31,8 +32,10 @@ function normalizeSearch(value: string) {
 }
 
 /** A visible, searchable group of native radios; typing never chooses a console. */
-export function ConsolePickerSearch({label = 'Votre console', placeholder = 'PS5, Switch, Xbox…', value, options, onChange, onConfirm, inputRef, disabled = false, invalid = false, errorId, descriptionId}: Props) {
+export function ConsolePickerSearch({label = 'Votre console', placeholder = 'PS5, Switch, Xbox…', deviceType = 'console', value, options, onChange, onConfirm, inputRef, disabled = false, descriptionId}: Props) {
+  const wordsFor = {console:{search:'Rechercher une console',none:'Aucune console trouvée',one:'console proposée',many:'consoles proposées',all:'Voir toutes les consoles',selected:'Console sélectionnée',change:'Changer de console'},smartphone:{search:'Rechercher un téléphone',none:'Aucune famille trouvée',one:'famille de téléphones',many:'familles de téléphones',all:'Voir toutes les familles',selected:'Téléphone sélectionné',change:'Changer de téléphone'},accessory:{search:'Rechercher un accessoire',none:'Aucun accessoire trouvé',one:'accessoire proposé',many:'accessoires proposés',all:'Voir tous les accessoires',selected:'Accessoire sélectionné',change:'Changer d’accessoire'}}[deviceType];
   const id = useId(), groupRef = useRef<HTMLFieldSetElement>(null);
+  const browsingWithArrows = useRef(false);
   const [query, setQuery] = useState('');
   const words = normalizeSearch(query).split(' ').filter(Boolean);
   const filtered = options.filter(option => {
@@ -42,9 +45,8 @@ export function ConsolePickerSearch({label = 'Votre console', placeholder = 'PS5
     return words.every(word => /^[a-z]$/.test(word) ? searchableWords.includes(word) : searchable.includes(word) || compact.includes(word));
   });
   const selected = options.find(option => option.value === value);
-  const other = options.find(option => option.value === 'other');
+  const other = options.find(option => ['other', 'other-phone', 'other-accessory'].includes(option.value));
   const searchId = `${id}-search`, countId = `${id}-count`;
-  const describedBy = [descriptionId, invalid ? errorId : undefined].filter(Boolean).join(' ') || undefined;
   function clearSearch() {setQuery(''); inputRef.current?.focus({preventScroll: true});}
   function changeConsole() {onChange(''); clearSearch();}
   function searchKeyDown(event: KeyboardEvent<HTMLInputElement>) {
@@ -56,46 +58,47 @@ export function ConsolePickerSearch({label = 'Votre console', placeholder = 'PS5
     }
     if (event.key === 'Escape' && query) {event.preventDefault(); clearSearch();}
   }
-  return <div className={`console-picker-search${invalid ? ' is-invalid' : ''}`}>
-    <label className="console-picker-search-label" htmlFor={searchId}>Rechercher une console</label>
+  return <div className="console-picker-search" data-device-type={deviceType}>
+    <label className="console-picker-search-label" htmlFor={searchId}>{wordsFor.search}</label>
     <div className="console-picker-search-field">
       <Icon name="search" size={21}/>
       <input ref={inputRef} id={searchId} type="search" value={query} maxLength={80}
         placeholder={placeholder} autoComplete="off" spellCheck={false} disabled={disabled}
-        aria-invalid={invalid || undefined} aria-describedby={describedBy}
+        aria-describedby={descriptionId}
         onChange={event => setQuery(event.target.value)} onKeyDown={searchKeyDown}/>
       {query && <button type="button" className="console-picker-clear" onClick={clearSearch} disabled={disabled} aria-label="Effacer la recherche"><Icon name="close" size={18}/></button>}
     </div>
-    <fieldset ref={groupRef} className="console-picker-group" disabled={disabled} aria-describedby={describedBy}>
+    <fieldset ref={groupRef} className="console-picker-group" disabled={disabled} aria-describedby={descriptionId}>
       <legend>{label}</legend>
-      <p id={countId} className="console-picker-count" role="status" aria-live="polite" aria-atomic="true">{filtered.length === 0 ? 'Aucune console trouvée' : `${filtered.length} console${filtered.length > 1 ? 's' : ''} proposée${filtered.length > 1 ? 's' : ''}`}</p>
+      <p id={countId} className="console-picker-count" role="status" aria-live="polite" aria-atomic="true">{filtered.length === 0 ? wordsFor.none : `${filtered.length} ${filtered.length > 1 ? wordsFor.many : wordsFor.one}`}</p>
       {filtered.length > 0 ? <div className="console-picker-options" aria-describedby={countId}>
         {filtered.map(option => <label key={option.value} className={`console-picker-option${value === option.value ? ' is-selected' : ''}`}>
           <input type="radio" name={`${id}-console`} value={option.value} checked={value === option.value}
-            aria-invalid={invalid || undefined} aria-describedby={invalid ? errorId : undefined}
             onChange={() => onChange(option.value)}
-            onClick={event => {if (event.detail > 0) onConfirm?.(option.value);}}
+            onClick={event => {if (event.detail > 0 || !browsingWithArrows.current) onConfirm?.(option.value);}}
             onKeyDown={event => {
-              // Arrow keys explore the native group; Enter/Space confirm a choice.
+              // Native arrow navigation and assistive activation can both emit a zero-detail click.
+              browsingWithArrows.current = event.key.startsWith('Arrow');
               if (onConfirm && (event.key === 'Enter' || event.key === ' ')) {
                 event.preventDefault(); onChange(option.value); onConfirm(option.value);
               }
-            }}/>
+            }}
+            onKeyUp={() => {browsingWithArrows.current = false;}}/>
           <span className="console-picker-option-visual" aria-hidden="true">{option.visual}</span>
           <span className="console-picker-option-label">{option.label}</span>
         </label>)}
       </div> : <div className="console-picker-empty">
         <p>Aucun modèle ne correspond à « {query.trim()} ».</p>
         <p>Essayez un autre nom ou renseignez votre modèle à l’étape suivante.</p>
-        <div><button type="button" onClick={clearSearch}>Voir toutes les consoles</button>
+        <div><button type="button" onClick={clearSearch}>{wordsFor.all}</button>
           {other && <button type="button" onClick={() => {onChange(other.value); clearSearch(); onConfirm?.(other.value);}}>{other.label}</button>}
         </div>
       </div>}
     </fieldset>
     {selected && <div className="console-picker-selection">
       <span className="console-picker-selection-mark" aria-hidden="true"><Icon name="check" size={17}/></span>
-      <span aria-live="polite" aria-atomic="true"><small>Console sélectionnée</small><strong>{selected.label}</strong></span>
-      <button type="button" onClick={changeConsole} disabled={disabled} aria-label="Changer de console">Changer</button>
+      <span aria-live="polite" aria-atomic="true"><small>{wordsFor.selected}</small><strong>{selected.label}</strong></span>
+      <button type="button" onClick={changeConsole} disabled={disabled} aria-label={wordsFor.change}>Changer</button>
     </div>}
   </div>;
 }

@@ -1,0 +1,18 @@
+export const nintendoModernGuideSlugs = [
+  'switch-2-ne-charge-plus-usb-c',
+  'switch-2-pas-image-tv-dock',
+  'switch-2-ecran-fige-jeu-bloque',
+  'switch-2-mise-a-jour-console-echec',
+  'switch-2-microsd-express-non-reconnue',
+  'switch-2-donnees-jeu-endommagees',
+  'switch-2-telechargement-bloque',
+  'switch-2-wifi-reseau-introuvable',
+  'switch-2-haut-parleurs-sans-son',
+  'switch-2-casque-bluetooth-connexion',
+  'joy-con-2-association-deconnexions',
+  'joy-con-2-ne-charge-plus',
+  'joy-con-2-stick-calibrage-derive',
+  'joy-con-2-mode-souris-ne-fonctionne-plus',
+  'joy-con-2-commandes-mouvements-calibrage',
+  'switch-2-transfert-sauvegarde-console-proche',
+];

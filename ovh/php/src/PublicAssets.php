@@ -1,0 +1,38 @@
+<?php
+declare(strict_types=1);
+namespace Reparapid\Ovh;
+
+/** Only verified release files are public. Apache sends every request here. */
+final class PublicAssets {
+    private const TYPES=['text/html; charset=utf-8','text/javascript; charset=utf-8','text/css; charset=utf-8',
+        'text/plain; charset=utf-8','application/xml; charset=utf-8','image/png','image/jpeg','image/webp','image/svg+xml','image/gif','image/avif','font/ttf','video/mp4'];
+    public static function response(Request $request,string $publicPath,string|array $manifest,bool $secure=true): Response {
+        if(!in_array($request->method,['GET','HEAD'],true))throw new HttpError(405,'Méthode non autorisée.');
+        $path=$request->path;$decoded=rawurldecode($path);
+        if(preg_match('//u',$decoded)!==1)throw new HttpError(400,'Chemin invalide.');
+        if($decoded!==$path)throw new HttpError(404,'Fichier introuvable.');
+        if(is_string($manifest)){
+            if(!is_file($manifest)||filesize($manifest)>2*1024*1024)throw new HttpError(503,'Le manifeste public est indisponible.');
+            try{$manifest=json_decode(file_get_contents($manifest),true,64,JSON_THROW_ON_ERROR);}catch(\Throwable){throw new HttpError(503,'Le manifeste public est invalide.');}
+        }
+        if(!is_array($manifest))throw new HttpError(503,'Le manifeste public est invalide.');
+        $redirect=$manifest['redirects'][$path]??null;
+        if(is_string($redirect)){
+            if(!str_starts_with($redirect,'/')||str_starts_with($redirect,'//')||preg_match('/[\x00-\x20\x7f\\\\]/',$redirect))throw new HttpError(503,'La redirection publique est invalide.');
+            return new Response(308,'',Response::security($secure)+['Location'=>$redirect]);
+        }
+        $entry=$manifest['assets'][$path]??null;
+        if(!is_array($entry))throw new HttpError(404,'Fichier introuvable.');
+        $filename=$entry['filename']??null;$type=$entry['contentType']??null;$expected=$entry['sha256']??null;
+        if(!is_string($filename)||!is_string($type)||!in_array($type,self::TYPES,true)||!is_string($expected)||!preg_match('/^[0-9a-f]{64}$/D',$expected)
+            ||!preg_match('/^[A-Za-z0-9][A-Za-z0-9_\/.\-]*$/D',$filename)||preg_match('/\.(?:php\d*|phtml|phar|inc|map|sql|sqlite|db|env|json)(?:\.|$)/i',$filename))throw new HttpError(404,'Fichier introuvable.');
+        $parts=explode('/',$filename);if(in_array('..',$parts,true)||in_array('.',$parts,true)||in_array('',$parts,true)||array_filter($parts,static fn($part)=>str_starts_with($part,'.')))throw new HttpError(404,'Fichier introuvable.');
+        $root=realpath($publicPath);if($root===false||!is_dir($root)||is_link($publicPath))throw new HttpError(503,'L’interface est indisponible.');
+        $candidate=$root;foreach($parts as $part){$candidate.='/'.$part;if(is_link($candidate))throw new HttpError(404,'Fichier introuvable.');}
+        $resolved=realpath($candidate);
+        if($resolved===false||$resolved!==$candidate||!str_starts_with($resolved,$root.'/')||!is_file($resolved))throw new HttpError(404,'Fichier introuvable.');
+        $size=filesize($resolved);if($size===false||$size>128*1024*1024||isset($entry['size'])&&$entry['size']!==$size)throw new HttpError(503,'Le fichier public n’est pas vérifié.');
+        $body=file_get_contents($resolved);if($body===false||!hash_equals($expected,hash('sha256',$body)))throw new HttpError(503,'Le fichier public n’est pas vérifié.');
+        return new Response(200,$body,Response::security($secure,$type==='text/html; charset=utf-8')+['Content-Type'=>$type]);
+    }
+}

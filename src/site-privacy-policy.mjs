@@ -1,13 +1,18 @@
 import {resolvePublicSiteOrigin,DEFAULT_PUBLIC_SITE_ORIGIN} from './public-site-origin.mjs';
 import {guideCatalog,guideCollections,guideManifest} from './repair-guides-manifest.mjs';
+import {servicePages} from './repair-services-manifest.mjs';
 import {legacyPages} from './legacy-site-manifest.mjs';
+import {isPublicHomeRoute} from './public-home-route.mjs';
+import {guidePageAnchorIds} from './repair-guide-navigation.mjs';
 
 export const CONSENT_KEY='reparapid:cookie-choices:v1';
 export const CONSENT_VERSION=1;
 export const CONSENT_DURATION=180*24*60*60*1000;
-const pages=new Map([guideCatalog,...guideCollections,...guideManifest,...legacyPages].map(page=>[page.pathname,page]));
-const homeAnchors=new Set(['','#','#/accueil','#rp-main','#rp-how','#rp-contact','#rp-social','#rp-reviews']);
-const publicAnchors=new Set(['','#rg-main','#rl-main']);
+const pages=new Map([
+  ...[guideCatalog,...guideCollections,...guideManifest].map(page=>[page.pathname,new Set(['',...guidePageAnchorIds(page).map(id=>'#'+id)])]),
+  ...legacyPages.map(page=>[page.pathname,new Set(['','#rl-main'])]),
+  ...servicePages.map(page=>[page.pathname,new Set(['','#rl-main','#pannes','#service-faq'])]),
+]);
 
 export function trackingConfiguration(env={}){
   const origin=resolvePublicSiteOrigin(env.PUBLIC_SITE_ORIGIN||DEFAULT_PUBLIC_SITE_ORIGIN);
@@ -36,16 +41,16 @@ export function trackingPage(input,origin){
   const local=url.protocol==='http:'&&['127.0.0.1','localhost','[::1]'].includes(url.hostname);
   if(url.protocol!=='https:'&&!local||url.origin!==origin||url.username||url.password||url.search)return null;
   if(url.pathname==='/'||url.pathname==='/index.html'){
-    let allowed=homeAnchors.has(url.hash);
+    let allowed=isPublicHomeRoute(url.hash)&&!url.hash.includes('?');
     if(url.hash.startsWith('#/accueil?')){
       const query=new URLSearchParams(url.hash.slice('#/accueil?'.length));
       allowed=[...query.keys()].length===1&&query.has('section')&&['rp-how','rp-contact','rp-social','rp-reviews'].includes(query.get('section'));
     }
     return allowed?{url:origin+'/',pathname:'/',title:'RépaRapid · Maxxi Games'}:null;
   }
-  if(url.pathname==='/politique-de-cookies-ue/'||!publicAnchors.has(url.hash))return null;
+  if(url.pathname==='/politique-de-cookies-ue/')return null;
   const page=pages.get(url.pathname);
-  return page?{url:origin+url.pathname,pathname:url.pathname,title:'RépaRapid · '+url.pathname}:null;
+  return page?.has(url.hash)?{url:origin+url.pathname,pathname:url.pathname,title:'RépaRapid · '+url.pathname}:null;
 }
 export function consentCookieNames(cookieHeader){
   return [...new Set(String(cookieHeader||'').split(';').map(part=>part.trim().split('=')[0]).filter(name=>/^_(?:ga(?:_[A-Za-z0-9]+)?|gid|gat(?:_[A-Za-z0-9]+)?|clck|clsk)$/.test(name)))];

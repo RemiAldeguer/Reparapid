@@ -1,4 +1,5 @@
 import {guideCatalog, guideManifest, guideCollections} from '../src/repair-guides-manifest.mjs';
+import {servicePages} from '../src/repair-services-manifest.mjs';
 import {legacyPages, legacyRedirects} from '../src/legacy-site-manifest.mjs';
 
 // Only the interface build is public. A file placed beside it must never become
@@ -10,13 +11,15 @@ const fixedAssets = new Map([
   ['/maxxi-games-devanture.jpg', 'image/jpeg'],
   ['/maxxi-games-atelier.jpg', 'image/jpeg'],
   ['/favicon-reparapid.png', 'image/png'],
+  ['/favicon.png', 'image/png'],
   ['/logo-clinique-retro.svg', 'image/svg+xml'],
   ['/fonts/oxanium.ttf', 'font/ttf'],
   ['/fonts/oxanium-OFL.txt', 'text/plain; charset=utf-8'],
 ]);
 const bundledAsset = /^\/assets\/[A-Za-z0-9][A-Za-z0-9_-]*-[A-Za-z0-9_-]{8}\.(js|css)$/;
-const publicPages = [guideCatalog, ...guideCollections, ...guideManifest, ...legacyPages];
+const publicPages = [guideCatalog, ...guideCollections, ...guideManifest, ...legacyPages, ...servicePages];
 const generatedAssets = new Map([
+  ['/llms.txt', 'text/plain; charset=utf-8'],
   ['/robots.txt', 'text/plain; charset=utf-8'],
   ['/sitemap.xml', 'application/xml; charset=utf-8'],
   ...publicPages.map(page => ['/' + page.filename, 'text/html; charset=utf-8']),

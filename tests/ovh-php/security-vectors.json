@@ -1,0 +1,12 @@
+[
+  {
+    "profile": "Worker",
+    "password": "Fixture fictive — Réparation 🎮 2026",
+    "encoded": "scrypt$32768$8$3$0123456789abcdef0123456789abcdef$6e85b40d2e91c0ae8b62e6cb8286e245ef1d3abd2f42bf86a3692f296685e7f41cdd3d93cc5b7d6114f9d35ea142975aebbfa18957f662a24aa31e5819914a05"
+  },
+  {
+    "profile": "Node",
+    "password": "Fixture fictive — Réparation 🎮 2026",
+    "encoded": "scrypt$131072$8$1$0123456789abcdef0123456789abcdef$095fbf094dfc73c96f4d171dafa5365cd1619eb848a7977f39c8d586de85ad28200bf8e23bf3dc827d37bf553903a7551b20d24cf4de2f1f9e889a9b9c1d604a"
+  }
+]

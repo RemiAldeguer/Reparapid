@@ -1,5 +1,6 @@
 import type {Illustration} from './domain';
 import {shopConsoleKind, type ShopConsoleItem} from './shop-console-kind.ts';
+import {INTAKE_MODELS} from './repair-intake-catalog.ts';
 
 /** The same miniature can be used with an inventory item or the client's public view. */
 export type ConsoleVisualItem = {model: string; variant?: string; brand?: string; illustration?: Illustration};
@@ -131,6 +132,8 @@ function kindFor(item: ConsoleVisualItem): ConsoleKind | null {
 /** Keep the existing drawings for accessories and revisions without storefront art. */
 export function workshopConsoleArtItem(item: ConsoleVisualItem): ShopConsoleItem | null {
   const model = normalized(item.model), kind = kindFor(item);
+  const device = INTAKE_MODELS.find(candidate => candidate.deviceType && normalized(candidate.model) === model);
+  if (device) return {brand: item.brand || device.brand, model: item.model, variant: item.variant};
   if (/(^|[^a-z0-9])(?:manette|controller|controleur|dualsense|dual[ -]*shock|joy[ -]*con|game[ -]*pad|wiimote|wii[ -]*remote|telecommande|nunchu[ck]k?)(?=$|[^a-z0-9])/.test(model)) return null;
   if (kind?.startsWith('controller-') || ['wii-remote', 'nunchuk', 'wii-u-gamepad', 'joy-con-left', 'joy-con-right', 'joy-con-pair', 'gameboy-pocket', 'gameboy-light', 'micro'].includes(kind ?? '')) return null;
   // The catalogue groups some revisions with a slash: retain exactly its chosen silhouette.

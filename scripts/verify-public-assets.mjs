@@ -21,7 +21,7 @@ export async function verifyPublicAssets(distPath, {source = false, guides = fal
       } else {
         const asset = lookup('/' + relativePath);
         if (!entry.isFile() || asset?.filename !== relativePath) throw new Error(`Fichier public non autorisé : ${relativePath}`);
-        if (/\.(?:js|css|html)$/.test(relativePath)) assertNoPublicAssetSecrets(await readFile(filename, 'utf8'), env);
+        if (/\.(?:js|css|html)$/.test(relativePath) || relativePath === 'llms.txt') assertNoPublicAssetSecrets(await readFile(filename, 'utf8'), env);
         files.push(relativePath);
       }
     }

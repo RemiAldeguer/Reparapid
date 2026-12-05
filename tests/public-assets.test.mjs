@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {once} from 'node:events';
 import {request as httpRequest} from 'node:http';
-import {mkdtemp, mkdir, writeFile, symlink, rm, lstat, realpath} from 'node:fs/promises';
+import {mkdtemp, mkdir, readFile, writeFile, symlink, rm, lstat, realpath} from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import {publicAsset} from '../server/public-assets.mjs';
@@ -10,14 +10,17 @@ import {verifyPublicAssets} from '../scripts/verify-public-assets.mjs';
 import {createApplication} from '../server/application.mjs';
 import worker from '../cloudflare/worker.mjs';
 import {build} from 'vite';
+import {loadGuideRenderer, loadLegacyRenderer, loadServiceRenderer} from '../scripts/generate-repair-guides.mjs';
 
 const publicFiles = [
   ['index.html', 'text/html; charset=utf-8'],
+  ['llms.txt', 'text/plain; charset=utf-8'],
   ['reparapid-logo-original.webp', 'image/webp'],
   ['maxxi-games-logo-original.png', 'image/png'],
   ['maxxi-games-devanture.jpg', 'image/jpeg'],
   ['maxxi-games-atelier.jpg', 'image/jpeg'],
   ['favicon-reparapid.png', 'image/png'],
+  ['favicon.png', 'image/png'],
   ['logo-clinique-retro.svg', 'image/svg+xml'],
   ['fonts/oxanium.ttf', 'font/ttf'],
   ['fonts/oxanium-OFL.txt', 'text/plain; charset=utf-8'],
@@ -28,12 +31,14 @@ const privateFiles = [
   '.env', '.env.production', 'clients.json', 'workshop.sqlite', 'workshop.db',
   'export.sql', 'backup.html', 'index.html.bak', 'internal.js', 'internal.css',
   'assets/index-Abcd1234.js.map', 'assets/clients.json', 'fonts/notes.txt', 'unlisted-photo.jpg',
+  'llms-full.txt', 'llms.txt.bak', 'private/llms.txt',
 ];
 const aliases = [
   '/%69ndex.html', '/%2findex.html', '/%252findex.html', '/index.html%00',
   '/fonts%2foxanium.ttf', '/fonts%5coxanium.ttf', '/%2e/index.html',
   '/%252e/index.html', '/assets/../index.html', '/./index.html',
   '/assets/./index-Abcd1234.js', '/fonts\\oxanium.ttf', '//index.html',
+  '/%6clms.txt', '/llms.txt/', '//llms.txt',
 ];
 const malformed = ['/%', '/%GG', '/%FF', '/%E0%A4', '/fonts/%C0%AFoxanium.ttf'];
 
@@ -60,6 +65,29 @@ test('public allowlist accepts the actual interface files, hashed bundles and ro
   assert.ok(publicAsset('/assets/lazy-chunk-_-aB1234.js'), 'Vite URL-safe hashes are supported');
 });
 
+test('stable favicon is a square 192px PNG and every public document declares that exact asset', async () => {
+  const icon = await readFile(new URL('../public/favicon.png', import.meta.url));
+  assert.deepEqual(icon.subarray(0, 8), Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+  assert.equal(icon.readUInt32BE(16), 192);
+  assert.equal(icon.readUInt32BE(20), 192);
+  const [guides, legacy, services] = await Promise.all([loadGuideRenderer(), loadLegacyRenderer(), loadServiceRenderer()]);
+  const documents = [
+    await readFile(new URL('../index.html', import.meta.url), 'utf8'),
+    guides.renderGuideDocument({slug: 'ps5-bruit-ventilateur-nettoyage', stylesheets: []}),
+    guides.renderGuideDocument({stylesheets: []}),
+    legacy.renderLegacyDocument({pathname: '/a-propos/', stylesheets: []}),
+    services.renderServiceDocument({pathname: '/consoles/sony/ps5/', stylesheets: []}),
+  ];
+  for (const html of documents) {
+    const icons = html.match(/<link\b[^>]*rel="(?:shortcut )?icon"[^>]*>/g) ?? [];
+    assert.equal(icons.length, 1);
+    assert.match(icons[0], /href="\/favicon\.png"/);
+    assert.match(icons[0], /type="image\/png"/);
+    assert.match(icons[0], /sizes="192x192"/);
+    assert.doesNotMatch(icons[0], /wordpress|wp-content|wp-includes/i);
+  }
+});
+
 test('public allowlist refuses private files, extra browser assets and ambiguous path aliases', () => {
   for (const target of [...privateFiles.map(filename => '/' + filename), ...aliases,
     '/assets/app.js', '/assets/app-short.js', '/assets/index-Abcd1234.js/extra',
@@ -82,12 +110,15 @@ test('build guard accepts only regular files used by the interface', async t => 
 
 test('source guard accepts fixed brand assets and refuses copied HTML or bundle lookalikes', async t => {
   const root = await directory(t);
-  const fixedFiles = publicFiles.map(([filename]) => filename).filter(filename => filename !== 'index.html' && !filename.startsWith('assets/'));
+  const fixedFiles = publicFiles.map(([filename]) => filename).filter(filename => !['index.html', 'llms.txt'].includes(filename) && !filename.startsWith('assets/'));
   await populate(root, fixedFiles);
   assert.deepEqual((await verifyPublicAssets(root, {source: true})).sort(), fixedFiles.sort());
   await populate(root, ['index.html']);
   await assert.rejects(verifyPublicAssets(root, {source: true}), /non autorisé/);
   await rm(path.join(root, 'index.html'));
+  await populate(root, ['llms.txt']);
+  await assert.rejects(verifyPublicAssets(root, {source: true}), /non autorisé/);
+  await rm(path.join(root, 'llms.txt'));
   await populate(root, ['assets/backup-Abcd1234.js']);
   await assert.rejects(verifyPublicAssets(root, {source: true}), /non autorisé/);
 });

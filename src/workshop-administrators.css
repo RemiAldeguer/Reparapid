@@ -1,0 +1,22 @@
+.workshop-administrators{grid-column:1/-1}
+.workshop-administrators .panel-head{gap:16px;flex-wrap:wrap}
+.workshop-admin-list{list-style:none;padding:0;margin:20px 0 0}
+.workshop-admin-row{display:flex;align-items:center;gap:16px;padding:16px 0;border-top:1px solid var(--line);min-width:0}
+.workshop-admin-person{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
+.workshop-admin-person strong{font-size:13px;color:var(--ink)}
+.workshop-admin-person span,.workshop-admin-protected,.workshop-admin-count{font-size:12px;color:var(--muted);overflow-wrap:anywhere;line-height:1.6}
+.workshop-admin-person strong{overflow-wrap:anywhere}
+.workshop-admin-protected{max-width:220px;margin:0}
+.workshop-admin-state{font-size:11px;font-weight:600;white-space:nowrap;padding:5px 8px;border:1px solid var(--line);border-radius:4px;background:#fafafa;color:var(--ink)}
+.workshop-admin-state.disabled{color:#7d2929;border-color:#e8caca;background:#fcf1f1}
+.workshop-admin-actions,.workshop-admin-form-actions{display:flex;gap:8px;flex-wrap:wrap}
+.workshop-admin-actions .btn{font-size:11px}
+.workshop-admin-form{padding:24px}
+.workshop-admin-form fieldset{border:0;padding:0;margin:0;min-width:0}
+.workshop-admin-reauth{border-top:1px solid var(--line);padding-top:16px}
+.workshop-admin-form-actions{justify-content:flex-end;margin-top:24px}
+.workshop-admin-form .auth-error{margin-top:16px}
+.workshop-admin-error{margin:16px 0}
+.workshop-admin-success{padding:12px 16px;border:1px solid var(--line);background:#fafafa;color:var(--ink);font-size:13px;line-height:1.6}
+@media(max-width:760px){.workshop-admin-row{align-items:flex-start;flex-wrap:wrap;gap:12px}.workshop-admin-person{flex-basis:calc(100% - 150px)}.workshop-admin-actions,.workshop-admin-protected{flex-basis:100%}.workshop-admin-form{padding:20px}}
+@media(max-width:480px){.workshop-administrators .panel-head>.btn{width:100%}.workshop-admin-person{flex-basis:100%}.workshop-admin-actions>.btn{flex:1}.workshop-admin-form{padding:16px}.workshop-admin-form-actions>.btn{flex:1;white-space:normal}}

@@ -16,10 +16,12 @@ import { repairNotifications, notificationStoreView, NOTIFICATION_PREFERENCES_SC
 import { notificationConfiguration, deliverNotifications } from './notification-delivery.mjs';
 import { nodeNotificationRepository, notificationBatches, insertNotificationsSQL } from './notification-storage.mjs';
 import { notificationAdminRequest, NotificationError } from './notification-admin.mjs';
+import {MarketingSummaryError,readMarketingSummary,MARKETING_HTML_MAX_BYTES} from './marketing-summary.mjs';
 import { responseSecurityHeaders } from './response-security.mjs';
 import { publicAsset, publicPageRedirect } from './public-assets.mjs';
 import {REGISTRATION_BODY_LIMIT, RegistrationError, validateRegistrationRequest, submitRegistrationRequest, listRegistrationRequests, reviewRegistrationRequest} from './registration-requests.mjs';
 import {scopedDatabase, provisioningStatements, workshopId as validateWorkshopId} from './workshop-scope.mjs';
+import {StaffAdminError,staffSessionSQL,isPrincipal,workshopKey,staffAdminRequest} from './staff-admins.mjs';
 const HOUR = 3600000;
 const proposalActions = {publishRepairProposal, decideRepairProposal, declareRepairReturnTransfer,
   confirmRepairReturnPayment, dispatchRepairReturn, completeRepairBuyback, chooseRepairDelivery, completeRepairDelivery, validateRepairDeliveryInput};
@@ -60,7 +62,7 @@ function readJSON(req, max) {
 export function createApplication({ databasePath, origin, distPath, production = false, now = Date.now,
   sessionMs = 8 * HOUR, idleMs = HOUR / 2, notificationEnv = {}, notificationFetch = globalThis.fetch,
   notificationPollingMs = 60000, database, platformDatabase, workshopId = null, hashLimiter,
-  allowWorkshopRegistration = false } = {}) {
+  allowWorkshopRegistration = false, migrationReadOnly = false } = {}) {
   const url = new URL(origin);
   if (url.origin !== origin || url.username || url.password) throw new Error('APP_ORIGIN doit être une origine, sans chemin ni slash final.');
   const secure = url.protocol === 'https:';
@@ -68,12 +70,17 @@ export function createApplication({ databasePath, origin, distPath, production =
     throw new Error('HTTPS est obligatoire hors développement sur localhost.');
   }
   if (!['https:', 'http:'].includes(url.protocol)) throw new Error('Origine HTTP(S) requise.');
+  const isMigrationReadOnly = () => migrationReadOnly === true || migrationReadOnly === 'true' || notificationEnv.MIGRATION_READ_ONLY === true || notificationEnv.MIGRATION_READ_ONLY === 'true';
   const db = database || openDatabase(databasePath);
-  // Older tenant namespaces receive this additive extension on first use.
-  if (workshopId) db.exec(NOTIFICATION_PREFERENCES_SCHEMA);
+  // A frozen tenant read must not lazily insert notification preferences.
+  let notificationSchemaReady = !workshopId;
+  const ensureNotificationSchema = () => {
+    if (!notificationSchemaReady && !isMigrationReadOnly()) {db.exec(NOTIFICATION_PREFERENCES_SCHEMA); notificationSchemaReady = true;}
+  };
+  ensureNotificationSchema();
   const platformDB = platformDatabase || db, children = new Map();
   function child(id) {
-    if (!children.has(id)) children.set(id, createApplication({origin, distPath, production, now, sessionMs, idleMs, notificationEnv, notificationFetch, notificationPollingMs: 0, database: scopedDatabase(platformDB, id, {kind: 'node'}), platformDatabase: platformDB, workshopId: id, hashLimiter: withHash, allowWorkshopRegistration}));
+    if (!children.has(id)) children.set(id, createApplication({origin, distPath, production, now, sessionMs, idleMs, notificationEnv, notificationFetch, notificationPollingMs: 0, database: scopedDatabase(platformDB, id, {kind: 'node'}), platformDatabase: platformDB, workshopId: id, hashLimiter: withHash, allowWorkshopRegistration, migrationReadOnly}));
     return children.get(id);
   }
   const notificationRepo = nodeNotificationRepository(db);
@@ -86,6 +93,8 @@ export function createApplication({ databasePath, origin, distPath, production =
   }
   let notificationJob, notificationTimer, platformNotificationJob;
   const processOwnNotifications = () => {
+    if (isMigrationReadOnly()) return Promise.resolve();
+    ensureNotificationSchema();
     if (!notificationJob) notificationJob = deliverNotifications(notificationRepo, {
       config: mailConfig, readStore: () => notificationView(workshop()),
       fetch: notificationFetch, now,
@@ -93,14 +102,19 @@ export function createApplication({ databasePath, origin, distPath, production =
     return notificationJob;
   };
   const processNotifications = () => {
+    if (isMigrationReadOnly()) return Promise.resolve();
     if (workshopId) return processOwnNotifications();
     if (!platformNotificationJob) platformNotificationJob = (async () => {
       await processOwnNotifications();
-      if (mailConfig.serviceConfigured) for (const row of platformDB.prepare('SELECT id FROM saas_workshops ORDER BY created_at').all()) await child(row.id).processNotifications();
+      if (mailConfig.serviceConfigured && !isMigrationReadOnly()) for (const row of platformDB.prepare('SELECT id FROM saas_workshops ORDER BY created_at').all()) {
+        if (isMigrationReadOnly()) break;
+        await child(row.id).processNotifications();
+      }
     })().finally(() => {platformNotificationJob = undefined;});
     return platformNotificationJob;
   };
   const dispatchNotifications = () => {
+    if (isMigrationReadOnly()) return;
     void processNotifications().catch(error => console.error('Traitement des notifications interrompu.', error.name));
   };
   const cookieName = secure ? '__Host-clinique_session' : 'clinique_session';
@@ -125,17 +139,19 @@ export function createApplication({ databasePath, origin, distPath, production =
     const value = candidates[0].slice(cookieName.length + 1);
     if (!/^[A-Za-z0-9_-]{43}$/.test(value)) throw new HttpError(401, 'Session invalide.');
     const key = digest(value);
-    const row = db.prepare(`SELECT s.*, a.email, a.role FROM sessions s
+    let row = db.prepare(`SELECT s.*, a.email, a.role FROM sessions s
       JOIN admin a ON a.id = s.admin_id WHERE token_hash = ?`).get(key);
+    if (!row) {const staff=platformDB.prepare(staffSessionSQL).get(key,workshopKey(workshopId));if(staff&&staff.enabled===1)row={...staff,role:'admin'};}
     if (!row || row.expires_at <= now() || row.seen_at + idleMs <= now()) {
       db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(key);
+      platformDB.prepare('DELETE FROM staff_sessions WHERE token_hash=? AND workshop_id=?').run(key,workshopKey(workshopId));
       throw new HttpError(401, 'Votre session a expiré. Reconnectez-vous.');
     }
     if (row.role !== 'admin') throw new HttpError(403, 'Accès administrateur requis.');
-    if (touch) db.prepare('UPDATE sessions SET seen_at = ? WHERE token_hash = ?').run(now(), key);
+    if(touch){if(row.staff_id)platformDB.prepare('UPDATE staff_sessions SET seen_at=? WHERE token_hash=? AND workshop_id=?').run(now(),key,workshopKey(workshopId));else db.prepare('UPDATE sessions SET seen_at = ? WHERE token_hash = ?').run(now(), key);}
     return row;
   }
-  const userView = row => ({ user: { email: row.email, role: workshopId ? 'admin' : 'super_admin', workshopId }, csrfToken: row.csrf, expiresAt: row.expires_at });
+  const userView = row => ({ user: { email: row.email, role: !workshopId && isPrincipal(row) ? 'super_admin' : 'admin', workshopId, canManageAdmins:isPrincipal(row) }, csrfToken: row.csrf, expiresAt: row.expires_at });
   const workshop = () => normalizeRepairStages(JSON.parse(db.prepare('SELECT data FROM workshop WHERE id = 1').get().data));
   function clientSession(req, touch = true) {
     const candidates = (req.headers.cookie || '').split(';').map(value => value.trim())
@@ -177,12 +193,17 @@ export function createApplication({ databasePath, origin, distPath, production =
         res.writeHead(200, { 'Content-Type': asset.contentType, 'Content-Length': body.length });
         return res.end(req.method === 'HEAD' ? undefined : body);
       }
-      if (pathname === '/api/public/registrations' && req.method === 'POST' && allowWorkshopRegistration !== true) {
+      if (pathname === '/api/public/registrations' && req.method === 'POST' && allowWorkshopRegistration !== true && !isMigrationReadOnly()) {
         throw new HttpError(404, 'Route introuvable.');
       }
       if (req.headers['sec-fetch-site'] === 'cross-site') throw new HttpError(403, 'Requête intersite refusée.');
       const mutation = !['GET', 'HEAD', 'OPTIONS'].includes(req.method);
       if (mutation && req.headers.origin !== origin) throw new HttpError(403, 'Origine non autorisée.');
+      if (mutation && isMigrationReadOnly()) {
+        res.setHeader('Retry-After', '60');
+        throw new HttpError(503, 'Le site est en cours de migration. Réessayez dans quelques instants.');
+      }
+      ensureNotificationSchema();
       // Public intake always belongs to the root shop. An unrelated admin or
       // tenant cookie must not select a different workshop for these routes.
       if (pathname.startsWith('/api/public/repair-intake')) {
@@ -201,8 +222,8 @@ export function createApplication({ databasePath, origin, distPath, production =
           let client, repair, value, csrf, expires;
           db.exec('BEGIN IMMEDIATE');
           try {
-            const reserved = db.prepare('SELECT 1 FROM client_accounts WHERE email=? UNION ALL SELECT 1 FROM admin WHERE email=? UNION ALL SELECT 1 FROM saas_workshops WHERE email=?')
-              .get(input.customer.email, input.customer.email, input.customer.email);
+            const reserved = db.prepare('SELECT 1 FROM client_accounts WHERE email=? UNION ALL SELECT 1 FROM admin WHERE email=? UNION ALL SELECT 1 FROM saas_workshops WHERE email=? UNION ALL SELECT 1 FROM staff_admins WHERE email=? AND workshop_id=?')
+              .get(input.customer.email,input.customer.email,input.customer.email,input.customer.email,workshopKey(workshopId));
             if (reserved) throw new HttpError(409, 'Cette adresse possède déjà un accès. Connectez-vous avec votre compte existant.');
             const current = workshop(), previousRevision = current.revision;
             const before = structuredClone(current);
@@ -236,7 +257,7 @@ export function createApplication({ databasePath, origin, distPath, production =
         const body = await readJSON(req, REGISTRATION_BODY_LIMIT), input = validateRegistrationRequest(body);
         throttle('signup-email:' + digest(input.email), 3, HOUR, res);
         // Keep existing platform and workshop accounts unchanged, with the same public answer.
-        const reserved = platformDB.prepare('SELECT 1 FROM admin WHERE email=? UNION ALL SELECT 1 FROM saas_workshops WHERE email=?').get(input.email, input.email);
+        const reserved = platformDB.prepare('SELECT 1 FROM admin WHERE email=? UNION ALL SELECT 1 FROM saas_workshops WHERE email=? UNION ALL SELECT 1 FROM staff_admins WHERE email=?').get(input.email, input.email, input.email);
         if (reserved) {await withHash(() => hashPassword(input.password)); return json(res, 202, {accepted: true});}
         return json(res, 202, await submitRegistrationRequest(nodeNotificationRepository(platformDB), body, {hashPassword: value => withHash(() => hashPassword(value)), now}));
       }
@@ -245,7 +266,9 @@ export function createApplication({ databasePath, origin, distPath, production =
         if (pathname === '/api/auth/login' && req.method === 'POST') {
           throttle('saas-login-global', 60, 60000, res);
           parsedBody = await readJSON(req, 4096);
-          target = platformDB.prepare('SELECT id FROM saas_workshops WHERE email=?').get(email(parsedBody.email))?.id;
+          target = platformDB.prepare('SELECT workshop_id FROM staff_admins WHERE email=?').get(email(parsedBody.email))?.workshop_id;
+          if(target==='root')target=null;
+          else if(!target)target = platformDB.prepare('SELECT id FROM saas_workshops WHERE email=?').get(email(parsedBody.email))?.id;
         } else if (pathname === '/api/client/auth/login' && req.method === 'POST') {
           parsedBody = await readJSON(req, 4096);
           if (parsedBody.workshopId != null) {
@@ -257,7 +280,10 @@ export function createApplication({ databasePath, origin, distPath, production =
           const name = kind === 'client' ? clientCookieName : cookieName;
           const candidates = (req.headers.cookie || '').split(';').map(x => x.trim()).filter(x => x.startsWith(name + '='));
           if (candidates.length === 1 && /^[A-Za-z0-9_-]{43}$/.test(candidates[0].slice(name.length + 1))) {
-            target = platformDB.prepare('SELECT workshop_id FROM saas_session_index WHERE token_hash=? AND kind=? AND expires_at>?').get(digest(candidates[0].slice(name.length + 1)), kind, now())?.workshop_id;
+            const key=digest(candidates[0].slice(name.length+1));
+            target = kind==='admin' ? platformDB.prepare('SELECT workshop_id FROM staff_sessions WHERE token_hash=?').get(key)?.workshop_id : null;
+            if(target==='root')target=null;
+            else if(!target)target = platformDB.prepare('SELECT workshop_id FROM saas_session_index WHERE token_hash=? AND kind=? AND expires_at>?').get(key, kind, now())?.workshop_id;
           }
         }
         if (pathname.startsWith('/api/client/') && pathname !== '/api/client/auth/login' && req.headers['x-workshop-id']) {
@@ -272,7 +298,25 @@ export function createApplication({ databasePath, origin, distPath, production =
         throttle('ip:' + digest(ip), 30, HOUR / 4, res);
         throttle('global', 60, 60000, res);
         const body = parsedBody || await readJSON(req, 4096), address = email(body.email);
-        throttle('email:' + digest(address || 'invalid'), 5, HOUR / 4, res);
+        const emailKey='email:'+digest(address||'invalid');
+        throttle(emailKey,5,HOUR/4,res);
+        const staff=platformDB.prepare('SELECT * FROM staff_admins WHERE email=? AND workshop_id=?').get(address,workshopKey(workshopId));
+        if(staff){
+          const valid=await withHash(()=>verifyPassword(body.password,staff.enabled===1?staff.password_hash:undefined));
+          if(!valid||staff.enabled!==1)throw new HttpError(401,'Identifiants incorrects.');
+          const value=token(),csrf=token(),key=digest(value),at=now(),expires=at+sessionMs;
+          db.exec('BEGIN IMMEDIATE');
+          try{
+            const fresh=platformDB.prepare('SELECT * FROM staff_admins WHERE id=? AND workshop_id=? AND enabled=1 AND password_hash=?').get(staff.id,workshopKey(workshopId),staff.password_hash);
+            if(!fresh)throw new HttpError(401,'Identifiants incorrects.');
+            platformDB.prepare('DELETE FROM staff_sessions WHERE staff_id=? AND workshop_id=? AND (expires_at<=? OR seen_at<=?)').run(staff.id,workshopKey(workshopId),at,at-idleMs);
+            platformDB.prepare('DELETE FROM staff_sessions WHERE staff_id=? AND workshop_id=? AND token_hash NOT IN(SELECT token_hash FROM staff_sessions WHERE staff_id=? AND workshop_id=? ORDER BY seen_at DESC,token_hash DESC LIMIT 9)').run(staff.id,workshopKey(workshopId),staff.id,workshopKey(workshopId));
+            platformDB.prepare('INSERT INTO staff_sessions(token_hash,workshop_id,staff_id,csrf,expires_at,seen_at) VALUES(?,?,?,?,?,?)').run(key,workshopKey(workshopId),staff.id,csrf,expires,at);
+            db.prepare('DELETE FROM limits WHERE key=?').run(emailKey);db.exec('COMMIT');
+          }catch(error){db.exec('ROLLBACK');throw error;}
+          res.setHeader('Set-Cookie',cookie(value,Math.floor(sessionMs/1000)));
+          return json(res,200,userView({...staff,staff_id:staff.id,csrf,expires_at:expires}));
+        }
         const admin = db.prepare('SELECT * FROM admin WHERE id = 1').get();
         if (!admin) throw new HttpError(503, 'Le compte administrateur doit être initialisé sur le serveur.');
         const match = address === admin.email;
@@ -448,8 +492,20 @@ export function createApplication({ databasePath, origin, distPath, production =
         }
         throw new HttpError(404, 'Route introuvable.');
       }
-      const auth = session(req, !(req.method === 'GET' && ['/api/admin/notifications', '/api/admin/notifications/preview'].includes(pathname)));
+      const auth = session(req, !(req.method === 'GET' && ['/api/admin/notifications', '/api/admin/notifications/preview', '/api/admin/marketing'].includes(pathname)));
       if (mutation && !equal(req.headers['x-csrf-token'], auth.csrf)) throw new HttpError(403, 'Jeton de protection invalide. Rechargez la page.');
+      if (pathname === '/api/admin/marketing') {
+        if (workshopId) throw new HttpError(403, 'Le bilan du site est réservé à son atelier.');
+        if (req.method !== 'GET') throw new HttpError(405, 'Méthode non autorisée.');
+        if (new URL(req.url, origin).search) throw new HttpError(400, 'Aucun paramètre de recherche n’est accepté.');
+        try {
+          const root = await realpath(distPath), expected = path.join(root, 'index.html');
+          const filename = await realpath(expected), info = await stat(filename);
+          if (filename !== expected || !info.isFile() || info.size > MARKETING_HTML_MAX_BYTES) throw new MarketingSummaryError();
+          // HTTP origins are already restricted above to local development.
+          return json(res, 200, readMarketingSummary(await readFile(filename, 'utf8'), secure ? origin : undefined));
+        } catch { throw new MarketingSummaryError(); }
+      }
       const proposalRoute = pathname.match(/^\/api\/admin\/repairs\/([^/]+)\/(proposal|delivery)$/);
       if (proposalRoute) {
         if (req.method !== 'POST') throw new HttpError(405, 'Méthode non autorisée.');
@@ -483,8 +539,10 @@ export function createApplication({ databasePath, origin, distPath, production =
         if (!equal(req.headers['x-csrf-token'], auth.csrf)) throw new HttpError(403, 'Jeton de protection invalide. Rechargez la page.');
         return json(res, 200, workshop());
       }
+      const staffResponse=await staffAdminRequest({pathname,method:req.method,repo:nodeNotificationRepository(db),platformRepo:nodeNotificationRepository(platformDB),auth,workshopId,readJSON:max=>readJSON(req,max),withHash,hashPassword,verifyPassword,email,checkPassword,throttle:(...args)=>throttle(...args,res),idleMs,now});
+      if(staffResponse)return json(res,staffResponse.status,staffResponse.data);
       if (pathname.startsWith('/api/super-admin/')) {
-        if (workshopId) throw new HttpError(403, 'Accès super administrateur requis.');
+        if (workshopId || !isPrincipal(auth)) throw new HttpError(403, 'Accès super administrateur requis.');
         const repo = nodeNotificationRepository(platformDB);
         if (pathname === '/api/super-admin/registrations' && req.method === 'GET') {
           return json(res, 200, await listRegistrationRequests(repo, new URL(req.url, origin).searchParams.get('status') || 'all'));
@@ -494,8 +552,9 @@ export function createApplication({ databasePath, origin, distPath, production =
           const body = await readJSON(req, 4096), at = now();
           const result = await reviewRegistrationRequest(repo, review[1], body, {now, reviewer: auth.email,
             guard: {sql: "EXISTS(SELECT 1 FROM sessions s JOIN admin a ON a.id=s.admin_id WHERE s.token_hash=? AND s.csrf=? AND s.expires_at>? AND s.seen_at>? AND a.role='admin')", values: [auth.token_hash, auth.csrf, at, at - idleMs]},
+            approvalConflict: row=>({sql:'EXISTS(SELECT 1 FROM admin WHERE email=?) OR EXISTS(SELECT 1 FROM staff_admins WHERE email=?) OR EXISTS(SELECT 1 FROM saas_workshops WHERE email=?)',values:[row.email,row.email,row.email]}),
             approvalStatements: (row, approval) => {
-              if (platformDB.prepare('SELECT 1 FROM admin WHERE email=?').get(row.email)) throw new HttpError(409, 'Cette adresse possède déjà un compte.');
+              if (platformDB.prepare('SELECT 1 FROM admin WHERE email=? UNION ALL SELECT 1 FROM staff_admins WHERE email=?').get(row.email,row.email)) throw new HttpError(409, 'Cette adresse possède déjà un compte.');
               const store = emptyStore(); store.settings.workshop = row.workshop_name; store.settings.owner = row.name.slice(0,80);
               return provisioningStatements(row, {...approval, store}, 'node');
             },
@@ -505,15 +564,28 @@ export function createApplication({ databasePath, origin, distPath, production =
         throw new HttpError(404, 'Route introuvable.');
       }
       if (pathname === '/api/auth/logout' && req.method === 'POST') {
-        db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(auth.token_hash);
+        if(auth.staff_id)platformDB.prepare('DELETE FROM staff_sessions WHERE token_hash=? AND workshop_id=?').run(auth.token_hash,workshopKey(workshopId));
+        else db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(auth.token_hash);
         platformDB.prepare('DELETE FROM saas_session_index WHERE token_hash=?').run(auth.token_hash);
         res.setHeader('Set-Cookie', cookie('', 0));
         return json(res, 200, { ok: true });
       }
       if (pathname === '/api/auth/password' && req.method === 'POST') {
-        throttle('password:' + auth.admin_id, 5, HOUR / 4, res);
+        throttle('password:' + (auth.staff_id||auth.admin_id), 5, HOUR / 4, res);
         const body = await readJSON(req, 4096);
         try { checkPassword(body.newPassword); } catch (error) { throw new HttpError(400, error.message); }
+        if(auth.staff_id){
+          const staff=platformDB.prepare('SELECT password_hash FROM staff_admins WHERE id=? AND workshop_id=? AND enabled=1').get(auth.staff_id,workshopKey(workshopId));
+          if(!staff)throw new HttpError(401,'Connexion administrateur requise.');
+          const encoded=await withHash(async()=>{if(!await verifyPassword(body.currentPassword,staff.password_hash))throw new HttpError(400,'Mot de passe actuel incorrect.');return hashPassword(body.newPassword);});
+          db.exec('BEGIN IMMEDIATE');try{
+            const fresh=session(req,false);if(fresh.staff_id!==auth.staff_id)throw new HttpError(401,'La session a changé.');
+            const changed=platformDB.prepare('UPDATE staff_admins SET password_hash=?,updated_at=? WHERE id=? AND workshop_id=? AND enabled=1 AND password_hash=?').run(encoded,now(),auth.staff_id,workshopKey(workshopId),staff.password_hash);
+            if(changed.changes!==1)throw new HttpError(409,'Le compte a changé. Reconnectez-vous.');
+            platformDB.prepare('DELETE FROM staff_sessions WHERE staff_id=? AND workshop_id=?').run(auth.staff_id,workshopKey(workshopId));db.exec('COMMIT');
+          }catch(error){db.exec('ROLLBACK');throw error;}
+          res.setHeader('Set-Cookie',cookie('',0));return json(res,200,{ok:true});
+        }
         const admin = db.prepare('SELECT password_hash FROM admin WHERE id = 1').get();
         const encoded = await withHash(async () => {
           if (!await verifyPassword(body.currentPassword, admin.password_hash)) throw new HttpError(400, 'Mot de passe actuel incorrect.');
@@ -540,12 +612,13 @@ export function createApplication({ databasePath, origin, distPath, production =
           return json(res, 200, { access: clientAccess(db.prepare('SELECT * FROM client_accounts WHERE client_id = ?').get(clientId)) });
         }
         if (req.method === 'POST') {
-          throttle('client-access:' + auth.admin_id, 30, HOUR / 4, res);
+          throttle('client-access:' + (auth.staff_id||auth.admin_id), 30, HOUR / 4, res);
           const body = parsedBody || await readJSON(req, 4096), address = email(body.email);
           if (!address) throw new HttpError(400, 'Adresse e-mail invalide.');
           if (address === db.prepare('SELECT email FROM admin WHERE id = 1').get()?.email) {
             throw new HttpError(400, 'L’adresse administrateur ne peut pas servir d’accès client.');
           }
+          if(platformDB.prepare('SELECT 1 FROM staff_admins WHERE email=? AND workshop_id=?').get(address,workshopKey(workshopId)))throw new HttpError(400,'Adresse administrateur réservée.');
           try { checkPassword(body.password); } catch (error) { throw new HttpError(400, error.message); }
           const encoded = await withHash(() => hashPassword(body.password));
           db.exec('BEGIN IMMEDIATE');
@@ -553,6 +626,7 @@ export function createApplication({ databasePath, origin, distPath, production =
             session(req, false);
             if (!(workshop().clients || []).some(item => item.id === clientId)) throw new HttpError(404, 'Client introuvable.');
             if (address === db.prepare('SELECT email FROM admin WHERE id = 1').get()?.email) throw new HttpError(400, 'Adresse administrateur réservée.');
+            if(platformDB.prepare('SELECT 1 FROM staff_admins WHERE email=? AND workshop_id=?').get(address,workshopKey(workshopId)))throw new HttpError(400,'Adresse administrateur réservée.');
             const duplicate = db.prepare('SELECT client_id FROM client_accounts WHERE email = ? AND client_id != ?').get(address, clientId);
             if (duplicate) throw new HttpError(409, 'Cette adresse possède déjà un accès client.');
             db.prepare(`INSERT INTO client_accounts(client_id,email,password_hash,enabled,created_at,updated_at) VALUES(?,?,?,1,?,?)
@@ -582,7 +656,7 @@ export function createApplication({ databasePath, origin, distPath, production =
         pathname, method: req.method, searchParams: new URL(req.url, origin).searchParams,
         readJSON: max => readJSON(req, max), repo: notificationRepo, config: mailConfig,
         readStore: () => notificationView(workshop()),
-        tokenHash: auth.token_hash, idleMs, now, dispatch: dispatchNotifications,
+        tokenHash: auth.token_hash, idleMs, workshopId, now, dispatch: dispatchNotifications,
       });
       if (notificationResponse) return json(res, 200, notificationResponse);
       if (pathname === '/api/store' && req.method === 'PUT') {
@@ -638,7 +712,7 @@ export function createApplication({ databasePath, origin, distPath, production =
       }
       throw new HttpError(404, 'Route introuvable.');
     } catch (error) {
-      const status = error instanceof HttpError || error instanceof NotificationError || error instanceof RegistrationError || error instanceof ClientPartAvailabilityError || error instanceof RepairIntakeError || error instanceof RepairProposalError ? error.status : 500;
+      const status = error instanceof MarketingSummaryError || error instanceof StaffAdminError || error instanceof HttpError || error instanceof NotificationError || error instanceof RegistrationError || error instanceof ClientPartAvailabilityError || error instanceof RepairIntakeError || error instanceof RepairProposalError ? error.status : 500;
       if (status === 500) console.error('Erreur interne de l’API', error.code || error.name); // Never log request bodies, passwords or cookies.
       if (!res.headersSent && !res.destroyed) json(res, status, { error: status === 500 ? 'Erreur interne du serveur.' : error.message });
     }

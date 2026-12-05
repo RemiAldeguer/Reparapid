@@ -1,3 +1,6 @@
+import {sonyModernGuides} from './repair-guides-modern-sony';
+import {nintendoModernGuides} from './repair-guides-modern-nintendo';
+import {xboxDeckModernGuides} from './repair-guides-modern-xbox-deck';
 import {extraConsoleGuides} from './repair-guides-consoles-extra';
 import {iphoneGuides} from './repair-guides-iphone';
 import {androidGuides} from './repair-guides-android';
@@ -655,4 +658,4 @@ const initialRepairGuides: RepairGuide[] = [
   },
 ];
 
-export const repairGuides: RepairGuide[] = [...initialRepairGuides, ...extraConsoleGuides, ...iphoneGuides, ...androidGuides];
+export const repairGuides: RepairGuide[] = [...initialRepairGuides, ...extraConsoleGuides, ...iphoneGuides, ...androidGuides, ...sonyModernGuides, ...nintendoModernGuides, ...xboxDeckModernGuides];

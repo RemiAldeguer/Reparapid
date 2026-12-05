@@ -44,6 +44,17 @@ test('Every configured server credential is rejected even when its value has no 
   }
 });
 
+test('The generated discovery index rejects configured and recognizable secrets without echoing them', async t => {
+  for (const [credential, configured] of [['opaque-fixture-mail-value', true], ['re_' + 'f'.repeat(32), false]]) {
+    const root = await publicFixture(t, {'llms.txt': '# Réparapid\n' + credential});
+    await assert.rejects(verifyPublicAssets(root, {env: configured ? {RESEND_API_KEY: credential} : {}}), error => {
+      assert.match(error.message, /secret/i);
+      assert.ok(!error.message.includes(credential));
+      return true;
+    });
+  }
+});
+
 test('Private key PEM data is refused without disclosing its contents', async t => {
   const body = Buffer.from('isolated private-key fixture only').toString('base64');
   const pem = `-----BEGIN PRIVATE KEY-----\n${body}\n-----END PRIVATE KEY-----`;
