@@ -58,7 +58,7 @@ export function ConsolePickerSearch({label = 'Votre console', placeholder = 'PS5
     }
     if (event.key === 'Escape' && query) {event.preventDefault(); clearSearch();}
   }
-  return <div className={`console-picker-search${invalid ? ' is-invalid' : ''}`}>
+  return <div className={`console-picker-search${invalid ? ' is-invalid' : ''}`} data-device-type={deviceType}>
     <label className="console-picker-search-label" htmlFor={searchId}>{wordsFor.search}</label>
     <div className="console-picker-search-field">
       <Icon name="search" size={21}/>
