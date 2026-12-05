@@ -2,7 +2,9 @@
 
 Statut au **5 décembre 2026** : **publié et vérifié sur OVH**, code `d8767ef`. Suite globale 903 tests, puis 15 tests d’apparence du correctif final, 26 suites PHP/MySQL, TypeScript, build et audit SEO réussis ; recette fictive bureau/mobile et 1 105 GET en ligne vérifiés. [Preuves et limites](../TESTS.md).
 
-## Ajustement du 5 décembre — en préparation
+## Ajustement du 5 décembre — publié
+
+Publié et vérifié sur OVH, code `3f8ac31` : 75 tests ciblés, TypeScript, build, recette bureau/mobile et 1 105 GET verts ; 22 PHP/gabarits et catalogue métier inchangés.
 
 L’accueil Téléphone affiche six familles : iPhone, Samsung, Google Pixel, Xiaomi, Motorola et Autre téléphone. Un lien borné `telephone=…` ouvre l’étape 2 sans imposer de modèle exact. Le modèle est choisi parmi les 45 références existantes, ou renseigné via « Autre téléphone », avant les symptômes et le compte. Les liens `modele=…` restent prioritaires et la famille ne devient jamais un champ API.
 
@@ -13,7 +15,7 @@ Les trois pictogrammes de catégorie sont des SVG monochromes cohérents. Les de
 Permettre de demander réellement une réparation de console, téléphone ou accessoire depuis le même accueil et le même formulaire, sans ajouter un parcours de démonstration ni dupliquer le suivi client.
 
 - L’accueil et la première étape du formulaire proposent **Console / Téléphone / Accessoire**. **Console** reste la catégorie par défaut ; PS5, Switch 2, Xbox Series puis Switch restent les premiers choix de l’accueil.
-- **Téléphone** présente 46 choix, dont « Autre téléphone ». **Accessoire** présente 11 choix, dont « Autre accessoire », avec DualSense en premier.
+- **Téléphone** présente six familles sur l’accueil, puis 45 modèles exacts et « Autre téléphone » dans le formulaire. **Accessoire** présente 11 choix, dont « Autre accessoire », avec DualSense en premier.
 - Le changement de catégorie réinitialise le modèle et les symptômes devenus incompatibles. Le formulaire filtre les modèles et les marques de la catégorie choisie. Les variantes des consoles restent facultatives.
 - Le lien `#/demande-reparation?modele=…` préselectionne le modèle et sa catégorie. Les anciens liens de consoles restent valides. Les choix `other`, `other-phone` et `other-accessory` exigent une marque/modèle saisi par le client.
 - Le modèle, la panne et le compte aboutissent aux routes existantes d’inscription ou de création authentifiée. La fiche d’envoi, le portail et le dossier magasin utilisent les données réellement enregistrées.
