@@ -23,8 +23,28 @@
 .console-picker-option-visual{display:flex;align-items:center;justify-content:center;width:100%;max-width:130px;height:63px;min-width:0;overflow:hidden;pointer-events:none}
 .console-picker-option-visual>.console-art,.console-picker-option-visual>svg{display:block;width:100%;height:100%;min-width:0;min-height:0;max-width:100%;max-height:100%;object-fit:contain;overflow:hidden}
 .console-picker-option-visual>img{display:block;width:100%;height:100%;object-fit:contain}
-.console-picker-search[data-device-type=accessory] .console-picker-option-visual{max-width:145px;height:82px}
-@media(max-width:680px){.console-picker-search[data-device-type=accessory] .console-picker-option-visual{height:72px}}
+.console-picker-search[data-device-type=accessory] .console-picker-option {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 0;
+  align-items: stretch;
+  justify-content: stretch;
+  padding: 0;
+}
+.console-picker-search[data-device-type=accessory] .console-picker-option-visual {
+  height: clamp(76px, 18vw, 92px);
+  max-width: none;
+  padding: 4px 8px 0;
+  border-radius: 7px 7px 0 0;
+  background-color: #f0f2f3;
+}
+.console-picker-search[data-device-type=accessory] .console-picker-option-label {
+  align-self: center;
+  padding: 6px 6px 7px;
+}
+.console-picker-search[data-device-type=accessory] .console-picker-option input {
+  z-index: 1;
+}
 .console-picker-option-label{display:block;min-width:0;max-width:100%;font-size:12px;font-weight:600;line-height:1.45;overflow-wrap:anywhere}
 .console-picker-selection{display:flex;align-items:center;gap:8px;min-width:0;margin-top:12px;padding:10px 11px;border:1px solid #e8c6bc;border-radius:7px;background:#fff7f2;color:#792920}
 .console-picker-selection-mark{display:grid;place-items:center;width:25px;height:25px;flex-shrink:0;border-radius:50%;background:#a32720;color:#fff}

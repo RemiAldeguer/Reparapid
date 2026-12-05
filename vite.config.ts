@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import {PUBLIC_SITE_ORIGIN} from './src/public-site-origin.mjs';
 export default defineConfig({
+  esbuild: {legalComments: 'eof'},
   plugins: [react(), {
     name: 'reparapid-canonical-origin',
     transformIndexHtml(html) {

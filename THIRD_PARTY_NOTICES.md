@@ -32,7 +32,11 @@ TypeScript, Vite, the React Vite plugin, esbuild and TypeScript definitions are 
 
 ## Assets
 
-Console, controller and smartphone illustrations and interface icons are native SVG components created for the application in `src/ui.tsx`, `src/shop-console-art.tsx` and `src/guide-device-art.tsx`.
+The application includes locally rendered SVG illustrations for consoles, phones and accessories.
+
+The device category selector adapts IconPark's Switch Nintendo and Iphone glyphs and Lucide's Gamepad 2. Réparapid adds the console and smartphone displays and adjusts the colours and stroke weights for the selector. The stylesheet distributes both licences. [IconPark source](https://github.com/bytedance/IconPark/tree/8dc132da4c85671ba6a5962c87aa2bdafbf158e9/source/Hardware) · [Lucide source](https://github.com/lucide-icons/lucide/blob/0.468.0/icons/gamepad-2.svg) · [Bundled licences](src/intake-device-category-icons.license.css)
+
+The controller illustrations adapt silhouettes from Kieran McClung’s Controllercons 2.1 (© 2020, SIL Open Font License 1.1). Réparapid supplies its own colours, controls and model variations. [Controllercons](https://controllercons.github.io/)
 
 The RépaRapid logo and favicon come from the public [RépaRapid website](https://reparapid.fr/). The Maxxi Games logo is the unmodified PNG from the [Maxxi Games inSiti listing](https://www.insiti.com/search/enseignes/maxxi-games-jeux-video), available at [its public asset URL](https://s3.eu-west-3.amazonaws.com/insiti.com/logos/5064/big_square/168541.png). These brand assets are included to present the requested RépaRapid / Maxxi Games service; the application's MIT licence does not grant rights to these logos or trademarks.
 
