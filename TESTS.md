@@ -6,6 +6,14 @@ Validation initiale de l’import le **12 octobre 2026**, avec Node **24.19.0** 
 
 Documentation mise à jour le **5 décembre 2026** ; les résultats ci-dessous restent rattachés à leur date de vérification. Pour la reprise détaillée, lire [CONTEXTE_PROJET.md](CONTEXTE_PROJET.md).
 
+## Familles de téléphones et illustrations — 5 décembre 2026
+
+**En préparation.** Le sélecteur d’accueil présente six familles et ouvre le choix du modèle exact à l’étape 2, sans présélection. **75 tests ciblés** passent : sept scénarios de familles/routes, accueil pré-rendu, chargement, apparence, consentement et secrets publics. Les tests de familles ont été reproduits rouges avant leur implémentation et sont ajoutés à `npm test`. Les anciens résultats globaux et PHP ci-dessous restent datés ; ce changement ne touche aucun contrat serveur.
+
+Recette locale fictive à **1280 et 320 px** : six choix généraux, modèle exact et modèle personnalisé obligatoires, création iPhone 16 après choix de famille, suivi en attente d’envoi, déconnexion et remise à zéro au changement de catégorie. Miniatures des nouvelles manettes et Joy-Con contenues, sans débordement horizontal ni erreur console ; choix clavier vérifié. Les 11 rendus accessoires en SSR possèdent 66 IDs SVG uniques et des références résolues, avec attributs accessibles préservés. Le dessin des téléphones est inchangé. Les contours centraux des manettes ont été corrigés après prévisualisation pour contenir leurs commandes ; un premier build a été interrompu volontairement avant la correction. TypeScript et build final réussissent (Vite : 1 min 28 s). L’audit des 199 pages / 228 fichiers publics est vert, avec 199 URL de sitemap, 168 guides et 186 liens `llms.txt`. Les balises réelles GA4/Clarity sont reconduites.
+
+Le transport d’e-mail est désactivé ; serveurs temporaires arrêtés, base supprimée, client déconnecté, onglet fermé et viewport rétabli. Aucun compte réel, envoi ni changement de données en production pendant la recette.
+
 ## Catégories d’appareils et guides récents — 5 décembre 2026
 
 **Publié et vérifié sur OVH, code `d8767ef`.** Le lot décrit dans [SPEC-categories-appareils.md](spec/SPEC-categories-appareils.md) ajoute les catégories Console/Téléphone/Accessoire à l’accueil et au formulaire effectif. Console reste le défaut, avec PS5, Switch 2, Xbox Series puis Switch en premier ; les catalogues comportent 46 choix téléphone et 11 choix accessoire, choix « Autre » compris, avec DualSense en tête des accessoires. Les images sont partagées avec le récapitulatif et les affichages existants. La catégorie est dérivée du modèle ; aucun nouveau champ API ni schéma de stockage n’est introduit.

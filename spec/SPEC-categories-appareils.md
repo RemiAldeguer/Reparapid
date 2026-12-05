@@ -2,6 +2,12 @@
 
 Statut au **5 décembre 2026** : **publié et vérifié sur OVH**, code `d8767ef`. Suite globale 903 tests, puis 15 tests d’apparence du correctif final, 26 suites PHP/MySQL, TypeScript, build et audit SEO réussis ; recette fictive bureau/mobile et 1 105 GET en ligne vérifiés. [Preuves et limites](../TESTS.md).
 
+## Ajustement du 5 décembre — en préparation
+
+L’accueil Téléphone affiche six familles : iPhone, Samsung, Google Pixel, Xiaomi, Motorola et Autre téléphone. Un lien borné `telephone=…` ouvre l’étape 2 sans imposer de modèle exact. Le modèle est choisi parmi les 45 références existantes, ou renseigné via « Autre téléphone », avant les symptômes et le compte. Les liens `modele=…` restent prioritaires et la famille ne devient jamais un champ API.
+
+Les trois pictogrammes de catégorie sont des SVG monochromes cohérents. Les dessins des manettes partagés entre vitrine, formulaire, tutoriels et suivi sont retravaillés par modèle : DualSense/Edge, DualShock, Xbox/Elite, Switch Pro et deux générations de Joy-Con. Aucun catalogue serveur, tarif, donnée ou schéma n’est modifié par cet ajustement.
+
 ## Objectif et parcours
 
 Permettre de demander réellement une réparation de console, téléphone ou accessoire depuis le même accueil et le même formulaire, sans ajouter un parcours de démonstration ni dupliquer le suivi client.
