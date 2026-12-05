@@ -4,9 +4,11 @@ Mise à jour : **5 décembre 2026**, fuseau **Europe/Paris**.
 
 Lire aussi [README.md](README.md), [TESTS.md](TESTS.md), les instructions AGENTS de la session et les documents référencés ci-dessous. Le code est la référence en cas de divergence. L’historique détaillé d’exploitation est conservé dans une copie locale privée, ignorée par Git ; ne pas le republier avec les sources.
 
-## Pictogrammes du sélecteur et des accessoires
+## Pictogrammes du sélecteur et des accessoires — publiés le 5 décembre
 
 L’accueil et le formulaire partagent les trois pictogrammes de catégorie adaptés d’IconPark et de Lucide. Les vignettes de manettes utilisent des silhouettes de Controllercons adaptées aux modèles du catalogue. Un câble USB représente « Autre accessoire ». Le sélecteur tient compte de la largeur de sa colonne pour placer les libellés à côté des icônes ou en dessous. Les fichiers sont intégrés au site. Les crédits et les licences figurent dans [les mentions des composants tiers](THIRD_PARTY_NOTICES.md).
+
+La version OVH `c1e4638` a été contrôlée sur le domaine public dans Chrome aux largeurs de 320, 390, 768 et 1280 px. Les preuves de publication utilisent le préfixe privé `device-icons-*`. [Vérifications](TESTS.md)
 
 ## Familles et illustrations — publiées le 5 décembre
 

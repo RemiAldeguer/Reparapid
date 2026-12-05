@@ -6,6 +6,12 @@ Validation initiale de l’import le **12 octobre 2026**, avec Node **24.19.0** 
 
 Documentation mise à jour le **5 décembre 2026** ; les résultats ci-dessous restent rattachés à leur date de vérification. Pour la reprise détaillée, lire [CONTEXTE_PROJET.md](CONTEXTE_PROJET.md).
 
+## Pictogrammes du sélecteur et des accessoires, 5 décembre 2026
+
+Le code `c1e4638` passe les 75 tests ciblés d’apparence, d’accueil, de navigation téléphone, de chargement et de confidentialité. Dans Chrome, le sélecteur a été vérifié à 320, 390, 768 et 1280 px dans la page réelle. Les onze vignettes d’accessoires ont des rendus distincts, tiennent dans leur carte et conservent leurs références SVG. Les libellés des trois catégories sont entièrement visibles. La touche Entrée sur Joy-Con 2 ouvre le bon modèle à la deuxième étape. « Modifier le modèle » permet de revenir au choix parmi les onze accessoires. La recette locale a utilisé une base fictive temporaire.
+
+TypeScript, le build et l’audit des 199 pages passent. La publication sur OVH a été vérifiée sur les 396 fichiers du paquet. Vingt GET HTTPS avec curl valident les empreintes et les types de l’accueil, de deux guides et des bundles servis, licences comprises. La première tentative avec urllib local a échoué avant la réponse HTTP. La recette de l’accueil et du formulaire a ensuite été rejouée sur reparapid.fr aux quatre largeurs, avec onze accessoires, six familles de téléphones et aucune erreur JavaScript.
+
 ## Familles de téléphones et illustrations — 5 décembre 2026
 
 **Publié sur OVH, code `3f8ac31`.** Le sélecteur d’accueil présente six familles et ouvre le choix du modèle exact à l’étape 2, sans présélection. **75 tests ciblés** passent : sept scénarios de familles/routes, accueil pré-rendu, chargement, apparence, consentement et secrets publics. Les tests de familles ont été reproduits rouges avant leur implémentation et sont ajoutés à `npm test`. Les anciens résultats globaux et PHP ci-dessous restent datés ; ce changement ne touche aucun contrat serveur.
