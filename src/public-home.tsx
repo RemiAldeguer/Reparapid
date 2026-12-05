@@ -119,32 +119,25 @@ const homeConsoleModels = [
 const homePhoneFamilies = PHONE_FAMILIES.map(item => ({id: item.id, brand: item.brand, model: item.label, family: 'Téléphone', deviceType: 'smartphone' as const, illustration: 'gameboy' as const, modelIds: phoneFamilyModels(item.id).map(model => model.id)}));
 function HomeConsolePicker({interactive = true}: {interactive?: boolean}) {
   const [deviceType, setDeviceType] = useState<IntakeDeviceType>('console');
-  const [modelId, setModelId] = useState(''), [validation, setValidation] = useState(false);
-  const modelRef = useRef<HTMLInputElement>(null), errorId = useId(), helpId = useId();
+  const [modelId, setModelId] = useState('');
+  const modelRef = useRef<HTMLInputElement>(null), helpId = useId();
   const copy = intakeCategoryCopy[deviceType];
   const models = deviceType === 'console' ? homeConsoleModels : deviceType === 'smartphone' ? homePhoneFamilies : INTAKE_MODEL_GROUPS.filter(item => intakeDeviceType(item) === deviceType);
   const model = models.find(item => item.id === modelId);
   function openDevice(value: string) {
     if (models.some(item => item.id === value)) window.location.hash = `/demande-reparation?${deviceType === 'smartphone' ? 'telephone' : 'modele'}=${encodeURIComponent(value)}`;
   }
-  function changeCategory(value: IntakeDeviceType) {setDeviceType(value); setModelId(''); setValidation(false);}
+  function changeCategory(value: IntakeDeviceType) {setDeviceType(value); setModelId('');}
   const modelLabel = (item: typeof INTAKE_MODEL_GROUPS[number]) => item.id === 'psp' ? 'PlayStation Portable (PSP)' : item.id === 'ps-vita' ? 'PlayStation Vita (PS Vita)' : ['Nintendo', 'Sega'].includes(item.brand) && !item.model.toLocaleLowerCase('fr').includes(item.brand.toLocaleLowerCase('fr')) ? `${item.brand} ${item.model}` : item.model;
-  function chooseDevice(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!model) {setValidation(true); modelRef.current?.focus(); return;}
-    openDevice(model.id);
-  }
-  return <form className="rp-home-picker" aria-labelledby="rp-home-picker-title" onSubmit={chooseDevice}>
+  return <section className="rp-home-picker" aria-labelledby="rp-home-picker-title">
     <div className="rp-home-picker-heading"><span aria-hidden="true">01</span><div><span>ON COMMENCE ICI</span><h2 id="rp-home-picker-title">{copy.heading}</h2></div></div>
     <IntakeDeviceCategory value={deviceType} onChange={changeCategory} disabled={!interactive}/>
     <p id={helpId} className="rp-home-picker-help">{interactive ? deviceType === 'smartphone' ? 'Choisissez la famille de votre téléphone. Vous préciserez son modèle et sa panne à l’étape suivante.' : `Cliquez sur votre ${copy.singular} pour décrire sa panne. Vous pourrez préciser son modèle ensuite, si nécessaire.` : `Activez JavaScript pour choisir votre ${copy.singular}, ou appelez l’atelier pour préparer votre demande.`}</p>
     <div className="rp-home-picker-fields">
-      <ConsolePickerSearch key={deviceType} deviceType={deviceType} label={`Votre ${copy.singular}`} placeholder={deviceType === 'smartphone' ? 'iPhone, Samsung, Google Pixel…' : copy.placeholder} value={modelId} inputRef={modelRef} invalid={validation} errorId={errorId} descriptionId={helpId} disabled={!interactive} options={models.map(item => ({value:item.id,label:modelLabel(item),searchLabel:[item.brand, item.model, item.family, ...INTAKE_MODELS.filter(model => item.modelIds.includes(model.id)).flatMap(model => [model.model, model.id, model.id.replace(/-/g, '')])].join(' '),visual:<ShopConsoleArt item={item} small/>}))} onChange={value => {setModelId(value); setValidation(false);}} onConfirm={openDevice}/>
+      <ConsolePickerSearch key={deviceType} deviceType={deviceType} label={`Votre ${copy.singular}`} placeholder={deviceType === 'smartphone' ? 'iPhone, Samsung, Google Pixel…' : copy.placeholder} value={modelId} inputRef={modelRef} descriptionId={helpId} disabled={!interactive} options={models.map(item => ({value:item.id,label:modelLabel(item),searchLabel:[item.brand, item.model, item.family, ...INTAKE_MODELS.filter(model => item.modelIds.includes(model.id)).flatMap(model => [model.model, model.id, model.id.replace(/-/g, '')])].join(' '),visual:<ShopConsoleArt item={item} small/>}))} onChange={setModelId} onConfirm={openDevice}/>
     </div>
-    {validation && <p id={errorId} className="rp-home-picker-validation" role="alert">Choisissez votre {copy.singular} dans la liste, ou le choix « Autre ».</p>}
-    <button type="submit" className="rp-button rp-primary rp-home-picker-submit" disabled={!interactive}>Choisir la panne<Icon name="arrow" size={18}/></button>
     <p className="rp-home-picker-note"><Icon name="info" size={14}/>{deviceType === 'smartphone' ? 'Le modèle exact sera demandé à l’étape suivante.' : model && isCustomIntakeModel(model.id) ? 'Précisez votre modèle à l’étape suivante, puis décrivez sa panne.' : 'Retrouvez ensuite les pannes proposées pour votre modèle.'}</p>
-  </form>;
+  </section>;
 }
 export function PublicHome({interactive = true}: {interactive?: boolean} = {}) {
   const [shop, setShop] = useState<IntakeShop | null>(null);

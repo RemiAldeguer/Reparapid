@@ -75,10 +75,10 @@ test('static forms cannot submit personal information into a URL before JavaScri
   assert.equal(controls.length, 4);
   for (const [tag, name] of controls) assert.match(tag, /\bdisabled(?:=|\s|>)/, name);
   assert.match(contact, /<button\b[^>]*\bdisabled=/);
-  const picker = /<form class="rp-home-picker"[\s\S]*?<\/form>/.exec(html)[0];
+  const picker = /<section class="rp-home-picker"[\s\S]*?<\/section>/.exec(html)[0];
   assert.match(picker, /<input\b[^>]*\btype="search"[^>]*\bdisabled=/);
   assert.match(picker, /<fieldset\b[^>]*\bdisabled=/);
-  assert.match(picker, /<button\b[^>]*\btype="submit"[^>]*\bdisabled=/);
+  assert.doesNotMatch(picker, /type="submit"|Choisir la panne/);
   assert.ok(html.includes('Activez JavaScript'));
   assert.ok(html.includes('href="mailto:contact%40reparapid.fr"'));
 });

@@ -7,7 +7,6 @@
 .reparapid-site .console-picker-search-field>input:focus,.reparapid-site .console-picker-search-field>input:focus-visible{outline:none;box-shadow:none;border:0;background:transparent}
 .console-picker-search-field>input::-webkit-search-cancel-button{display:none}
 .console-picker-search-field:focus-within{border-color:#b21414;outline:2px solid #b21414;outline-offset:3px}
-.console-picker-search.is-invalid .console-picker-search-field{border-color:#b21414}
 .console-picker-clear{display:grid;place-items:center;flex-shrink:0;width:34px;height:38px;padding:0;border:0;border-radius:5px;background:#f7f1ee;color:#79625c;cursor:pointer}
 .console-picker-clear:hover{background:#f2e4df;color:#a32720}
 .console-picker-group{position:relative;min-width:0;margin:18px 0 0;padding:0;border:0}
@@ -63,7 +62,6 @@
 .console-picker-empty button:hover{background:#faebe4}
 .console-picker-search button:focus-visible{outline:2px solid #b21414;outline-offset:3px}
 .console-picker-search button:disabled,.console-picker-group:disabled .console-picker-option{cursor:default;opacity:.6}
-.rp-home-picker-validation{font-size:11px;line-height:1.7;color:#a32720;margin-top:10px}
 @media(max-width:680px){.console-picker-search-field>input{font-size:16px}.console-picker-search-label,.console-picker-group>legend{font-size:12px}.console-picker-option-label{font-size:12px}.console-picker-options{max-height:280px}.console-picker-option{min-height:114px}.console-picker-clear{width:38px;min-height:40px}}
 @media(max-width:680px){.rp-home-picker .console-picker-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:360px){.console-picker-options{gap:6px;padding-right:2px}.console-picker-option{padding:10px 5px 8px;min-height:114px}.console-picker-option-visual{height:58px;max-width:110px}.console-picker-option-label{font-size:11px}.console-picker-search-field{gap:8px;padding-left:10px}.console-picker-search-field>input::placeholder{font-size:14px}.console-picker-selection{padding:9px 8px;gap:6px}.console-picker-selection strong{font-size:11px}.console-picker-selection>button{font-size:10px}}
