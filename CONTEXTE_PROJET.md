@@ -4,9 +4,11 @@ Mise à jour : **5 décembre 2026**, fuseau **Europe/Paris**.
 
 Lire aussi [README.md](README.md), [TESTS.md](TESTS.md), les instructions AGENTS de la session et les documents référencés ci-dessous. Le code est la référence en cas de divergence. L’historique détaillé d’exploitation est conservé dans une copie locale privée, ignorée par Git ; ne pas le republier avec les sources.
 
-## Illustrations des téléphones
+## Illustrations des téléphones — publiées le 5 décembre
 
 L’accueil conserve ses cinq familles de téléphones et le choix « Autre téléphone ». L’illustration du récapitulatif change dès que le client sélectionne son modèle exact. Les 45 références ont un dessin lié à leur boîtier, leur module photo, leur écran et une finition représentative. Les variantes pliantes ont une géométrie dédiée. Le choix libre a son propre pictogramme neutre. La vitrine, le formulaire, le suivi, l’atelier et les guides utilisent le composant partagé `PhoneArt`.
+
+La version OVH `f34838c` a été contrôlée sur reparapid.fr. Les preuves de publication utilisent le préfixe privé `phone-art-*`. [Vérifications](TESTS.md)
 
 ## Pictogrammes du sélecteur et des accessoires — publiés le 5 décembre
 

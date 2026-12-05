@@ -6,6 +6,14 @@ Validation initiale de l’import le **12 octobre 2026**, avec Node **24.19.0** 
 
 Documentation mise à jour le **5 décembre 2026** ; les résultats ci-dessous restent rattachés à leur date de vérification. Pour la reprise détaillée, lire [CONTEXTE_PROJET.md](CONTEXTE_PROJET.md).
 
+## Illustrations des téléphones, 5 décembre 2026
+
+Le code `f34838c` passe les 76 tests ciblés. Le test ajouté exerce `ShopConsoleArt` sur les six entrées de l’accueil puis les 45 références exactes et le téléphone libre. Il compare les éléments graphiques en ignorant les libellés, les classes et la numérotation des identifiants SVG. L’ancienne version donnait le même dessin aux familles Xiaomi et Samsung.
+
+La recette locale dans Chrome couvre 320, 390, 768 et 1280 px. Les vignettes tiennent dans leurs cartes. Le choix de Samsung au clavier ouvre la sélection du modèle exact initialement vide. Les S25, S25 Ultra, Z Flip6 et Z Fold6 ont des aperçus distincts dans le récapitulatif. Après retour au formulaire complet, les 46 rendus des cartes sont différents à l’affichage. La base fictive et les serveurs de recette ont été arrêtés et nettoyés.
+
+TypeScript, le build et l’audit des 199 pages passent. Les 396 fichiers de la release OVH ont été vérifiés. Les 68 contrôles HTTPS confirment les empreintes de l’accueil, de 50 pages des guides contenant des vignettes smartphone et des 17 fichiers JavaScript et CSS. La recette Chrome aux quatre largeurs et le contrôle des 46 dessins distincts passent également sur le domaine public.
+
 ## Pictogrammes du sélecteur et des accessoires, 5 décembre 2026
 
 Le code `c1e4638` passe les 75 tests ciblés d’apparence, d’accueil, de navigation téléphone, de chargement et de confidentialité. Dans Chrome, le sélecteur a été vérifié à 320, 390, 768 et 1280 px dans la page réelle. Les onze vignettes d’accessoires ont des rendus distincts, tiennent dans leur carte et conservent leurs références SVG. Les libellés des trois catégories sont entièrement visibles. La touche Entrée sur Joy-Con 2 ouvre le bon modèle à la deuxième étape. « Modifier le modèle » permet de revenir au choix parmi les onze accessoires. La recette locale a utilisé une base fictive temporaire.
