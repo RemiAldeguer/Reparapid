@@ -1,5 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {build} from 'esbuild';
+import {createElement} from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
 import {INTAKE_MODELS} from '../src/repair-intake-catalog.ts';
 import {PHONE_FAMILIES, phoneFamilyModels, resolveIntakeSelection} from '../src/intake-phone-families.ts';
 
@@ -25,6 +29,39 @@ test('Phone families cover every exact phone model once without mixing consoles,
   assert.deepEqual(grouped.map(item => item.id).sort(), expected.map(item => item.id).sort());
   assert.deepEqual(phoneFamilyModels('other').map(item => item.id), ['other-phone']);
   assert.deepEqual(phoneFamilyModels('unknown-family'), []);
+});
+
+test('Family tiles and exact models render distinct phone artwork through the shared shop component', async () => {
+  const bundle = await build({entryPoints: ['src/shop-console-art.tsx'], bundle: true, write: false,
+    platform: 'node', format: 'cjs', jsx: 'automatic', external: ['react'], loader: {'.css': 'empty'}, logLevel: 'silent'});
+  const imported = {exports: {}};
+  new Function('require', 'module', 'exports', bundle.outputFiles[0].text)(createRequire(import.meta.url), imported, imported.exports);
+  const {ShopConsoleArt} = imported.exports;
+
+  function drawing(item) {
+    const svg = renderToStaticMarkup(createElement(ShopConsoleArt, {item, small: true}));
+    assert.match(svg, /^<svg[^>]+data-guide-device="smartphone"/, item.model);
+    // Compare the drawing itself. Ignore words, accessibility metadata and generated paint IDs.
+    const paintIds = new Map([...svg.matchAll(/\sid="([^"]+)"/g)].map((match, index) => [match[1], index]));
+    return svg.replace(/<(text|title|desc|metadata)\b[^>]*>[\s\S]*?<\/\1>/g, '')
+      .replace(/\s(?:id|data-[\w-]+|aria-[\w-]+|class)="[^"]*"/g, '')
+      .replace(/url\(#([^)]+)\)/g, (_, id) => `url(#paint-${paintIds.get(id)})`);
+  }
+  function distinct(items) {
+    const seen = new Map();
+    for (const item of items) {
+      const signature = drawing(item);
+      assert.ok(!seen.has(signature), `${item.model} duplicates ${seen.get(signature)}`);
+      seen.set(signature, item.model);
+    }
+    return seen;
+  }
+
+  const exact = INTAKE_MODELS.filter(item => item.deviceType === 'smartphone' && item.id !== 'other-phone');
+  const models = distinct(exact);
+  distinct(PHONE_FAMILIES.map(family => ({brand: family.brand, model: family.label})));
+  const other = drawing(INTAKE_MODELS.find(item => item.id === 'other-phone'));
+  assert.ok(!models.has(other), 'the custom phone must have its own unbranded illustration');
 });
 
 test('A bounded phone family link opens the model-and-fault step without inventing an exact device', () => {
