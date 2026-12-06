@@ -4,7 +4,15 @@ Copie indépendante créée le 12 octobre 2026. Les recettes de la vitrine Répa
 
 Validation initiale de l’import le **12 octobre 2026**, avec Node **24.19.0** : `npm ci`, compilation TypeScript/Vite et **434 tests réussis** (393 Node/domaine/API et 41 Cloudflare). Ce résultat décrit la copie avant le nouveau parcours public. Les tests API utilisent des serveurs temporaires et l’accès aux sockets locaux.
 
-Documentation mise à jour le **5 décembre 2026** ; les résultats ci-dessous restent rattachés à leur date de vérification. Pour la reprise détaillée, lire [CONTEXTE_PROJET.md](CONTEXTE_PROJET.md).
+Documentation mise à jour le **6 décembre 2026**. Les résultats ci-dessous restent rattachés à leur date de vérification. Pour la reprise détaillée, lire [CONTEXTE_PROJET.md](CONTEXTE_PROJET.md).
+
+## Envoi postal et GEO, 6 décembre 2026
+
+La suite complète passe **913 tests** (836 Node et 77 Worker). Après le dernier ajustement de l’accroche mobile, les 50 tests ciblés, TypeScript et le build de production repassent. Le test du paquet OVH vérifie la nouvelle page, son type de contenu, ses redirections canoniques et les compteurs marketing.
+
+L’audit du build final couvre **200 pages HTML indexables**, **229 fichiers publics** et **187 liens dans `llms.txt`**. Il vérifie les URL, liens internes, données structurées et dates éditoriales. Chrome valide le bandeau et les pages à 320, 390, 768, 1024 et 1440 px, ainsi que l’accès sans JavaScript. Le lien depuis la page PS5 ouvre « Version et panne » avec le modèle présélectionné. Les navigations de recette se limitent à des lectures.
+
+La version OVH `4ef83cf` est publiée. Les **397 fichiers** de la release et la sauvegarde cohérente des 15 tables sont vérifiés avant activation. Les 22 fichiers PHP et le catalogue métier sont identiques à la version précédente. Les **30 GET HTTPS** vérifient les empreintes des pages, des ressources d’indexation et des bundles servis. Les variantes de l’URL d’envoi redirigent en 308 vers le chemin canonique. La recette Chrome est rejouée sur reparapid.fr aux cinq largeurs et sans JavaScript. Le bouton de la page d’envoi ouvre le choix de la console, et celui de la page PS5 ouvre directement « Version et panne ».
 
 ## Illustrations des téléphones, 5 décembre 2026
 

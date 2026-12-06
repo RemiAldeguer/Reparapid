@@ -10,6 +10,8 @@ L’accueil met en avant la prise en charge nationale par colis. [La page d’en
 
 Le manifeste des services génère **200 pages indexables au total** et un index `llms.txt` de **187 liens**. Les données structurées relient le service postal, sa couverture France et l’établissement Maxxi Games au Kremlin-Bicêtre. Conserver la séparation entre le transport aller organisé par le client, l’expédition incluse après réparation et les modalités d’un retour après refus ou diagnostic irréparable.
 
+La version OVH `4ef83cf` a été publiée et contrôlée le 6 décembre 2026, notamment dans Chrome avec et sans JavaScript. [Vérifications](TESTS.md)
+
 ## Illustrations des téléphones — publiées le 5 décembre
 
 L’accueil conserve ses cinq familles de téléphones et le choix « Autre téléphone ». L’illustration du récapitulatif change dès que le client sélectionne son modèle exact. Les 45 références ont un dessin lié à leur boîtier, leur module photo, leur écran et une finition représentative. Les variantes pliantes ont une géométrie dédiée. Le choix libre a son propre pictogramme neutre. La vitrine, le formulaire, le suivi, l’atelier et les guides utilisent le composant partagé `PhoneArt`.
