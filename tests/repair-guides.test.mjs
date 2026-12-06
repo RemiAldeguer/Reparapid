@@ -8,7 +8,7 @@ import path from 'node:path';
 import os from 'node:os';
 import {fileURLToPath} from 'node:url';
 import {guideCatalog, guideManifest, guideCollections, GUIDE_ORIGIN, GUIDE_PUBLISHED_DATE, guidePublishedDate} from '../src/repair-guides-manifest.mjs';
-import {servicePages} from '../src/repair-services-manifest.mjs';
+import {repairServiceDocuments, repairByMailPage} from '../src/repair-services-manifest.mjs';
 import {legacyPages, legacyRedirects, LEGACY_PUBLISHED_DATE} from '../src/legacy-site-manifest.mjs';
 import {publicAsset, publicSourceAsset, publicPageRedirect, generatedPublicFiles} from '../server/public-assets.mjs';
 import {verifyPublicAssets} from '../scripts/verify-public-assets.mjs';
@@ -27,7 +27,7 @@ async function populate(root, filename, body = 'SYNTHETIC_GUIDE') {
   await writeFile(path.join(root, filename), body);
 }
 const pages = [guideCatalog, ...guideCollections, ...guideManifest];
-const publicPages = [...pages, ...legacyPages, ...servicePages];
+const publicPages = [...pages, ...legacyPages, ...repairServiceDocuments];
 const redirectAliases = from => from.endsWith('/') ? [from, from.slice(0, -1), from + 'index.html'] : [from];
 const escapedText = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#x27;');
 const unknownPaths = ['/guides/inconnu/', '/guides/inconnu/index.html', '/guides/backup.html', '/guides/PS5/', '/guides//', '/guides/index.html.bak', '/guides/' + guideManifest[0].slug + '/secret.html'];
@@ -236,7 +236,10 @@ test('a cookie policy update has its own consistent document and sitemap date', 
   const xml = guideSitemap();
   const policyEntry = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].find(match => match[1].includes(GUIDE_ORIGIN + page.pathname))[1];
   assert.ok(policyEntry.includes(`<lastmod>${page.lastmod}</lastmod>`));
-  for (const other of legacyPages.filter(item => item !== page)) assert.equal(other.lastmod || LEGACY_PUBLISHED_DATE, LEGACY_PUBLISHED_DATE);
+  for (const other of legacyPages.filter(item => item !== page)) {
+    const updatedForPostalRepair = other.pathname.startsWith('/consoles/') || other.pathname === '/a-propos/';
+    assert.equal(other.lastmod || LEGACY_PUBLISHED_DATE, updatedForPostalRepair ? repairByMailPage.lastmod : LEGACY_PUBLISHED_DATE);
+  }
   const {loadLegacyRenderer} = await import('../scripts/generate-repair-guides.mjs');
   const renderer = await loadLegacyRenderer();
   const html = renderer.renderLegacyDocument({pathname: page.pathname, stylesheets: ['/assets/index-Abcd1234.css']});
@@ -274,7 +277,8 @@ test('guide sitemap contains only the real canonical public pages and stable edi
   const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
   assert.deepEqual(urls, [GUIDE_ORIGIN + '/', ...publicPages.map(page => GUIDE_ORIGIN + page.pathname)]);
   assert.equal(new Set(urls).size, 1 + publicPages.length);
-  assert.equal([...xml.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].length, publicPages.length);
+  assert.equal([...xml.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].length, 1 + publicPages.length);
+  assert.ok(xml.includes('<loc>' + GUIDE_ORIGIN + repairByMailPage.pathname + '</loc><lastmod>' + repairByMailPage.lastmod + '</lastmod>'));
   assert.ok(xml.includes(`<lastmod>${GUIDE_PUBLISHED_DATE}</lastmod>`));
   assert.ok(xml.includes(`<lastmod>${LEGACY_PUBLISHED_DATE}</lastmod>`));
   assert.ok(urls.every(url => !url.includes('#') && !url.includes('/api/') && url.startsWith(GUIDE_ORIGIN + '/')));
@@ -331,7 +335,7 @@ test('guide generation uses a disposable build, supplies every exact public outp
   await populate(root, 'index.html', '<!doctype html><html><head><link rel="stylesheet" crossorigin href="./assets/index-Abcd1234.css"></head><body><div id="root"></div></body></html>');
   await populate(root, 'assets/index-Abcd1234.css', '/* synthetic CSS */');
   const result = await generateRepairGuides(root);
-  assert.equal(result.pages, pages.length + legacyPages.length + servicePages.length);
+  assert.equal(result.pages, publicPages.length);
   assert.equal(result.scripts.length, 1);
   assert.match(result.privacy.script,/^\/assets\/site-consent-[a-f0-9]{8}\.js$/);
   assert.match(result.privacy.stylesheet,/^\/assets\/site-consent-[a-f0-9]{8}\.css$/);

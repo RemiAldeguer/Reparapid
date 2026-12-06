@@ -1,5 +1,5 @@
 import {guideCatalog,guideCollections,guideManifest} from '../src/repair-guides-manifest.mjs';
-import {servicePages} from '../src/repair-services-manifest.mjs';
+import {repairServiceDocuments} from '../src/repair-services-manifest.mjs';
 import {legacyPages} from '../src/legacy-site-manifest.mjs';
 import {discoveryServices} from '../src/geo-discovery-manifest.mjs';
 import {trackingConfiguration} from '../src/site-privacy-policy.mjs';
@@ -15,7 +15,7 @@ const integer=value=>Number.isSafeInteger(value)&&value>=0&&value<=1000000;
 export function buildMarketingSummary(environment={}){
  const tracking=trackingConfiguration(environment),catalogs=[guideCatalog,...guideCollections];
  return validateMarketingSummary({version:1,scope:'public-site',origin:tracking.origin,
-  content:{indexablePages:1+guideManifest.length+catalogs.length+legacyPages.length+servicePages.length,guides:guideManifest.length,guideCatalogs:catalogs.length,servicePages:legacyPages.length+servicePages.length,discoveryLinks:1+discoveryServices.length+catalogs.length+guideManifest.length+servicePages.length},
+  content:{indexablePages:1+guideManifest.length+catalogs.length+legacyPages.length+repairServiceDocuments.length,guides:guideManifest.length,guideCatalogs:catalogs.length,servicePages:legacyPages.length+repairServiceDocuments.length,discoveryLinks:1+discoveryServices.length+catalogs.length+guideManifest.length+repairServiceDocuments.length},
   resources:{sitemap:tracking.origin+'/sitemap.xml',robots:tracking.origin+'/robots.txt',llms:tracking.origin+'/llms.txt'},
   integrations:{ga4:{configured:Boolean(tracking.ga4Id),measurementId:tracking.ga4Id},clarity:{configured:Boolean(tracking.clarityId),projectId:tracking.clarityId}},
   measurements:{trafficAvailable:false,searchPerformanceAvailable:false}});

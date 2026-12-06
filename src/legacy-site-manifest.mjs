@@ -1,5 +1,7 @@
 // Public service URLs recovered from the original WordPress site on 2026-11-22.
 // Keep their spelling: external links may already point to these paths.
+import {POSTAL_REPAIR_UPDATED_DATE} from './repair-services-manifest.mjs';
+
 export const LEGACY_PUBLISHED_DATE = '2026-11-22';
 const paths = [
   '/consoles/',
@@ -28,6 +30,7 @@ export const legacyPages = Object.freeze(paths.map(pathname => Object.freeze({
   pathname,
   filename: pathname.slice(1) + 'index.html',
   ...(pathname === '/politique-de-cookies-ue/' ? {lastmod: '2026-12-04'} : {}),
+  ...(pathname.startsWith('/consoles/') || pathname === '/a-propos/' ? {lastmod: POSTAL_REPAIR_UPDATED_DATE} : {}),
 })));
 export const legacyRedirects = Object.freeze([
   ['/accueil/', '/'],

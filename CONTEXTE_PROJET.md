@@ -1,8 +1,14 @@
 # Réparapid — guide de reprise public
 
-Mise à jour : **5 décembre 2026**, fuseau **Europe/Paris**.
+Mise à jour : **6 décembre 2026**, fuseau **Europe/Paris**.
 
 Lire aussi [README.md](README.md), [TESTS.md](TESTS.md), les instructions AGENTS de la session et les documents référencés ci-dessous. Le code est la référence en cas de divergence. L’historique détaillé d’exploitation est conservé dans une copie locale privée, ignorée par Git ; ne pas le republier avec les sources.
+
+## Réparation par envoi postal partout en France
+
+L’accueil met en avant la prise en charge nationale par colis. [La page d’envoi postal](https://reparapid.fr/reparation-console-envoi-postal/) explique la demande, la fiche à imprimer, le transport aller, le diagnostic et la restitution. Les six pages de service par modèle conservent leurs URL canoniques et renvoient à cette procédure. La présentation de Maxxi Games et les pages consoles décrivent le même service national.
+
+Le manifeste des services génère **200 pages indexables au total** et un index `llms.txt` de **187 liens**. Les données structurées relient le service postal, sa couverture France et l’établissement Maxxi Games au Kremlin-Bicêtre. Conserver la séparation entre le transport aller organisé par le client, l’expédition incluse après réparation et les modalités d’un retour après refus ou diagnostic irréparable.
 
 ## Illustrations des téléphones — publiées le 5 décembre
 

@@ -6,7 +6,7 @@ import {tmpdir} from 'node:os';
 import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {servicePages} from '../../src/repair-services-manifest.mjs';
+import {repairServiceDocuments} from '../../src/repair-services-manifest.mjs';
 const project=new URL('../../',import.meta.url);
 test('OVH release separates PHP/private/public, retains exact SEO aliases and refuses unexpected public files',async()=>{
  const root=await mkdtemp(path.join(tmpdir(),'reparapid-php-release-'));const build=path.join(root,'build');await mkdir(build);await cp(new URL('public/',project),build,{recursive:true});await mkdir(path.join(build,'assets'));
@@ -14,11 +14,11 @@ test('OVH release separates PHP/private/public, retains exact SEO aliases and re
  await writeFile(path.join(build,'assets/index-abcd1234.css'),'body{color:black}');await writeFile(path.join(build,'assets/index-abcd1234.js'),'document.body.dataset.fixture="true";');
  process.env.PUBLIC_SITE_ORIGIN='https://reparapid.example.invalid';process.env.PUBLIC_GA4_ID='';process.env.PUBLIC_CLARITY_ID='';const [{generateRepairGuides},{packageRelease}]=await Promise.all([import('../../scripts/generate-repair-guides.mjs'),import('../../ovh/scripts/package-release.mjs')]);await generateRepairGuides(build);
  try{
-  const out=path.join(root,'release');const report=await packageRelease(build,out);assert.equal(report.publicFiles,216);
+  const out=path.join(root,'release');const report=await packageRelease(build,out);assert.equal(report.publicFiles,217);
   const manifest=JSON.parse(await readFile(path.join(out,'app/resources/public-assets.json'),'utf8'));assert.equal(manifest.origin,'https://reparapid.example.invalid');assert.equal(manifest.assets['/llms.txt'].contentType,'text/plain; charset=utf-8');assert.equal(manifest.redirects['/accueil/'],'/');assert.equal(manifest.redirects['/consoles/sony'],'/consoles/sony/');assert.equal(manifest.redirects['/consoles/sony/index.html'],'/consoles/sony/');
   const content=await readFile(path.join(out,'public/index.html'));assert.equal(manifest.assets['/'].sha256,createHash('sha256').update(content).digest('hex'));assert.ok(!Object.hasOwn(manifest.assets,'/index.php'));assert.ok(!Object.hasOwn(manifest.assets,'/.ovhconfig'));
   const favicon=await readFile(new URL('public/favicon.png',project));assert.equal(manifest.assets['/favicon.png'].contentType,'image/png');assert.equal(manifest.assets['/favicon.png'].sha256,createHash('sha256').update(favicon).digest('hex'));assert.deepEqual(await readFile(path.join(out,'public/favicon.png')),favicon);
-  for(const page of servicePages){assert.equal(manifest.assets[page.pathname]?.filename,page.filename);assert.equal(manifest.redirects[page.pathname.slice(0,-1)],page.pathname);assert.equal(manifest.redirects['/'+page.filename],page.pathname);}
+  for(const page of repairServiceDocuments){assert.equal(manifest.assets[page.pathname]?.filename,page.filename);assert.equal(manifest.redirects[page.pathname.slice(0,-1)],page.pathname);assert.equal(manifest.redirects['/'+page.filename],page.pathname);}
   const {buildMarketingSummary}=await import('../../server/marketing-summary.mjs');
   const marketing=spawnSync(process.env.PHP_BINARY||'php',[fileURLToPath(new URL('./marketing-snapshot-runner.php',import.meta.url))],{input:JSON.stringify({origin:manifest.origin,publicPath:path.join(out,'public'),assetManifest:path.join(out,'app/resources/public-assets.json')}),encoding:'utf8'});
   assert.equal(marketing.status,0,marketing.stderr||marketing.stdout);assert.deepEqual(JSON.parse(marketing.stdout),buildMarketingSummary(process.env),'PHP reads the exact generated public marketing summary from the hashed package');

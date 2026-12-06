@@ -6,8 +6,9 @@ import {build} from 'esbuild';
 import vm from 'node:vm';
 import {fileURLToPath} from 'node:url';
 import {readFile} from 'node:fs/promises';
-import {loadGuideRenderer,loadLegacyRenderer} from '../scripts/generate-repair-guides.mjs';
+import {loadGuideRenderer,loadLegacyRenderer,loadServiceRenderer} from '../scripts/generate-repair-guides.mjs';
 import {guidePageAnchorIds} from '../src/repair-guide-navigation.mjs';
+import {repairByMailPage} from '../src/repair-services-manifest.mjs';
 
 const at=Date.UTC(2026,11,1),origin='https://reparapid.example';
 test('Tracking identifiers are optional and strict public values, never arbitrary script URLs',()=>{
@@ -35,13 +36,14 @@ test('Public tracking uses known pages and emits canonical paths without hashes 
   assert.equal(trackingPage(origin+'/index.html#/accueil',origin).url,origin+'/');
 });
 test('Rendered static skip links, guide contents and catalog families keep their canonical public scope',async()=>{
-  const [guides,legacy]=await Promise.all([loadGuideRenderer(),loadLegacyRenderer()]);
+  const [guides,legacy,services]=await Promise.all([loadGuideRenderer(),loadLegacyRenderer(),loadServiceRenderer()]);
   const cases=[
     ['/guides/',guides.renderGuideDocument({stylesheets:[]}),{}],
     ['/guides/consoles/',guides.renderGuideDocument({collection:'consoles',stylesheets:[]}),{collection:'consoles'}],
     ['/guides/smartphones/',guides.renderGuideDocument({collection:'smartphones',stylesheets:[]}),{collection:'smartphones'}],
     ['/guides/ps5-bruit-ventilateur-nettoyage/',guides.renderGuideDocument({slug:'ps5-bruit-ventilateur-nettoyage',stylesheets:[]}),{slug:'ps5-bruit-ventilateur-nettoyage'}],
     ['/consoles/sony/',legacy.renderLegacyDocument({pathname:'/consoles/sony/',stylesheets:[]})],
+    [repairByMailPage.pathname,services.renderServiceDocument({pathname:repairByMailPage.pathname,stylesheets:[]})],
   ];
   for(const [pathname,html,guidePage] of cases){
     if(guidePage)for(const id of guidePageAnchorIds(guidePage))assert.ok(html.includes('id="'+id+'"'),pathname+' allowlists a rendered target');

@@ -5,7 +5,8 @@ import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {guideCatalog, guideManifest, guideCollections, GUIDE_ORIGIN} from '../src/repair-guides-manifest.mjs';
-import {servicePages} from '../src/repair-services-manifest.mjs';
+import {repairServiceDocuments} from '../src/repair-services-manifest.mjs';
+import {homePageMetadata} from '../src/site-identity.mjs';
 import {legacyPages, LEGACY_PUBLISHED_DATE} from '../src/legacy-site-manifest.mjs';
 import {publicAsset} from '../server/public-assets.mjs';
 import {verifyPublicAssets} from './verify-public-assets.mjs';
@@ -66,11 +67,11 @@ export function guideStylesheets(indexHtml) {
 
 export function guideSitemap() {
   const pages = [
-    {pathname: '/', lastmod: null},
+    {pathname: '/', lastmod: homePageMetadata.lastmod},
     ...[guideCatalog, ...guideCollections].map(page => ({pathname: page.pathname, lastmod: page.lastmod})),
     ...guideManifest.map(page=>({pathname:page.pathname,lastmod:page.publishedAt})),
     ...legacyPages.map(page => ({pathname: page.pathname, lastmod: page.lastmod || LEGACY_PUBLISHED_DATE})),
-    ...servicePages.map(page=>({pathname:page.pathname,lastmod:page.publishedAt})),
+    ...repairServiceDocuments,
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(page => `  <url><loc>${xmlEscape(GUIDE_ORIGIN + page.pathname)}</loc>${page.lastmod ? `<lastmod>${page.lastmod}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`;
 }
@@ -129,12 +130,16 @@ export async function generateRepairGuides(distPath = path.join(projectRoot, 'di
     await mkdir(path.dirname(filename), {recursive: true});
     await writeFile(filename, withSiteConsent(legacyRenderer.renderLegacyDocument({pathname: page.pathname, stylesheets}),privacy), 'utf8');
   }
-  for(const page of servicePages){const filename=path.join(root,page.filename);await mkdir(path.dirname(filename),{recursive:true});await writeFile(filename,withSiteConsent(serviceRenderer.renderServiceDocument({pathname:page.pathname,stylesheets}),privacy),'utf8');}
+  for (const page of repairServiceDocuments) {
+    const filename = path.join(root, page.filename);
+    await mkdir(path.dirname(filename), {recursive: true});
+    await writeFile(filename, withSiteConsent(serviceRenderer.renderServiceDocument({pathname: page.pathname, stylesheets}), privacy), 'utf8');
+  }
   await writeFile(path.join(root, 'sitemap.xml'), guideSitemap(), 'utf8');
   await writeFile(path.join(root, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${GUIDE_ORIGIN}/sitemap.xml\n`, 'utf8');
   const discovery = await generateGeoDiscovery(root, {origin: GUIDE_ORIGIN});
   await verifyPublicAssets(root, {guides: true});
-  return {pages: guideManifest.length + guideCollections.length + 1 + legacyPages.length + servicePages.length, stylesheets, scripts,privacy,discovery};
+  return {pages: guideManifest.length + guideCollections.length + 1 + legacyPages.length + repairServiceDocuments.length, stylesheets, scripts, privacy, discovery};
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

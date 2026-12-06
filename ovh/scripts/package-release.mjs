@@ -5,7 +5,7 @@ import {lstat,realpath,readdir,readFile,mkdir,writeFile,copyFile,chmod} from 'no
 import {verifyPublicAssets} from '../../scripts/verify-public-assets.mjs';
 import {publicAsset} from '../../server/public-assets.mjs';
 import {guideCatalog,guideCollections,guideManifest} from '../../src/repair-guides-manifest.mjs';
-import {servicePages} from '../../src/repair-services-manifest.mjs';
+import {repairServiceDocuments} from '../../src/repair-services-manifest.mjs';
 import {legacyPages,legacyRedirects} from '../../src/legacy-site-manifest.mjs';
 
 const project=fileURLToPath(new URL('../../',import.meta.url));
@@ -64,7 +64,7 @@ export async function packageRelease(buildDirectory,outputDirectory,{legacyMedia
     assets['/'+filename]={filename,contentType:asset.contentType,size:body.length,sha256:hash(body)};
   }
   assets['/']=assets['/index.html'];
-  const pages=[guideCatalog,...guideCollections,...guideManifest,...legacyPages,...servicePages];
+  const pages=[guideCatalog,...guideCollections,...guideManifest,...legacyPages,...repairServiceDocuments];
   for(const page of pages){assets[page.pathname]=assets['/'+page.filename];redirects[page.pathname.slice(0,-1)]=page.pathname;redirects['/'+page.filename]=page.pathname;}
   for(const {from,to} of legacyRedirects){redirects[from]=to;if(from.endsWith('/')){redirects[from.slice(0,-1)]=to;redirects[from+'index.html']=to;}}
   for(const entry of media){const filename=entry.pathname.slice(1);await copyTrustedFile(entry.source,path.join(output,'public',filename),0o644);assets[entry.pathname]={filename,contentType:entry.contentType,size:entry.size,sha256:entry.sha256};}

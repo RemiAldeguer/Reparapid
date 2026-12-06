@@ -197,8 +197,24 @@
 .rp-hero-operator{display:inline-flex;flex-direction:column;align-items:flex-start;gap:11px;padding:16px 19px;background:#1b0809b8;border:1px solid #ffffff25;border-radius:9px}
 .rp-hero-operator>span{font-size:9px;font-weight:700;letter-spacing:1.6px;color:#f8dfdc}
 .rp-hero-operator>img{display:block;width:218px;height:22px;max-width:100%;object-fit:cover;object-position:50% 50.5%}
-.rp-hero-copy>.rp-hero-intro{margin-bottom:17px}
-.rp-hero-intro strong{color:#fff;font-weight:700}
+.rp-hero-postal {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  border: 1px solid #fff;
+  border-radius: 8px;
+  background: #fff;
+  color: #69211f;
+  font-size: clamp(13px, 1.25vw, 16px);
+  font-weight: 600;
+  line-height: 1.45;
+}
+.rp-hero-postal:hover{background:#f8e9e8;color:#69211f;text-decoration:underline;text-underline-offset:3px}
+.rp-hero-postal>svg{flex-shrink:0;color:#a32720}
+.rp-hero-postal strong{color:#a32720}
 .rp-shop-photo{position:relative;align-self:stretch;min-height:420px;margin:0;overflow:hidden;border-radius:12px;background:#262322}
 .rp-shop-photo>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
 .rp-shop-photo:after{content:'';position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#160c0be8);pointer-events:none}

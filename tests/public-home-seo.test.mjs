@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import * as generators from '../scripts/generate-repair-guides.mjs';
 import {GUIDE_ORIGIN} from '../src/repair-guides-manifest.mjs';
+import {repairByMailPage, repairByMailSummary} from '../src/repair-services-manifest.mjs';
 
 const template = '<!doctype html><html lang="fr"><head><meta charset="UTF-8"><title>Ancien titre</title><meta name="description" content="Ancienne description"><link rel="canonical" href="https://example.invalid/"><meta property="og:url" content="https://example.invalid/"><link rel="stylesheet" href="/assets/index-Abcd1234.css"><script type="module" crossorigin src="/assets/index-Abcd1234.js"></script></head><body><div id="root"></div><noscript><main><h1>Ancien accueil de secours</h1></main></noscript></body></html>';
 let loading;
@@ -18,6 +19,11 @@ test('homepage HTML contains the real visible service and workshop without JavaS
   assert.equal(requests, 0);
   assert.match(html, /<h1>Une seconde vie<br\/>pour votre <em>console\.<\/em><\/h1>/);
   assert.equal((html.match(/<h1\b/g) || []).length, 1);
+  const postalLink = /<a class="rp-hero-postal" href="([^"]+)">([\s\S]*?)<\/a>/.exec(html);
+  assert.equal(postalLink?.[1], repairByMailPage.pathname);
+  assert.equal(postalLink?.[2].replace(/<[^>]+>/g, '').replaceAll('\u00a0', ' '), 'Réparation de consoles par envoi postal : Partout en France');
+  assert.ok(html.split('</head>')[1].includes(repairByMailSummary));
+  assert.ok(html.indexOf('class="rp-hero-postal"') < html.indexOf('class="rp-home-picker"'));
   for (const text of ['Maxxi Games', 'Réparation de consoles', '30 bis, avenue de Fontainebleau', '94270', 'Le Kremlin-Bicêtre', '01 58 46 82 51', 'contact@reparapid.fr', 'Comment ça marche ?', 'Nos engagements.', '7 jours sur 7']) assert.ok(html.includes(text), text);
   for (const href of ['/guides/', '/consoles/', '/accueil/smartphones/', '/a-propos/', '/guides/ps5-bruit-ventilateur-nettoyage/']) assert.ok(html.includes(`href="${href}"`), href);
   assert.match(html, /type="search"/);
@@ -54,7 +60,13 @@ test('homepage metadata and entity graph describe the visible workshop with cano
   for (const url of business.sameAs) assert.ok(html.includes(`href="${url}"`), 'each social profile is also visible');
   assert.equal(graph.find(item => item['@type'] === 'WebSite').publisher['@id'], business['@id']);
   assert.equal(graph.find(item => item['@type'] === 'WebPage').about['@id'], business['@id']);
-  assert.equal(graph.find(item => item['@type'] === 'Service').provider['@id'], business['@id']);
+  const service = graph.find(item => item['@type'] === 'Service');
+  assert.equal(service.provider['@id'], business['@id']);
+  assert.equal(service.url, GUIDE_ORIGIN + repairByMailPage.pathname);
+  assert.deepEqual(service.areaServed, {'@type': 'Country', name: 'France'});
+  assert.equal(service.availableChannel.name, 'Envoi postal');
+  assert.equal(service.availableChannel.serviceUrl, service.url);
+  assert.equal(graph.find(item => item['@type'] === 'WebPage').mainEntity['@id'], service['@id']);
   assert.doesNotMatch(JSON.stringify(graph), /aggregateRating|ratingValue|"@type":"Person"|priceRange|foundingDate/);
 });
 

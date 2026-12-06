@@ -1,6 +1,6 @@
 import {resolvePublicSiteOrigin,DEFAULT_PUBLIC_SITE_ORIGIN} from './public-site-origin.mjs';
 import {guideCatalog,guideCollections,guideManifest} from './repair-guides-manifest.mjs';
-import {servicePages} from './repair-services-manifest.mjs';
+import {repairByMailPage, servicePages} from './repair-services-manifest.mjs';
 import {legacyPages} from './legacy-site-manifest.mjs';
 import {isPublicHomeRoute} from './public-home-route.mjs';
 import {guidePageAnchorIds} from './repair-guide-navigation.mjs';
@@ -12,6 +12,7 @@ const pages=new Map([
   ...[guideCatalog,...guideCollections,...guideManifest].map(page=>[page.pathname,new Set(['',...guidePageAnchorIds(page).map(id=>'#'+id)])]),
   ...legacyPages.map(page=>[page.pathname,new Set(['','#rl-main'])]),
   ...servicePages.map(page=>[page.pathname,new Set(['','#rl-main','#pannes','#service-faq'])]),
+  [repairByMailPage.pathname, new Set(['', '#rl-main', '#preparer-envoi'])],
 ]);
 
 export function trackingConfiguration(env={}){

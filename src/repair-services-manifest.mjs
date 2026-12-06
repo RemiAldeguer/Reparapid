@@ -1,5 +1,18 @@
 // Canonical service destinations. Article bodies stay out of the public app bundle.
-export const SERVICE_PUBLISHED_DATE='2026-12-04';
+export const SERVICE_PUBLISHED_DATE = '2026-12-04';
+export const POSTAL_REPAIR_UPDATED_DATE = '2026-12-06';
+export const repairByMailSummary = 'RépaRapid répare vos consoles de jeux vidéo avec un service de prise en charge par envoi postal accessible partout en France. Envoyez votre console depuis chez vous, sans avoir besoin de vous déplacer au Kremlin-Bicêtre.';
+
+const postalPath = '/reparation-console-envoi-postal/';
+export const repairByMailPage = Object.freeze({
+  pathname: postalPath,
+  filename: postalPath.slice(1) + 'index.html',
+  title: 'Réparation de console par envoi postal partout en France',
+  description: 'Envoyez votre PlayStation, Xbox ou Nintendo Switch à RépaRapid · Maxxi Games. Demande en ligne, fiche d’envoi, devis après diagnostic et retour de la console réparée.',
+  publishedAt: POSTAL_REPAIR_UPDATED_DATE,
+  lastmod: POSTAL_REPAIR_UPDATED_DATE,
+});
+
 const models=[
  ['ps5','PlayStation 5','Sony','PlayStation','/consoles/sony/','ps5','HDMI, démarrage et ventilation','ps5-bruit-ventilateur-nettoyage','ps5-installer-ssd-m2'],
  ['switch-2','Nintendo Switch 2','Nintendo','Nintendo','/consoles/nintendo/','switch-2','charge, station et commandes'],
@@ -8,7 +21,22 @@ const models=[
  ['switch','Nintendo Switch','Nintendo','Nintendo','/consoles/nintendo/','switch','charge, image et lecture des jeux','switch-ne-sallume-plus','switch-oled-pas-image-tv','switch-carte-jeu-non-reconnue'],
  ['xbox-one','Xbox One','Microsoft','Xbox','/consoles/microsoft/','xbox-one','alimentation, HDMI et lecture','xbox-one-alimentation-demarrage','xbox-one-s-ejecter-disque-manuellement'],
 ];
-export const servicePages=Object.freeze(models.map(([modelId,model,brand,family,parent,slug,topics,...guides])=>Object.freeze({modelId,model,brand,family,parent,pathname:parent+slug+'/',filename:(parent+slug+'/index.html').slice(1),title:`Réparation ${model} au Kremlin-Bicêtre`,description:`${model} : ${topics}. Vérifications utiles et diagnostic chez Réparapid · Maxxi Games au Kremlin-Bicêtre, avec devis avant intervention.`,guideSlugs:Object.freeze(guides),publishedAt:SERVICE_PUBLISHED_DATE})));
+export const servicePages = Object.freeze(models.map(([modelId, model, brand, family, parent, slug, topics, ...guides]) => {
+  const pathname = parent + slug + '/';
+  const shortName = model.replace(/^PlayStation (\d)$/, 'PS$1');
+  return Object.freeze({
+    modelId, model, brand, family, parent, topics, pathname,
+    filename: pathname.slice(1) + 'index.html',
+    title: `Réparation ${shortName} par envoi postal`,
+    description: `Envoyez votre ${model} à RépaRapid depuis toute la France. Pannes fréquentes (${topics}), préparation du colis et devis après diagnostic.`,
+    guideSlugs: Object.freeze(guides),
+    publishedAt: SERVICE_PUBLISHED_DATE,
+    lastmod: POSTAL_REPAIR_UPDATED_DATE,
+  });
+}));
+
+export const repairServiceDocuments = Object.freeze([...servicePages, repairByMailPage]);
+
 export function serviceForGuide(guide){
  if(!['Nintendo','PlayStation','Xbox'].includes(guide.family))return undefined;
  const slug=guide.slug;

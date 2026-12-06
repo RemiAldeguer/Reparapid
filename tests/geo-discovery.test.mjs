@@ -4,7 +4,7 @@ import {mkdtemp, readFile, writeFile, rm, symlink} from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import {guideCatalog, guideCollections, guideManifest} from '../src/repair-guides-manifest.mjs';
-import {servicePages} from '../src/repair-services-manifest.mjs';
+import {repairByMailPage, repairServiceDocuments} from '../src/repair-services-manifest.mjs';
 import {legacyPages} from '../src/legacy-site-manifest.mjs';
 import {generateGeoDiscovery} from '../scripts/generate-geo-discovery.mjs';
 
@@ -21,13 +21,14 @@ test('discovery lists canonical public services and every guide without copying 
   const result = await generateGeoDiscovery(root, {origin});
   const text = await readFile(path.join(root, 'llms.txt'), 'utf8');
   const links = [...text.matchAll(/\]\(([^)]+)\)/g)].map(match => new URL(match[1]));
-  const canonicalPaths = new Set(['/', ...legacyPages.map(page => page.pathname), ...servicePages.map(page=>page.pathname), guideCatalog.pathname,
+  const canonicalPaths = new Set(['/', ...legacyPages.map(page => page.pathname), ...repairServiceDocuments.map(page => page.pathname), guideCatalog.pathname,
     ...guideCollections.map(page => page.pathname), ...guideManifest.map(page => page.pathname)]);
   assert.equal(result.filename, 'llms.txt');
   assert.equal(result.links, links.length);
   assert.equal(new Set(links.map(url => url.href)).size, links.length);
   assert.ok(text.startsWith('# Réparapid\n'));
   assert.match(text, /Maxxi Games/);
+  assert.match(text, /envoi postal depuis toute la France/i);
   assert.ok(text.length < 35000, 'the index links to articles instead of duplicating their contents');
   assert.ok(!text.includes(privateContent));
   assert.ok(!/workers\.dev|csrfToken|passwordHash/.test(text));
@@ -40,7 +41,7 @@ test('discovery lists canonical public services and every guide without copying 
   for (const page of [guideCatalog, ...guideCollections, ...guideManifest]) {
     assert.ok(links.some(url => url.pathname === page.pathname), page.pathname);
   }
-  for (const pathname of ['/', '/a-propos/', '/consoles/', '/accueil/smartphones/']) {
+  for (const pathname of ['/', repairByMailPage.pathname, '/a-propos/', '/consoles/', '/accueil/smartphones/']) {
     const position = links.findIndex(url => url.pathname === pathname);
     assert.ok(position >= 0, pathname);
     assert.ok(position < links.findIndex(url => url.pathname === guideManifest[0].pathname), pathname);

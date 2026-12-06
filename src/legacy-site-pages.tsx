@@ -3,8 +3,8 @@ import type {ReactNode} from 'react';
 import {ShopConsoleArt} from './shop-console-art';
 import {legacyPages, LEGACY_PUBLISHED_DATE} from './legacy-site-manifest.mjs';
 import {guideManifest, GUIDE_ORIGIN} from './repair-guides-manifest.mjs';
-import {publicWorkshopEntity, publicWebsiteEntity} from './site-identity.mjs';
-import {servicePages} from './repair-services-manifest.mjs';
+import {publicConsoleRepairService, publicWorkshopEntity, publicWebsiteEntity} from './site-identity.mjs';
+import {repairByMailPage, repairByMailSummary, servicePages} from './repair-services-manifest.mjs';
 
 type PageType = 'consoles' | 'console-brand' | 'retro' | 'smartphones' | 'phone-brand' | 'tablets' | 'about' | 'blog' | 'workshop' | 'cookies';
 type Section = {title: string; body: string; points?: readonly string[]};
@@ -34,7 +34,7 @@ const consoleBrands: readonly LegacyContent[] = [
   {
     pathname: '/consoles/nintendo/', type: 'console-brand', brand: 'Nintendo',
     title: 'Réparation Nintendo Switch, DS et consoles Nintendo',
-    description: 'Switch, Switch 2, DS, 3DS, Wii ou Game Boy : identifiez les symptômes et préparez votre demande de réparation auprès de RépaRapid · Maxxi Games.',
+    description: 'RépaRapid répare les consoles Nintendo, de la Switch 2 à la Game Boy. Décrivez la panne et préparez un envoi par colis depuis toute la France.',
     heading: 'Votre Nintendo mérite une prochaine partie.', eyebrow: 'CONSOLES NINTENDO',
     introduction: 'Une Switch qui ne charge plus, un Joy-Con imprécis ou une DS dont l’écran reste noir : commencez par le modèle et ce que vous constatez. Le formulaire vous aide à décrire la panne sans connaître le nom des composants.',
     models: ['Switch 2', 'Switch · OLED · Lite', 'Nintendo DS · 3DS', 'Wii · Wii U', 'Game Boy · Game Boy Advance', 'NES · Super Nintendo · Nintendo 64 · GameCube'],
@@ -48,7 +48,7 @@ const consoleBrands: readonly LegacyContent[] = [
   {
     pathname: '/consoles/sony/', type: 'console-brand', brand: 'Sony',
     title: 'Réparation PlayStation PS5, PS4, PS3 et consoles Sony',
-    description: 'PS5, PS4, PS3, PS2, PSP ou PS Vita : décrivez la panne, consultez les guides et demandez un diagnostic à l’atelier RépaRapid · Maxxi Games.',
+    description: 'Préparez la réparation à distance de votre PlayStation : PS5, PS4, PS3, PS2, PSP ou PS Vita. L’atelier RépaRapid reçoit vos colis depuis toute la France.',
     heading: 'Votre PlayStation, prête pour la suite.', eyebrow: 'CONSOLES SONY PLAYSTATION',
     introduction: 'Votre PlayStation affiche un écran noir, s’éteint pendant une partie ou ne reconnaît plus les disques ? Notez les signes visibles et choisissez votre console pour créer un dossier de réparation.',
     models: ['PlayStation 5', 'PlayStation 4', 'PlayStation 3', 'PlayStation · PlayStation 2', 'PSP', 'PS Vita'],
@@ -62,7 +62,7 @@ const consoleBrands: readonly LegacyContent[] = [
   {
     pathname: '/consoles/microsoft/', type: 'console-brand', brand: 'Microsoft',
     title: 'Réparation Xbox Series X, Series S, One et Xbox 360',
-    description: 'Xbox Series X ou S, Xbox One et Xbox 360 : préparez votre demande de réparation, de la panne d’alimentation au problème d’image ou de lecture.',
+    description: 'Réparation Xbox par correspondance, partout en France. Décrivez la panne de votre Xbox Series X ou S, Xbox One ou Xbox 360 avant de l’envoyer à RépaRapid.',
     heading: 'Une panne Xbox ? Faisons le point.', eyebrow: 'CONSOLES MICROSOFT XBOX',
     introduction: 'Une Xbox qui ne démarre plus ou qui n’affiche plus d’image ne présente pas forcément la même panne. Décrivez les voyants, les sons et les essais effectués : l’atelier dispose ainsi d’un point de départ concret.',
     models: ['Xbox Series X', 'Xbox Series S', 'Xbox One · One S · One X', 'Xbox 360', 'Xbox d’origine'],
@@ -100,7 +100,7 @@ const phonePages: readonly LegacyContent[] = phoneProfiles.map(profile => ({
 const content: readonly LegacyContent[] = [
   {
     pathname: '/consoles/', type: 'consoles', title: 'Réparation de consoles au Kremlin-Bicêtre | Maxxi Games',
-    description: 'PlayStation, Nintendo, Xbox et consoles rétro : préparez votre réparation avec RépaRapid, l’atelier Maxxi Games au Kremlin-Bicêtre, et suivez votre dossier.',
+    description: 'PlayStation, Nintendo, Xbox et consoles rétro : préparez un dépôt chez Maxxi Games au Kremlin-Bicêtre ou un envoi postal depuis toute la France.',
     heading: 'Votre console. Notre atelier.', eyebrow: 'RÉPARATION DE CONSOLES',
     introduction: 'Choisissez votre console, décrivez ce qui ne fonctionne plus et retrouvez votre dossier dans votre espace client. Derrière RépaRapid, l’atelier de Maxxi Games vous accueille au Kremlin-Bicêtre.',
     sections: [{title: 'Un symptôme suffit pour commencer', body: 'Pas besoin de connaître le composant en cause. Une console qui ne s’allume plus, une image absente ou un joystick qui dérive sont de bons points de départ.'}, {title: 'Un diagnostic avant votre décision', body: 'L’atelier examine l’appareil et précise la réparation envisagée et son prix. Lorsque la réparation est possible, vous pouvez accepter ou refuser la proposition depuis votre dossier.'}, {title: 'Un suivi au même endroit', body: 'Retrouvez la fiche d’envoi, les étapes du dossier et les échanges utiles dans votre espace client. Attendez les indications de l’atelier pour organiser la récupération ou le retour.'}],
@@ -109,7 +109,7 @@ const content: readonly LegacyContent[] = [
   ...consoleBrands,
   {
     pathname: '/consoles/contact-consoles-retro/', type: 'retro', title: 'Réparation de consoles rétro | RépaRapid · Maxxi Games',
-    description: 'Game Boy, NES, Super Nintendo, Mega Drive, Dreamcast ou PlayStation : décrivez les symptômes de votre console rétro à l’atelier Maxxi Games au Kremlin-Bicêtre.',
+    description: 'Game Boy, Super Nintendo, Mega Drive ou PlayStation rétro : décrivez la panne à Maxxi Games. Vérifiez la prise en charge avant d’envoyer votre console par colis.',
     heading: 'Les anciennes consoles ont encore leur place.', eyebrow: 'CONSOLES RÉTRO',
     introduction: 'Une cartouche non reconnue, une image instable ou une sauvegarde disparue demandent des vérifications différentes. L’état de l’appareil, son alimentation et les modifications déjà réalisées comptent autant que son âge.',
     models: ['Game Boy · Game Boy Advance', 'NES · Super Nintendo · Nintendo 64', 'Mega Drive · Game Gear · Dreamcast', 'PlayStation · PlayStation 2'],
@@ -137,7 +137,7 @@ const content: readonly LegacyContent[] = [
     pathname: '/a-propos/', type: 'about', title: 'À propos de RépaRapid, l’atelier de Maxxi Games',
     description: 'Découvrez RépaRapid, le service de réparation exploité par VESTY GAMES 3 sous l’enseigne Maxxi Games, au 30 bis avenue de Fontainebleau au Kremlin-Bicêtre.',
     heading: 'Un site. Et un véritable atelier derrière.', eyebrow: 'RÉPARAPID · MAXXI GAMES',
-    introduction: 'RépaRapid est le service de réparation de Maxxi Games au Kremlin-Bicêtre. Le site vous aide à décrire la panne de votre console, à préparer son envoi et à suivre les décisions liées à votre dossier.',
+    introduction: 'RépaRapid est le service de réparation de Maxxi Games au Kremlin-Bicêtre. L’équipe du magasin réceptionne vos colis, examine votre console et vous transmet sa proposition dans votre espace client.',
     sections: [{title: 'Un interlocuteur identifiable', body: 'Le service est exploité par VESTY GAMES 3, sous l’enseigne Maxxi Games. Vous pouvez joindre le magasin par téléphone, par e-mail ou à son adresse au Kremlin-Bicêtre.'}, {title: 'Une réparation expliquée', body: 'Le diagnostic sert à préciser la panne, la solution envisagée et son montant. Lorsqu’une proposition est disponible, votre dossier vous permet de consulter les conditions et de communiquer votre décision.'}, {title: 'Votre appareil, votre choix', body: 'La suite dépend de l’état de l’appareil et de votre accord. En cas de réparation refusée ou impossible, les modalités de restitution sont précisées par le magasin ; les frais éventuels sont indiqués dans le dossier.'}],
   },
   {
@@ -182,7 +182,7 @@ function Brand({footer = false}: {footer?: boolean}) {
   return <a className="rl-brand" href="/" aria-label="RépaRapid, accueil"><img src="/reparapid-logo-original.webp" width="300" height="300" alt=""/><span>RépaRapid{footer && <small>L’atelier de réparation de Maxxi Games</small>}</span></a>;
 }
 export function PublicPageShell({page, children}: {page: Pick<LegacyContent,'pathname'>; children: ReactNode}) {
-  const nav = [{href: '/', label: 'Accueil'}, {href: '/consoles/', label: 'Consoles'}, {href: '/accueil/smartphones/', label: 'Smartphones'}, {href: '/guides/', label: 'Guides'}, {href: CONTACT, label: 'Contact'}];
+  const nav = [{href: '/', label: 'Accueil'}, {href: '/consoles/', label: 'Consoles'}, {href: repairByMailPage.pathname, label: 'Envoi postal'}, {href: '/accueil/smartphones/', label: 'Smartphones'}, {href: '/guides/', label: 'Guides'}, {href: CONTACT, label: 'Contact'}];
   return <div className="reparapid-site rp-legacy"><a className="rl-skip" href="#rl-main">Aller au contenu</a><div className="rl-topline"><div className="rl-shell"><span>Réparation · Le Kremlin-Bicêtre</span><a href="/#/connexion">Accès magasin <span aria-hidden="true">↗</span></a></div></div><header className="rl-header"><div className="rl-shell"><Brand/><nav aria-label="Navigation du site">{nav.map(item => <a href={item.href} key={item.href} aria-current={item.href === page.pathname ? 'page' : undefined}>{item.label}</a>)}</nav><a className="rl-account" href="/#/espace-client">Mon espace client <span aria-hidden="true">↗</span></a></div></header>{children}<footer className="rl-footer"><div className="rl-shell"><div className="rl-footer-main"><div><Brand footer/><p>RépaRapid est exploité par VESTY GAMES 3,<br/>sous l’enseigne Maxxi Games.</p><img className="rl-maxxi-logo" src="/maxxi-games-logo-original.png" width="500" height="500" loading="lazy" alt="Maxxi Games"/></div><nav aria-label="L’atelier"><strong>L’atelier</strong><a href="/a-propos/">À propos de RépaRapid</a><a href="/petit-apercu/">Un aperçu du magasin</a><a href={CONTACT}>Nous contacter</a><a href="/accueil/blog/">Conseils et tutoriels</a></nav><nav aria-label="Les appareils"><strong>Votre appareil</strong><a href="/consoles/">Consoles</a><a href="/accueil/smartphones/">Smartphones</a><a href="/tablettes/">Tablettes</a><a href="/#/espace-client">Suivre ma réparation</a></nav></div><div className="rl-footer-bottom"><span>© {LEGACY_PUBLISHED_DATE.slice(0, 4)} Maxxi Games · VESTY GAMES 3</span><nav aria-label="Informations légales"><a href="/#/cgu">CGU</a><a href="/#/cgv">CGV</a><a href="/#/mentions-legales">Mentions légales</a><a href="/politique-de-cookies-ue/">Politique de cookies</a></nav></div><p className="rl-independence">Les marques et modèles identifient les appareils. RépaRapid est un service indépendant des fabricants.</p></div></footer></div>;
 }
 function parentFor(page: LegacyContent) {
@@ -196,6 +196,7 @@ function Breadcrumb({page}: {page: LegacyContent}) {
   return <nav className="rl-breadcrumb rl-shell" aria-label="Fil d’Ariane"><ol><li><a href="/">Accueil</a></li>{parent && <li><a href={parent.href}>{parent.label}</a></li>}<li><span aria-current="page">{label}</span></li></ol></nav>;
 }
 const consolePage = (page: LegacyContent) => ['consoles', 'console-brand', 'retro'].includes(page.type);
+const describesPostalRepair = (page: LegacyContent) => consolePage(page) || page.type === 'about';
 function DeviceDrawing({tablet = false}: {tablet?: boolean}) {
   return <svg className="rl-device-drawing" viewBox="0 0 420 300" width="420" height="300" aria-hidden="true" focusable="false"><ellipse cx="208" cy="268" rx="136" ry="12" fill="#000" opacity=".08"/>{tablet ? <><rect x="63" y="43" width="294" height="214" rx="19" fill="#f6f3f0" stroke="#8e969f" strokeWidth="3"/><rect x="76" y="56" width="268" height="188" rx="9" fill="#273a49"/><path d="m76 192 186-136h82v72L190 244H76z" fill="#587783" opacity=".6"/><path d="m76 112 80-56h49L76 151z" fill="#d7e9e9" opacity=".12"/><circle cx="210" cy="49" r="2" fill="#555"/></> : <><g transform="rotate(10 264 147)"><rect x="218" y="27" width="110" height="228" rx="21" fill="#c9d4d7" stroke="#819198" strokeWidth="2"/><rect x="229" y="39" width="45" height="62" rx="12" fill="#b1c1c5"/><circle cx="242" cy="53" r="8" fill="#344956"/><circle cx="261" cy="71" r="8" fill="#344956"/><circle cx="242" cy="87" r="8" fill="#344956"/><circle cx="263" cy="49" r="3" fill="#faf2d8"/></g><g transform="rotate(-8 158 149)"><rect x="94" y="28" width="121" height="235" rx="22" fill="#2c3943" stroke="#8c9aa4" strokeWidth="2"/><rect x="101" y="35" width="107" height="221" rx="16" fill="#243f50"/><path d="m101 191 107-133v121l-59 77h-48z" fill="#5a7f8a" opacity=".65"/><path d="m101 109 61-74h38L101 159z" fill="#c5d7d8" opacity=".15"/><rect x="137" y="41" width="35" height="9" rx="5" fill="#101c27"/><path d="M142 245h26" stroke="#d0dee4" strokeWidth="3" strokeLinecap="round"/></g></>}<path d="m356 32 5 13 14 5-14 5-5 14-5-14-14-5 14-5z" fill="#b21414" opacity=".7"/><circle cx="62" cy="224" r="5" fill="#b21414" opacity=".25"/></svg>;
 }
@@ -211,8 +212,27 @@ function HeroArt({page}: {page: LegacyContent}) {
 function Hero({page}: {page: LegacyContent}) {
   const isConsole = consolePage(page);
   const request = isConsole ? REQUEST + (page.brand ? `?marque=${encodeURIComponent(page.brand)}` : '') : CONTACT;
+  const postal = describesPostalRepair(page);
   const isCookies = page.type === 'cookies';
-  return <><Breadcrumb page={page}/><section className="rl-hero rl-shell"><div className="rl-hero-copy"><span className="rl-eyebrow">{page.eyebrow}</span><h1>{page.heading}</h1><p>{page.introduction}</p>{!isCookies && <div className="rl-actions"><a className="rl-button rl-primary" href={request}>{isConsole ? 'Demander une réparation' : 'Contacter le magasin'} <span aria-hidden="true">→</span></a><a className="rl-text-link" href={isConsole ? '/guides/consoles/' : page.type === 'phone-brand' || page.type === 'smartphones' ? '/guides/smartphones/' : '/guides/'}>Consulter les guides <span aria-hidden="true">↗</span></a></div>}{['smartphones', 'phone-brand', 'tablets'].includes(page.type) && <p className="rl-hero-note">La prise en charge de cet appareil se prépare directement avec le magasin.</p>}</div><HeroArt page={page}/></section></>;
+  const guidePath = page.type === 'phone-brand' || page.type === 'smartphones' ? '/guides/smartphones/' : '/guides/';
+  return <><Breadcrumb page={page}/>
+    <section className="rl-hero rl-shell">
+      <div className="rl-hero-copy">
+        <span className="rl-eyebrow">{page.eyebrow}</span>
+        <h1>{page.heading}</h1>
+        <p>{page.introduction}</p>
+        {postal && <p className="rl-postal-summary">{repairByMailSummary}</p>}
+        {!isCookies && <div className="rl-actions">
+          <a className="rl-button rl-primary" href={request}>{isConsole ? 'Demander une réparation' : 'Contacter le magasin'} <span aria-hidden="true">→</span></a>
+          {postal
+            ? <a className="rl-text-link" href={repairByMailPage.pathname}>Comment envoyer ma console <span aria-hidden="true">→</span></a>
+            : <a className="rl-text-link" href={guidePath}>Consulter les guides <span aria-hidden="true">↗</span></a>}
+        </div>}
+        {['smartphones', 'phone-brand', 'tablets'].includes(page.type) && <p className="rl-hero-note">La prise en charge de cet appareil se prépare directement avec le magasin.</p>}
+      </div>
+      <HeroArt page={page}/>
+    </section>
+  </>;
 }
 function SectionHeading({eyebrow, title, children}: {eyebrow: string; title: string; children?: ReactNode}) {
   return <div className="rl-section-heading"><div><span className="rl-eyebrow">{eyebrow}</span><h2>{title}</h2></div>{children && <p>{children}</p>}</div>;
@@ -254,6 +274,7 @@ function Page({page}: {page: LegacyContent}) {
 }
 function structuredData(page: LegacyContent) {
   const workshop = publicWorkshopEntity(), website = publicWebsiteEntity();
+  const postal = describesPostalRepair(page) ? publicConsoleRepairService() : null;
   const url = GUIDE_ORIGIN + page.pathname, parent = parentFor(page);
   const crumbs = [{'@type': 'ListItem', position: 1, name: 'Accueil', item: GUIDE_ORIGIN + '/'}];
   if (parent) crumbs.push({'@type': 'ListItem', position: 2, name: parent.label, item: GUIDE_ORIGIN + parent.href});
@@ -262,8 +283,8 @@ function structuredData(page: LegacyContent) {
   const items = page.type === 'consoles' ? consoleBrands.map(item => ({name: item.brand, url: GUIDE_ORIGIN + item.pathname})) : page.type === 'smartphones' ? phonePages.map(item => ({name: item.brand, url: GUIDE_ORIGIN + item.pathname})) : (page.guides || []).map(item => ({name: item.title, url: `${GUIDE_ORIGIN}/guides/${item.slug}/`}));
   return {'@context': 'https://schema.org', '@graph': [
     {'@type': 'BreadcrumbList', itemListElement: crumbs},
-    {'@type': isCollection ? 'CollectionPage' : page.type === 'about' ? 'AboutPage' : 'WebPage', '@id': url + '#page', url, name: page.title, description: page.description, inLanguage: 'fr-FR', dateModified: modifiedDate(page), isPartOf: {'@id': website['@id']}, about: {'@id': workshop['@id']}, ...(isCollection ? {mainEntity: {'@type': 'ItemList', itemListElement: items.map((item, index) => ({'@type': 'ListItem', position: index + 1, ...item}))}} : {})},
-    workshop, website,
+    {'@type': isCollection ? 'CollectionPage' : page.type === 'about' ? 'AboutPage' : 'WebPage', '@id': url + '#page', url, name: page.title, description: page.description, inLanguage: 'fr-FR', dateModified: modifiedDate(page), isPartOf: {'@id': website['@id']}, about: {'@id': workshop['@id']}, ...(postal ? {mentions: {'@id': postal['@id']}} : {}), ...(isCollection ? {mainEntity: {'@type': 'ItemList', itemListElement: items.map((item, index) => ({'@type': 'ListItem', position: index + 1, ...item}))}} : {})},
+    workshop, website, ...(postal ? [postal] : []),
   ]};
 }
 const escapeAttribute = (value: string) => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');

@@ -1,4 +1,14 @@
-export type ServicePage={readonly modelId:string;readonly model:string;readonly brand:string;readonly family:string;readonly parent:string;readonly pathname:string;readonly filename:string;readonly title:string;readonly description:string;readonly guideSlugs:readonly string[];readonly publishedAt:string};
-export const SERVICE_PUBLISHED_DATE:string;
-export const servicePages:readonly ServicePage[];
+export type ServiceDocument = Readonly<{
+  pathname: string; filename: string; title: string; description: string; publishedAt: string; lastmod: string;
+}>;
+export type ServicePage = ServiceDocument & Readonly<{
+  modelId: string; model: string; brand: string; family: string; parent: string;
+  topics: string; guideSlugs: readonly string[];
+}>;
+export const SERVICE_PUBLISHED_DATE: string;
+export const POSTAL_REPAIR_UPDATED_DATE: string;
+export const repairByMailSummary: string;
+export const repairByMailPage: ServiceDocument;
+export const servicePages: readonly ServicePage[];
+export const repairServiceDocuments: readonly ServiceDocument[];
 export function serviceForGuide(guide:{slug:string;family:string;model:string}):ServicePage|undefined;

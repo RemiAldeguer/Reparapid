@@ -148,3 +148,38 @@
 .rs-preparation ul,.rs-preparation ol{padding-left:22px}.rs-preparation li+li{margin-top:12px}.rs-preparation aside{background:#f6f5f4;border:1px solid #e8e4e0;border-radius:12px;padding:24px}.rs-preparation .rl-text-link{margin-top:18px}
 .rs-faq details{border-top:1px solid #ddd;padding:20px 0}.rs-faq summary{font-size:16px;line-height:1.7;font-weight:650;cursor:pointer}.rs-faq p{padding:16px 0 0;max-width:900px}.rs-sources ul{padding-left:20px}.rs-sources a{text-decoration:underline;text-underline-offset:3px}.rs-sources p{margin:16px 0}.rl-model-service-links{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0}.rl-model-service-links a{border:1px solid #ded9d5;border-radius:6px;padding:12px 16px;font-size:13px;font-weight:600;background:#fff}.rl-model-service-links a:hover{border-color:#b21414;color:#b21414}.rp-footer-services{display:flex;flex-wrap:wrap;gap:12px 20px;flex-basis:100%;padding:20px 0;border-top:1px solid #ffffff1f}.rp-footer-services a{font-size:12px;line-height:1.8}.rp-guide-service-context{padding:20px 24px;margin:24px 0;border:1px solid #e4ded9;border-left:3px solid #b21414;border-radius:8px}.rp-guide-service-context a{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:760px){.rs-preparation{grid-template-columns:minmax(0,1fr);gap:24px}.rs-preparation aside{padding:20px}.rl-model-service-links a{flex:1 1 130px;text-align:center}}
+
+.rl-hero-copy > .rl-postal-summary {margin-top: 16px}
+.rs-mail-steps {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.rs-mail-steps > li {
+  min-width: 0;
+  padding: 20px 0 0;
+  border-top: 1px solid var(--rl-line);
+}
+.rs-mail-steps .rl-info-number {color: var(--rl-red)}
+.rs-mail-faq {padding-top: 0}
+.rs-mail-faq dl {margin: 0}
+.rs-mail-faq dl > div {
+  border-top: 1px solid var(--rl-line);
+  padding: 20px 0;
+}
+.rs-mail-faq dt {
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.6;
+}
+.rs-mail-faq dd {
+  margin: 8px 0 0;
+  max-width: 900px;
+  color: var(--rl-muted);
+  font-size: 14px;
+  line-height: 1.9;
+}
+@media (max-width: 600px) {
+  .rs-mail-steps {grid-template-columns: 1fr}
+}

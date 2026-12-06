@@ -1,4 +1,5 @@
 import {PUBLIC_SITE_ORIGIN} from './public-site-origin.mjs';
+import {repairByMailPage, repairByMailSummary} from './repair-services-manifest.mjs';
 
 // Published workshop facts, also displayed on the homepage. No account data or
 // server settings belong in this module: it is part of the public browser build.
@@ -13,9 +14,10 @@ export const publishedWorkshopContact = Object.freeze({
 });
 
 export const homePageMetadata = Object.freeze({
-  title: 'Réparapid · Maxxi Games | Réparation consoles au Kremlin-Bicêtre',
-  description: 'RépaRapid, réparation de consoles par Maxxi Games au Kremlin-Bicêtre. Décrivez la panne, créez votre compte et suivez votre réparation.',
+  title: 'Réparation de consoles par envoi postal en France | RépaRapid',
+  description: 'RépaRapid, l’atelier de Maxxi Games au Kremlin-Bicêtre, répare vos consoles par colis partout en France. Demande en ligne, devis après diagnostic et suivi.',
   image: '/maxxi-games-devanture.jpg',
+  lastmod: repairByMailPage.lastmod,
 });
 
 export function publicWorkshopEntity() {
@@ -49,9 +51,25 @@ export function publicWebsiteEntity() {
   };
 }
 
+export function publicConsoleRepairService(modelPage) {
+  const origin = PUBLIC_SITE_ORIGIN;
+  const postalUrl = origin + repairByMailPage.pathname;
+  const url = modelPage ? origin + modelPage.pathname : postalUrl;
+  return {
+    '@type': 'Service', '@id': modelPage ? url + '#service' : origin + '/#reparation-consoles',
+    name: modelPage?.title || repairByMailPage.title,
+    description: modelPage?.description || repairByMailSummary,
+    serviceType: 'Réparation de consoles de jeux par envoi postal',
+    url, provider: {'@id': origin + '/#atelier'},
+    areaServed: {'@type': 'Country', name: 'France'},
+    availableChannel: {'@type': 'ServiceChannel', name: 'Envoi postal', serviceUrl: postalUrl},
+  };
+}
+
 export function publicHomeStructuredData() {
   const origin = PUBLIC_SITE_ORIGIN;
   const workshopId = origin + '/#atelier';
+  const service = publicConsoleRepairService();
   return {
     '@context': 'https://schema.org',
     '@graph': [
@@ -60,13 +78,10 @@ export function publicHomeStructuredData() {
       {
         '@type': 'WebPage', '@id': origin + '/#accueil', url: origin + '/',
         name: homePageMetadata.title, description: homePageMetadata.description,
-        inLanguage: 'fr-FR', isPartOf: {'@id': origin + '/#site'}, about: {'@id': workshopId},
+        dateModified: homePageMetadata.lastmod, inLanguage: 'fr-FR', isPartOf: {'@id': origin + '/#site'},
+        about: {'@id': workshopId}, mainEntity: {'@id': service['@id']},
       },
-      {
-        '@type': 'Service', '@id': origin + '/#reparation-consoles',
-        name: 'Réparation de consoles de jeux', serviceType: 'Réparation de consoles de jeux',
-        url: origin + '/consoles/', provider: {'@id': workshopId},
-      },
+      service,
     ],
   };
 }

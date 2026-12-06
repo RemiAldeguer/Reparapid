@@ -4,7 +4,7 @@ import {useEffect, useId, useRef, useState, type MouseEvent, type ReactNode, typ
 import {Icon} from './ui';
 import {ShopConsoleArt} from './shop-console-art';
 import {GuideDeviceArt} from './guide-device-art';
-import {servicePages} from './repair-services-manifest.mjs';
+import {repairByMailPage, repairByMailSummary, servicePages} from './repair-services-manifest.mjs';
 import {guideManifest} from './repair-guides-manifest.mjs';
 import type {RepairGuideFamily} from './repair-guides-types';
 export {ShopConsoleArt} from './shop-console-art';
@@ -52,7 +52,7 @@ function HomeRepairJourney() {
         {index < repairJourneySteps.length - 1 && <span className="rp-step-link" aria-hidden="true"><Icon name="arrow" size={19}/></span>}
       </li>)}</ol>
       <div className="rp-journey-actions"><a className="rp-button rp-primary" href="#/demande-reparation">Commencer ma demande<Icon name="arrow" size={18}/></a><a className="rp-text-link" href="#/espace-client">Suivre mon dossier<Icon name="right" size={16}/></a></div>
-      <p className="rp-journey-note">Montant confirmé après diagnostic. Aucun paiement dans le formulaire. Transport à prévoir séparément.</p>
+      <p className="rp-journey-note">Montant confirmé après diagnostic. Aucun paiement dans le formulaire. Transport aller à prévoir.</p>
     </div>
   </section>;
 }
@@ -162,8 +162,10 @@ export function PublicHome({interactive = true}: {interactive?: boolean} = {}) {
     <section className="rp-hero rp-shell"><div className="rp-hero-copy">
       <div className="rp-hero-operator"><span>L’ATELIER DE RÉPARATION DE</span><img src="/maxxi-games-logo-original.png" width="500" height="500" alt="Maxxi Games"/></div>
       <h1>Une seconde vie<br/>pour votre <em>console.</em></h1>
-      <p className="rp-hero-intro">RépaRapid, <strong>l’atelier de réparation de Maxxi Games</strong>, au Kremlin-Bicêtre.</p>
-      <p>Commencez par choisir votre console. Décrivez la panne, puis suivez sa prise en charge par notre équipe dans votre compte.</p>
+      <a className="rp-hero-postal" href={repairByMailPage.pathname}>
+        <Icon name="package" size={23}/><span>Réparation de consoles par envoi postal&nbsp;: <strong>Partout en France</strong></span><Icon name="right" size={17}/>
+      </a>
+      <p>L’atelier Maxxi Games reçoit votre colis au Kremlin-Bicêtre. Suivez votre dossier en ligne.</p>
       <div className="rp-hero-actions"><a className="rp-text-link" href="#rp-how" onClick={event => sectionLink(event, 'rp-how')}>Comment ça marche<Icon name="down" size={16}/></a><a className="rp-text-link rp-home-full-form" href="#/demande-reparation">Ouvrir le formulaire complet<Icon name="arrow" size={16}/></a></div><p className="rp-hero-note"><Icon name="info" size={16}/>Le montant de l’intervention est confirmé après diagnostic.</p>
     </div><HomeConsolePicker interactive={interactive}/><a className="rp-hero-photo-credit" href="https://www.gamepedia.fr/magasins-de-jeux-video/94043-le-kremlin-bicetre/cjhccaffbcfhddjhbij.htm" target="_blank" rel="noopener noreferrer">Photo de la devanture : Google User Content</a></section>
     <HomeRepairJourney/>
@@ -173,7 +175,7 @@ export function PublicHome({interactive = true}: {interactive?: boolean} = {}) {
     <section className="rp-shop rp-shell" aria-labelledby="rp-shop-title">
       <figure className="rp-shop-photo"><img src="/maxxi-games-atelier.jpg" width="1536" height="1154" alt="Le comptoir et l’espace de réparation de Maxxi Games, avec l’affiche Atelier de réparation." loading="lazy" decoding="async"/><figcaption><span>RÉPARAPID, CHEZ MAXXI GAMES</span><strong>Votre atelier au Kremlin-Bicêtre.</strong></figcaption></figure>
       <div className="rp-shop-copy"><span className="rp-eyebrow">UN SITE, UNE ÉQUIPE, UN VRAI MAGASIN</span><h2 id="rp-shop-title">Votre console,<br/>notre établi.</h2>
-        <p><strong>RépaRapid est le service de réparation de Maxxi Games.</strong> Votre demande en ligne arrive directement auprès de l’équipe du magasin, au Kremlin-Bicêtre. C’est elle qui réceptionne votre console et vous accompagne pendant sa prise en charge.</p>
+        <p><strong>RépaRapid est le service de réparation de Maxxi Games.</strong> {repairByMailSummary}</p>
         <p>PlayStation, Nintendo, Xbox ou console rétro : décrivez ce qui ne fonctionne plus, même si vous ne connaissez pas la panne. L’atelier établit le diagnostic et confirme le montant de l’intervention.</p>
         {shop?.addressConfirmed ? <address><strong>{shop.shopName}</strong>{shop.address}<br/>{shop.postalCode} {shop.city}</address> : <p className="rp-contact-note"><Icon name="info" size={17}/>L’adresse d’expédition sera confirmée par l’atelier avant votre envoi.</p>}
         <a className="rp-button rp-outline" href="#/accueil?section=rp-contact" onClick={contactSectionLink}>Échanger avec Maxxi Games<Icon name="arrow" size={18}/></a>

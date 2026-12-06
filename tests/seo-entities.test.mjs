@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {loadGuideRenderer, loadLegacyRenderer} from '../scripts/generate-repair-guides.mjs';
 import {publicHomeStructuredData} from '../src/site-identity.mjs';
 import {GUIDE_ORIGIN, guidePublishedDate} from '../src/repair-guides-manifest.mjs';
+import {repairByMailPage, repairByMailSummary} from '../src/repair-services-manifest.mjs';
 
 const graphFrom = html => JSON.parse(/<script type="application\/ld\+json">([^]*?)<\/script>/.exec(html)[1])['@graph'];
 const workshopId = GUIDE_ORIGIN + '/#atelier', websiteId = GUIDE_ORIGIN + '/#site';
@@ -24,11 +25,21 @@ function assertWorkshop(graph) {
 test('Legacy public pages resolve their workshop and website to the same factual identity as home', async () => {
   const renderer = await loadLegacyRenderer();
   for (const pathname of ['/a-propos/', '/consoles/sony/', '/accueil/smartphones/']) {
-    const graph = graphFrom(renderer.renderLegacyDocument({pathname, stylesheets: []}));
+    const html = renderer.renderLegacyDocument({pathname, stylesheets: []});
+    const graph = graphFrom(html);
     assertWorkshop(graph);
     const page = graph.find(item => item['@id'] === GUIDE_ORIGIN + pathname + '#page');
     assert.deepEqual(page.about, {'@id': workshopId});
     assert.deepEqual(page.isPartOf, {'@id': websiteId});
+    if (pathname === '/accueil/smartphones/') {
+      assert.equal(page.mentions, undefined);
+      assert.ok(!html.includes(repairByMailSummary));
+    } else {
+      const service = graph.find(item => item['@id'] === page.mentions['@id']);
+      assert.equal(service.url, GUIDE_ORIGIN + repairByMailPage.pathname);
+      assert.ok(html.split('</head>')[1].includes(repairByMailSummary));
+      assert.ok(html.includes('href="' + repairByMailPage.pathname + '"'));
+    }
   }
 });
 
