@@ -48,7 +48,7 @@ function HomeRepairVideo() {
       <source src="/reparapid-comment-ca-marche.mp4" type="video/mp4"/>
       <track kind="captions" src="/reparapid-comment-ca-marche.vtt" srcLang="fr" label="Français"/>
     </video>
-    <figcaption id="rp-how-video-caption"><span>La réparation à distance en 4 étapes, en 47 secondes. Sous-titres disponibles.</span><small>Voix de synthèse · dossier d’exemple fictif · musique originale.</small></figcaption>
+    <figcaption id="rp-how-video-caption"><span>La réparation à distance en 4 étapes, en 43 secondes. Sous-titres disponibles.</span><small>Voix de synthèse · dossier d’exemple fictif · musique originale.</small></figcaption>
   </figure>;
 }
 function HomeRepairJourney() {
