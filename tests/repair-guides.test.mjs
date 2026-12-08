@@ -236,10 +236,11 @@ test('a cookie policy update has its own consistent document and sitemap date', 
   const xml = guideSitemap();
   const policyEntry = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].find(match => match[1].includes(GUIDE_ORIGIN + page.pathname))[1];
   assert.ok(policyEntry.includes(`<lastmod>${page.lastmod}</lastmod>`));
-  for (const other of legacyPages.filter(item => item !== page)) {
+  for (const other of legacyPages.filter(item => item !== page && item.pathname !== '/maxxi-games/')) {
     const updatedForPostalRepair = other.pathname.startsWith('/consoles/') || other.pathname === '/a-propos/';
     assert.equal(other.lastmod || LEGACY_PUBLISHED_DATE, updatedForPostalRepair ? repairByMailPage.lastmod : LEGACY_PUBLISHED_DATE);
   }
+  assert.equal(legacyPages.find(item => item.pathname === '/maxxi-games/').lastmod, '2026-12-08');
   const {loadLegacyRenderer} = await import('../scripts/generate-repair-guides.mjs');
   const renderer = await loadLegacyRenderer();
   const html = renderer.renderLegacyDocument({pathname: page.pathname, stylesheets: ['/assets/index-Abcd1234.css']});

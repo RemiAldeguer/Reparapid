@@ -8,9 +8,14 @@ import {renderToStaticMarkup} from 'react-dom/server';
 const compiled=await build({entryPoints:['src/public-reputation.tsx'],bundle:true,write:false,platform:'node',format:'cjs',jsx:'automatic',external:['react','react-dom'],loader:{'.css':'empty'},logLevel:'silent'});
 const imported={exports:{}};
 new Function('require','module','exports',compiled.outputFiles[0].text)(createRequire(import.meta.url),imported,imported.exports);
-const html=renderToStaticMarkup(React.createElement(imported.exports.PublicReputation));
-const decoded=html.replaceAll('&#x27;',"'").replaceAll('&quot;','"').replaceAll('&amp;','&');
-const text=decoded.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ');
+const render=source=>{
+  const html=renderToStaticMarkup(React.createElement(imported.exports.PublicReputation,{source}));
+  const decoded=html.replaceAll('&#x27;',"'").replaceAll('&quot;','"').replaceAll('&amp;','&');
+  return {html,decoded,text:decoded.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ')};
+};
+const {html,decoded,text}=render('maxxi');
+const home=render('reparapid');
+const reparapidGoogle='https://www.google.com/maps/search/?api=1&query=Reparapid%20Le%20Kremlin-Bicetre&query_place_id=ChIJIxKphttx5kcRw7EU2fbERBg';
 const google='https://g.page/MaxxiGamesKB';
 const gamepedia='https://www.gamepedia.fr/magasins-de-jeux-video/94043-le-kremlin-bicetre/cjhccaffbcfhddjhbij.htm';
 const magasinTel='https://magasin.tel/f/maxxi-games-kb-jeux-videos-tcg-pokemon-one-piece-reparation-telephones-consoles-manettes-5589139/';
@@ -51,12 +56,34 @@ test('directory links disclose that they repeat Google reviews without adding ra
 });
 
 test('reputation is static accessible HTML without embedded third parties or review schema',()=>{
+  for(const {html,text} of [render('maxxi'),home]){
   assert.doesNotMatch(html,/<(?:script|iframe|object|embed)\b|\b(?:src|srcset)="https?:|aggregateRating|ratingValue|reviewCount|schema\.org|application\/ld\+json/i);
-  const links=html.match(/<a\b[^>]*>/g)||[];
-  assert.ok(links.length>=3);
+  const links=(html.match(/<a\b[^>]*>/g)||[]).filter(link=>!link.includes('href="/maxxi-games/"'));
+  assert.ok(links.length>=1);
   for(const link of links){
     assert.match(link,/target="_blank"/);
     assert.match(link,/rel="noopener noreferrer"/);
   }
   assert.doesNotMatch(text,/en direct|temps réel|avis vérifiés|profil vérifié|partenaire officiel/i);
+  }
+});
+
+test('homepage shows the RépaRapid Google listing and links to the Maxxi Games page',()=>{
+  assert.equal(render().html,home.html,'RépaRapid is the default source');
+  assert.match(home.text,/AVIS GOOGLE · RÉPARAPID/);
+  assert.match(home.text,/4,9\s*\/\s*5/);
+  assert.match(home.text,/93 avis Google/);
+  assert.match(home.html,/<time dateTime="2026-12-08">8 décembre 2026<\/time>/);
+  assert.ok(home.html.includes('href="'+reparapidGoogle.replaceAll('&','&amp;')+'"'));
+  assert.ok(!home.html.includes('g.page/MaxxiGamesKB'));
+  const quotes=[...home.decoded.matchAll(/<blockquote\b[^>]*>([\s\S]*?)<\/blockquote>/g)].map(match=>match[1].trim());
+  assert.deepEqual(quotes,[
+    'manette réparé super rapidement et super service ! Je recommande !',
+    'le service est excellent et rapide.',
+    "le technicien qui était super sympa puisqu'il a pris son temps pour nous expliquer les démarches des réparations et les changements de pièce.",
+  ]);
+  for(const name of ['XevilHaxx','Farid','atef ben rhouma'])assert.ok(home.text.includes(name),name);
+  assert.doesNotMatch(home.text,/Visité en|Gamepedia|Magasin\.tel|4,6/);
+  assert.match(home.html,/<a class="rp-reputation-shop-link" href="\/maxxi-games\/">/);
+  assert.match(home.text,/Voir les avis Maxxi Games/);
 });
