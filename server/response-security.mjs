@@ -15,7 +15,8 @@ const contentSecurityPolicy = (siteTracking=false) => [
   "base-uri 'none'",
   "frame-ancestors 'none'",
   "frame-src 'none'",
-  "media-src 'none'",
+  // Public pages play the same-origin homepage video; other responses load no media.
+  "media-src "+(siteTracking?"'self'":"'none'"),
   "worker-src 'none'",
   "form-action 'self'",
 ].join('; ');

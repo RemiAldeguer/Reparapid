@@ -5,7 +5,7 @@ namespace Reparapid\Ovh;
 /** Only verified release files are public. Apache sends every request here. */
 final class PublicAssets {
     private const TYPES=['text/html; charset=utf-8','text/javascript; charset=utf-8','text/css; charset=utf-8',
-        'text/plain; charset=utf-8','application/xml; charset=utf-8','image/png','image/jpeg','image/webp','image/svg+xml','image/gif','image/avif','font/ttf','video/mp4'];
+        'text/plain; charset=utf-8','application/xml; charset=utf-8','image/png','image/jpeg','image/webp','image/svg+xml','image/gif','image/avif','font/ttf','video/mp4','text/vtt; charset=utf-8'];
     public static function response(Request $request,string $publicPath,string|array $manifest,bool $secure=true): Response {
         if(!in_array($request->method,['GET','HEAD'],true))throw new HttpError(405,'Méthode non autorisée.');
         $path=$request->path;$decoded=rawurldecode($path);
@@ -33,6 +33,22 @@ final class PublicAssets {
         if($resolved===false||$resolved!==$candidate||!str_starts_with($resolved,$root.'/')||!is_file($resolved))throw new HttpError(404,'Fichier introuvable.');
         $size=filesize($resolved);if($size===false||$size>128*1024*1024||isset($entry['size'])&&$entry['size']!==$size)throw new HttpError(503,'Le fichier public n’est pas vérifié.');
         $body=file_get_contents($resolved);if($body===false||!hash_equals($expected,hash('sha256',$body)))throw new HttpError(503,'Le fichier public n’est pas vérifié.');
-        return new Response(200,$body,Response::security($secure,$type==='text/html; charset=utf-8')+['Content-Type'=>$type]);
+        $headers=Response::security($secure,$type==='text/html; charset=utf-8')+['Content-Type'=>$type];
+        if($type!=='video/mp4')return new Response(200,$body,$headers);
+        // Safari ne lit une vidéo qu’avec des réponses partielles (RFC 9110, une seule plage).
+        $headers['Accept-Ranges']='bytes';
+        $range=self::byteRange($request->headers['range']??null,strlen($body));
+        if($range===null)return new Response(200,$body,$headers);
+        if($range===false)return new Response(416,'',$headers+['Content-Range'=>'bytes */'.strlen($body)]);
+        [$start,$end]=$range;
+        return new Response(206,substr($body,$start,$end-$start+1),$headers+['Content-Range'=>"bytes $start-$end/".strlen($body)]);
+    }
+    /** null : en-tête absent ou ignoré (réponse complète) ; false : plage hors du fichier (416). */
+    public static function byteRange(mixed $header,int $size): array|false|null {
+        if(!is_string($header)||preg_match('/\Abytes=(\d{0,15})-(\d{0,15})\z/D',trim($header),$m)!==1||$m[1]===''&&$m[2]==='')return null;
+        if($m[1]===''){$length=(int)$m[2];return $length===0||$size===0?false:[max(0,$size-$length),$size-1];}
+        $start=(int)$m[1];if($m[2]!==''&&(int)$m[2]<$start)return null;
+        if($start>=$size)return false;
+        return [$start,$m[2]===''?$size-1:min((int)$m[2],$size-1)];
     }
 }

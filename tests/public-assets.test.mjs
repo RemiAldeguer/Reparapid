@@ -5,7 +5,7 @@ import {request as httpRequest} from 'node:http';
 import {mkdtemp, mkdir, readFile, writeFile, symlink, rm, lstat, realpath} from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
-import {publicAsset} from '../server/public-assets.mjs';
+import {byteRange, publicAsset} from '../server/public-assets.mjs';
 import {verifyPublicAssets} from '../scripts/verify-public-assets.mjs';
 import {createApplication} from '../server/application.mjs';
 import worker from '../cloudflare/worker.mjs';
@@ -22,6 +22,9 @@ const publicFiles = [
   ['favicon-reparapid.png', 'image/png'],
   ['favicon.png', 'image/png'],
   ['logo-clinique-retro.svg', 'image/svg+xml'],
+  ['reparapid-comment-ca-marche.mp4', 'video/mp4'],
+  ['reparapid-comment-ca-marche.webp', 'image/webp'],
+  ['reparapid-comment-ca-marche.vtt', 'text/vtt; charset=utf-8'],
   ['fonts/oxanium.ttf', 'font/ttf'],
   ['fonts/oxanium-OFL.txt', 'text/plain; charset=utf-8'],
   ['assets/index-Abcd1234.js', 'text/javascript; charset=utf-8'],
@@ -207,7 +210,7 @@ async function staticFixture(t, platform) {
     });
     req.on('error', reject); req.end();
   });
-  return {root, request};
+  return {root, request, port: app.server.address().port};
 }
 
 for (const platform of ['node', 'worker']) {
@@ -242,6 +245,42 @@ for (const platform of ['node', 'worker']) {
     if (f.calls) assert.equal(f.calls.length, 0);
   });
 }
+
+test('byte ranges follow RFC 9110 for a single range and ignore what they cannot honour', () => {
+  assert.equal(byteRange(undefined, 100), null);
+  assert.deepEqual(byteRange('bytes=0-1', 100), [0, 1]);
+  assert.deepEqual(byteRange('bytes=10-', 100), [10, 99]);
+  assert.deepEqual(byteRange('bytes=90-500', 100), [90, 99]);
+  assert.deepEqual(byteRange('bytes=-30', 100), [70, 99]);
+  assert.deepEqual(byteRange('bytes=-500', 100), [0, 99]);
+  assert.equal(byteRange('bytes=100-', 100), false);
+  assert.equal(byteRange('bytes=-0', 100), false);
+  for (const ignored of ['bytes=5-2', 'bytes=0-1,5-6', 'items=0-1', 'bytes=-', 'bytes=a-b', 'bytes=1234567890123456-']) assert.equal(byteRange(ignored, 100), null, ignored);
+});
+
+test('node: the homepage video answers partial requests so that Safari can play it', async t => {
+  const f = await staticFixture(t, 'node'), filename = 'reparapid-comment-ca-marche.mp4', body = `SYNTHETIC_ASSET:${filename}`;
+  const ask = (range, method = 'GET') => new Promise((resolve, reject) => {
+    const req = httpRequest({hostname: '127.0.0.1', port: f.port, path: '/' + filename, method, headers: range ? {Range: range} : {}}, res => {
+      const chunks = []; res.on('data', chunk => chunks.push(chunk)); res.on('end', () => resolve({status: res.statusCode, headers: res.headers, text: Buffer.concat(chunks).toString()}));
+    });
+    req.on('error', reject); req.end();
+  });
+  const full = await ask(null);
+  assert.equal(full.status, 200); assert.equal(full.headers['accept-ranges'], 'bytes'); assert.equal(full.text, body);
+  const first = await ask('bytes=0-1');
+  assert.equal(first.status, 206); assert.equal(first.text, 'SY'); assert.equal(first.headers['content-range'], `bytes 0-1/${body.length}`);
+  assert.equal(first.headers['content-type'], 'video/mp4'); assert.equal(first.headers['content-length'], '2'); assert.equal(first.headers['x-content-type-options'], 'nosniff');
+  const tail = await ask('bytes=-4');
+  assert.equal(tail.status, 206); assert.equal(tail.text, body.slice(-4));
+  const head = await ask('bytes=2-5', 'HEAD');
+  assert.equal(head.status, 206); assert.equal(head.text, ''); assert.equal(head.headers['content-length'], '4');
+  const beyond = await ask(`bytes=${body.length}-`);
+  assert.equal(beyond.status, 416); assert.equal(beyond.headers['content-range'], `bytes */${body.length}`); assert.equal(beyond.text, '');
+  assert.equal((await ask('bytes=0-1,4-5')).status, 200, 'multiple ranges fall back to the complete file');
+  const picture = await new Promise((resolve, reject) => { const req = httpRequest({hostname: '127.0.0.1', port: f.port, path: '/reparapid-comment-ca-marche.webp', headers: {Range: 'bytes=0-1'}}, res => { res.resume(); res.on('end', () => resolve(res)); }); req.on('error', reject); req.end(); });
+  assert.equal(picture.statusCode, 200, 'only the video negotiates ranges'); assert.equal(picture.headers['accept-ranges'], undefined);
+});
 
 test('Node realpath containment refuses an allowed filename symlinked outside dist', async t => {
   const f = await staticFixture(t, 'node'), outside = await directory(t);

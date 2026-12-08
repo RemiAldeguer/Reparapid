@@ -13,6 +13,10 @@ const fixedAssets = new Map([
   ['/favicon-reparapid.png', 'image/png'],
   ['/favicon.png', 'image/png'],
   ['/logo-clinique-retro.svg', 'image/svg+xml'],
+  // Vidéo « comment ça marche » de l’accueil, son affiche et ses sous-titres.
+  ['/reparapid-comment-ca-marche.mp4', 'video/mp4'],
+  ['/reparapid-comment-ca-marche.webp', 'image/webp'],
+  ['/reparapid-comment-ca-marche.vtt', 'text/vtt; charset=utf-8'],
   ['/fonts/oxanium.ttf', 'font/ttf'],
   ['/fonts/oxanium-OFL.txt', 'text/plain; charset=utf-8'],
 ]);
@@ -67,6 +71,18 @@ function publicPathname(requestTarget) {
 export function publicPageRedirect(requestTarget) {
   const pathname = publicPathname(requestTarget);
   return pathname === null ? null : pageAliases.get(pathname) ?? null;
+}
+
+// Safari only plays a video through partial responses (RFC 9110, single range).
+// null: header absent or ignored, full response; false: unsatisfiable (416).
+export function byteRange(header, size) {
+  const match = typeof header === 'string' ? /^bytes=(\d{0,15})-(\d{0,15})$/.exec(header.trim()) : null;
+  if (!match || (match[1] === '' && match[2] === '')) return null;
+  if (match[1] === '') { const length = Number(match[2]); return length === 0 || size === 0 ? false : [Math.max(0, size - length), size - 1]; }
+  const start = Number(match[1]);
+  if (match[2] !== '' && Number(match[2]) < start) return null;
+  if (start >= size) return false;
+  return [start, match[2] === '' ? size - 1 : Math.min(Number(match[2]), size - 1)];
 }
 
 export function publicAsset(requestTarget) {

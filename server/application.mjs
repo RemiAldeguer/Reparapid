@@ -18,7 +18,7 @@ import { nodeNotificationRepository, notificationBatches, insertNotificationsSQL
 import { notificationAdminRequest, NotificationError } from './notification-admin.mjs';
 import {MarketingSummaryError,readMarketingSummary,MARKETING_HTML_MAX_BYTES} from './marketing-summary.mjs';
 import { responseSecurityHeaders } from './response-security.mjs';
-import { publicAsset, publicPageRedirect } from './public-assets.mjs';
+import { byteRange, publicAsset, publicPageRedirect } from './public-assets.mjs';
 import {REGISTRATION_BODY_LIMIT, RegistrationError, validateRegistrationRequest, submitRegistrationRequest, listRegistrationRequests, reviewRegistrationRequest} from './registration-requests.mjs';
 import {scopedDatabase, provisioningStatements, workshopId as validateWorkshopId} from './workshop-scope.mjs';
 import {StaffAdminError,staffSessionSQL,isPrincipal,workshopKey,staffAdminRequest} from './staff-admins.mjs';
@@ -190,6 +190,16 @@ export function createApplication({ databasePath, origin, distPath, production =
         if (filename !== expectedFilename || !filename.startsWith(root + path.sep) || !(await stat(filename)).isFile()) throw new HttpError(404, 'Fichier introuvable.');
         const body = await readFile(filename);
         if(asset.contentType==='text/html; charset=utf-8')for(const [name,value] of responseSecurityHeaders(secure,undefined,{siteTracking:true}))res.setHeader(name,value);
+        if (asset.contentType === 'video/mp4') {
+          res.setHeader('Accept-Ranges', 'bytes');
+          const range = byteRange(req.headers.range, body.length);
+          if (range === false) { res.writeHead(416, {'Content-Range': `bytes */${body.length}`, 'Content-Length': 0}); return res.end(); }
+          if (range) {
+            const part = body.subarray(range[0], range[1] + 1);
+            res.writeHead(206, {'Content-Type': asset.contentType, 'Content-Length': part.length, 'Content-Range': `bytes ${range[0]}-${range[1]}/${body.length}`});
+            return res.end(req.method === 'HEAD' ? undefined : part);
+          }
+        }
         res.writeHead(200, { 'Content-Type': asset.contentType, 'Content-Length': body.length });
         return res.end(req.method === 'HEAD' ? undefined : body);
       }

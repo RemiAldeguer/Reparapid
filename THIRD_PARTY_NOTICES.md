@@ -43,3 +43,11 @@ The RépaRapid logo and favicon come from the public [RépaRapid website](https:
 Oxanium is self-hosted in `public/fonts/oxanium.ttf`, from the [Google Fonts repository](https://github.com/google/fonts/tree/main/ofl/oxanium). Its SIL Open Font License is retained in `public/fonts/oxanium-OFL.txt`.
 
 Tutorial prose is original French editorial content with links to the relevant manufacturer documentation and iFixit procedures. Upstream photographs and article bodies are not bundled. Manufacturer and product names identify the devices discussed; no manufacturer affiliation or endorsement is implied.
+
+## Vidéo « comment ça marche » de l’accueil
+
+`public/reparapid-comment-ca-marche.mp4` (avec son affiche `.webp` et ses sous-titres `.vtt`) est une animation originale réalisée pour RépaRapid. Elle intègre :
+
+- la musique « Inspiring Ambient Motivation » de Soundrider/Dope, sous licence Creative Commons Attribution 3.0 (https://www.jamendo.com/track/1670558, https://creativecommons.org/licenses/by/3.0/). Le morceau est raccourci, enchaîné en fondu et mixé sous la voix. Le crédit figure sous la vidéo et sur son dernier plan ;
+- une voix de synthèse générée localement avec Supertonic 3 (Supertone), modèle sous licence OpenRAIL-M ;
+- la police Oxanium (SIL Open Font License 1.1, voir `public/fonts/oxanium-OFL.txt`) et Inter (SIL Open Font License 1.1).

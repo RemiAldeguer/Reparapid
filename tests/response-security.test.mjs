@@ -40,7 +40,8 @@ function assertResponseSecurity(response, {secure = true, upstreamVary = false,s
   assert.deepEqual(policy.get('script-src-attr'), ["'none'"]);
   assert.deepEqual(policy.get('style-src-elem'), ["'self'"]);
   assert.deepEqual(policy.get('style-src-attr'), ["'unsafe-inline'"]);
-  for (const directive of ['object-src', 'base-uri', 'frame-ancestors', 'frame-src', 'media-src', 'worker-src']) {
+  assert.deepEqual(policy.get('media-src'), [siteTracking ? "'self'" : "'none'"]);
+  for (const directive of ['object-src', 'base-uri', 'frame-ancestors', 'frame-src', 'worker-src']) {
     assert.deepEqual(policy.get(directive), ["'none'"]);
   }
   const collectors=siteTracking?['https://www.google-analytics.com','https://region1.google-analytics.com','https://*.clarity.ms']:[];

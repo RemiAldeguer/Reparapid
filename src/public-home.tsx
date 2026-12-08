@@ -41,10 +41,21 @@ const repairJourneySteps = [
   {number: '02', kind: 'shipping', title: 'Envoyez votre console', text: 'Imprimez et découpez la fiche. Gardez le talon, puis envoyez la console protégée avec la fiche atelier, à l’adresse confirmée.'},
   {number: '03', kind: 'workshop', title: 'Suivez la réparation', text: 'Suivez l’avancement avec Maxxi Games dans votre compte. Quand la console est prête, convenez de son retrait ou de son retour.'},
 ] as const;
+// Vidéo explicative servie par le site lui-même : aucun lecteur tiers ni cookie, chargement au clic.
+function HomeRepairVideo() {
+  return <figure className="rp-how-video">
+    <video controls preload="none" playsInline poster="/reparapid-comment-ca-marche.webp" width={1920} height={1080} aria-label="Vidéo : comment fonctionne la réparation à distance RépaRapid" aria-describedby="rp-how-video-caption">
+      <source src="/reparapid-comment-ca-marche.mp4" type="video/mp4"/>
+      <track kind="captions" src="/reparapid-comment-ca-marche.vtt" srcLang="fr" label="Français"/>
+    </video>
+    <figcaption id="rp-how-video-caption"><span>La réparation à distance en 4 étapes, en 44 secondes. Sous-titres disponibles.</span><small>Voix de synthèse · dossier d’exemple fictif · musique « Inspiring Ambient Motivation », Soundrider/Dope, licence CC BY 3.0.</small></figcaption>
+  </figure>;
+}
 function HomeRepairJourney() {
   return <section className="rp-how" id="rp-how" tabIndex={-1} aria-labelledby="rp-how-title">
     <div className="rp-shell">
       <div className="rp-section-heading"><h2 id="rp-how-title">Comment ça marche ?</h2></div>
+      <HomeRepairVideo/>
       <ol className="rp-steps" aria-label="Les trois étapes de votre réparation">{repairJourneySteps.map((step, index) => <li className="rp-journey-step" key={step.number}>
         <div className="rp-step-top"><span className="rp-step-number" aria-hidden="true">{step.number}</span><h3>{step.title}</h3></div>
         <figure className="rp-step-illustration"><HomeRepairJourneyArt kind={step.kind}/>{step.kind === 'shipping' && <figcaption><span>Talon chez vous</span><span>Fiche dans le colis</span></figcaption>}</figure>

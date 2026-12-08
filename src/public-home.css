@@ -246,3 +246,5 @@
  .reparapid-site :is(.rp-button,.rp-device-card),.rp-home-picker :is(.console-picker-option,.console-picker-search-field,.console-picker-clear,.console-picker-selection){animation:none;transition:none}
  .reparapid-site .rp-button:is(:hover,:active):not(:disabled),.reparapid-site .rp-device-card:hover,.rp-home-picker .console-picker-option:is(:hover,:active){transform:none}
 }
+.rp-how-video{max-width:880px;margin:0 auto 6px}.rp-how-video video{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:14px;background:#111;box-shadow:0 18px 40px #00000024}.rp-how-video figcaption{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:13px;text-align:center;font-size:12px;color:#5f5f5f}.rp-how-video figcaption small{font-size:10px;color:#7a7a7a}
+@media(max-width:680px){.rp-how-video video{border-radius:10px}.rp-how-video figcaption{font-size:11px}.rp-how-video figcaption small{font-size:9px}}
