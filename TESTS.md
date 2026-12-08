@@ -6,6 +6,10 @@ Validation initiale de l’import le **12 octobre 2026**, avec Node **24.19.0** 
 
 Documentation mise à jour le **6 décembre 2026**. Les résultats ci-dessous restent rattachés à leur date de vérification. Pour la reprise détaillée, lire [CONTEXTE_PROJET.md](CONTEXTE_PROJET.md).
 
+## Vidéo plus dynamique et crédit du site, 8 décembre 2026
+
+Voix plus rapide, sans pause insérée au milieu des mots (le « dis… tance » à 5 s disparaît) ; la vidéo passe à 43 s. Le pied de page public ajoute « Site créé par Rémi Aldeguer » (accueil, tutoriels, anciennes pages : 201 fichiers). Publication de `ff895a8` : la suite repasse **915 tests** (838 Node et 77 Worker) et TypeScript. **400 fichiers vérifiés**, les **22 fichiers PHP identiques à l’octet près**, sauvegarde cohérente des 15 tables, aucune écriture en base, puis **34 GET HTTPS** sans échec. Chrome lit la vidéo (42,8 s) sur reparapid.fr sans erreur console ; le crédit s’affiche sur l’accueil, `/guides/` et `/reparation-console-envoi-postal/`.
+
 ## Nouvelle version de la vidéo de l’accueil, 8 décembre 2026
 
 Voix refaite (prises notées à la transcription, sans blanc après les numéros d’étape), musique originale, mise en page des étapes retouchée ; la vidéo passe à 47 s. Seuls la vidéo, son affiche, ses sous-titres, la légende et les crédits changent (`e579f4c`). La suite complète repasse **915 tests** (838 Node et 77 Worker), TypeScript et le build de production passent. La release compte **400 fichiers vérifiés** ; les **22 fichiers PHP restent identiques à l’octet près**, contrôle exigé avant l’envoi et sur le serveur. Sauvegarde cohérente des 15 tables, aucune écriture en base, puis **34 GET HTTPS** sans échec. Chrome lit la nouvelle vidéo (47,4 s) sur reparapid.fr, sans erreur console.
