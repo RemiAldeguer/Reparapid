@@ -12,6 +12,8 @@ Le manifeste des services génère **200 pages indexables au total** et un index
 
 La version OVH `4ef83cf` a été publiée et contrôlée le 6 décembre 2026, notamment dans Chrome avec et sans JavaScript. [Vérifications](TESTS.md)
 
+Le 8 décembre 2026, la section « Comment ça marche ? » de l’accueil reçoit une vidéo de 44 s en motion design (`public/reparapid-comment-ca-marche.mp4`, affiche `.webp`, sous-titres `.vtt`, crédits dans `THIRD_PARTY_NOTICES.md`). Elle est servie par le site, chargée au clic, sans lecteur tiers. Les pages publiques autorisent `media-src 'self'` ; Node et PHP répondent aux plages d’octets uniques de la vidéo (206/416), exigées par Safari. Publication OVH du code `bdf64ef` : 400 fichiers, seuls `Http.php` et `PublicAssets.php` changent parmi les 22 PHP, sauvegarde cohérente des 15 tables, aucune écriture en base. Les sources de la vidéo (scènes HTML/SVG, voix, rendu) sont hors dépôt, dans `video/`.
+
 ## Illustrations des téléphones — publiées le 5 décembre
 
 L’accueil conserve ses cinq familles de téléphones et le choix « Autre téléphone ». L’illustration du récapitulatif change dès que le client sélectionne son modèle exact. Les 45 références ont un dessin lié à leur boîtier, leur module photo, leur écran et une finition représentative. Les variantes pliantes ont une géométrie dédiée. Le choix libre a son propre pictogramme neutre. La vitrine, le formulaire, le suivi, l’atelier et les guides utilisent le composant partagé `PhoneArt`.

@@ -6,6 +6,10 @@ Validation initiale de l’import le **12 octobre 2026**, avec Node **24.19.0** 
 
 Documentation mise à jour le **6 décembre 2026**. Les résultats ci-dessous restent rattachés à leur date de vérification. Pour la reprise détaillée, lire [CONTEXTE_PROJET.md](CONTEXTE_PROJET.md).
 
+## Vidéo de l’accueil, 8 décembre 2026
+
+La suite complète passe **915 tests** (838 Node et 77 Worker), dont les nouveaux contrôles des plages d’octets et de `media-src`. 19 vérifications PHP 8.4 couvrent les réponses 200/206/416, le type des sous-titres et la CSP. TypeScript et le build de production passent. Chrome lit la vidéo en local puis sur reparapid.fr (réponses 206, aucune erreur console) ; l’affiche et la page restent sans débordement à 375 px. La release `bdf64ef` compte **400 fichiers vérifiés**, précédée d’une sauvegarde cohérente des 15 tables ; les **34 GET HTTPS** vérifient pages, bundles, vidéo, affiche, sous-titres et une plage `0-1023`.
+
 ## Envoi postal et GEO, 6 décembre 2026
 
 La suite complète passe **913 tests** (836 Node et 77 Worker). Après le dernier ajustement de l’accroche mobile, les 50 tests ciblés, TypeScript et le build de production repassent. Le test du paquet OVH vérifie la nouvelle page, son type de contenu, ses redirections canoniques et les compteurs marketing.
