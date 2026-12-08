@@ -48,6 +48,6 @@ Tutorial prose is original French editorial content with links to the relevant m
 
 `public/reparapid-comment-ca-marche.mp4` (avec son affiche `.webp` et ses sous-titres `.vtt`) est une animation originale réalisée pour RépaRapid. Elle intègre :
 
-- la musique « Inspiring Ambient Motivation » de Soundrider/Dope, sous licence Creative Commons Attribution 3.0 (https://www.jamendo.com/track/1670558, https://creativecommons.org/licenses/by/3.0/). Le morceau est raccourci, enchaîné en fondu et mixé sous la voix. Le crédit figure sous la vidéo et sur son dernier plan ;
+- une musique originale, synthétisée pour cette vidéo (aucun échantillon ni morceau tiers) ;
 - une voix de synthèse générée localement avec Supertonic 3 (Supertone), modèle sous licence OpenRAIL-M ;
 - la police Oxanium (SIL Open Font License 1.1, voir `public/fonts/oxanium-OFL.txt`) et Inter (SIL Open Font License 1.1).
