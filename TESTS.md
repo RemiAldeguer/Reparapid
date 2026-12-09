@@ -6,6 +6,10 @@ Validation initiale de l’import le **12 octobre 2026**, avec Node **24.19.0** 
 
 Documentation mise à jour le **6 décembre 2026**. Les résultats ci-dessous restent rattachés à leur date de vérification. Pour la reprise détaillée, lire [CONTEXTE_PROJET.md](CONTEXTE_PROJET.md).
 
+## Fiche Google, code postal et relances, 9 décembre 2026
+
+Les données structurées désignent désormais la fiche Google de RépaRapid (cid `1748739119809606083`) et non plus celle de Maxxi Games, devenue organisation parente : un homonyme sans lien, « Réparapid' » (électroménager, Maine-et-Loire), apparaissait pour la recherche « reparapid ». Le formulaire demande adresse, code postal et ville séparément ; un code postal d’Île-de-France recommande le dépôt en boutique, y compris dans l’espace client. Relance par e-mail entre 3 et 7 jours puis entre 7 et 11 jours tant que l’appareil n’est pas reçu, annulée à l’envoi s’il est arrivé ; passage au plus une fois par heure après une réponse HTTP (aucun CRON OVH). Publication de `dda61d9` : **921 tests** (844 Node et 77 Worker), **27/27 suites PHP/OVH** sur MySQL local jetable, TypeScript et build. **402 fichiers vérifiés**, **3 fichiers PHP modifiés** (Application, Notifications, NotificationEmail ; contrôle syntaxique PHP 8.4 sur le serveur), 19 identiques, sauvegarde cohérente des 15 tables, **36 GET HTTPS** sans échec. Premier passage constaté en production : une relance programmée et envoyée.
+
 ## Page Maxxi Games refaite et ajoutée au menu, 9 décembre 2026
 
 `/maxxi-games/` reprend l’en-tête et le pied de page du site (menu Tutoriels, Maxxi Games, Contact, Mon compte), avec une mise en page dédiée : devanture, bande d’accès, avis Google du magasin, atelier. « Maxxi Games » rejoint le menu de toutes les pages. Publication de `0f836a4` : **917 tests** (840 Node et 77 Worker), TypeScript et build. **401 fichiers vérifiés**, les **22 fichiers PHP identiques à l’octet près**, sauvegarde cohérente des 15 tables, aucune écriture en base, **35 GET HTTPS** sans échec. Chrome affiche la page et le menu sur reparapid.fr sans erreur console.
