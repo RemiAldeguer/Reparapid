@@ -50,10 +50,35 @@ final class Application
         if($wid==='root'&&!array_key_exists('publicIntake',$store['settings']))$store['settings']['publicIntake']=Intakes::publicSettings($store);
         return $store;
     }
+    private const DEVICE_REMINDER_PASS_MS=3600000;
+    /**
+     * Queues the device reminders that became due, at most once an hour: after
+     * a response (OVH runs no CRON task yet) or from process-notifications.php.
+     */
+    public function scheduleDeviceReminders():int
+    {
+        if($this->migrationReadOnly())return 0;
+        $configuration=notificationConfiguration($this->config['notificationEnv']??[],null);
+        if(!($configuration['configured']??false))return 0;
+        $now=$this->now();
+        if($this->config['production']??true){
+            // Cheap local guard so that most requests skip the database entirely.
+            $marker=sys_get_temp_dir().'/reparapid-device-reminders-'.substr(hash('sha256',__DIR__),0,16);
+            $seen=@filemtime($marker);
+            if($seen!==false&&$seen>time()-intdiv(self::DEVICE_REMINDER_PASS_MS,1000))return 0;
+            @touch($marker);
+        }
+        if($this->db->limit('root','device-reminders',1,self::DEVICE_REMINDER_PASS_MS,$now)!==0)return 0;
+        $rows=deviceReminderNotifications($this->mailView($this->store('root'),'root'),['origin'=>$configuration['portalOrigin'],'now'=>$now]);
+        $count=$this->mail('root')->enqueueReminders($rows);
+        if($count>0)$this->pendingWorkshops['root']=true;
+        return $count;
+    }
     /** Called after the response, preferably after fastcgi_finish_request(). */
     public function flushNotifications(int $limit=5):array
     {
         $results=[];
+        try{$this->scheduleDeviceReminders();}catch(\Throwable $error){error_log('Réparapid : relances différées ('.get_class($error).').');}
         if($this->migrationReadOnly()){$this->pendingWorkshops=[];return $results;}
         foreach(array_keys($this->pendingWorkshops) as $wid){
             if($this->migrationReadOnly())break;
@@ -67,6 +92,7 @@ final class Application
         $results=[];
         if($limit<1||$limit>20)throw new \InvalidArgumentException('Limite d’envoi invalide.');
         if($this->migrationReadOnly())return $results;
+        $this->scheduleDeviceReminders();
         $rows=$this->db->query("SELECT workshop_id,MIN(next_attempt_at) AS due FROM rp_repair_notifications WHERE status='pending' AND next_attempt_at<=? GROUP BY workshop_id ORDER BY due,workshop_id LIMIT ?",[$this->now(),$limit])->fetchAll();
         $remaining=$limit;$workshops=count($rows);
         foreach($rows as $row){

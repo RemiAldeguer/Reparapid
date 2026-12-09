@@ -51,5 +51,22 @@ $tests['scheduled processing consumes a global five-message budget then its last
     expect($pending()===0,'File non vide avant la recette cron');$reset('root',6);$before=count($calls);$app->processNotifications(5);expect(count($calls)-$before===5,'Le cron doit traiter exactement 5 messages racine ; résultat '.(count($calls)-$before));expect($pending()===1,'Budget cron racine dépassé ou sous-utilisé');$before=count($calls);$app->processNotifications(5);expect(count($calls)-$before===1&&$pending()===0,'Le second passage doit traiter le dernier message');
     $reset('root',4);$reset('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',2);$before=count($calls);$app->processNotifications(5);expect(count($calls)-$before===5&&$pending()===1,'Le budget de cinq doit être global entre ateliers');$before=count($calls);$app->processNotifications(5);expect(count($calls)-$before===1&&$pending()===0,'Le dernier message multiatelier manque');
 };
+$tests['device reminders are queued once an hour at most, once per request, and sent while the device is awaited']=function()use($db,$config,$clock,$transport,&$now,&$calls){
+    $app=new Application($db,['production'=>false]+$config,$clock,$transport);
+    $row=$db->query('SELECT revision,data FROM rp_workshop WHERE workshop_id=?',['root'])->fetch();$store=json_decode($row['data'],true,512,JSON_THROW_ON_ERROR);
+    $consoles=array_column($store['consoles'],null,'id');$template=null;
+    foreach($store['repairs'] as $repair)if(!empty($consoles[$repair['consoleId']]['clientId'])){$template=$repair;break;}
+    expect($template!==null,'Aucun dossier client à dupliquer');
+    $repair=['id'=>'reminder-recette','code'=>'REP-RAPPEL','stage'=>'attente-envoi','createdAt'=>gmdate('Y-m-d\TH:i:s.000\Z',intdiv($now-302400000,1000))]+$template;
+    $store['repairs'][]=$repair;$db->saveWorkshop('root',(int)$row['revision'],$store);
+    $db->query('DELETE FROM rp_limits WHERE workshop_id=?',['root']);
+    $queued=$app->scheduleDeviceReminders();expect($queued>=1,'Relance non programmée : '.$queued);
+    expect($app->scheduleDeviceReminders()===0,'Un second passage dans l’heure ne doit rien faire');
+    $now+=3600001;expect($app->scheduleDeviceReminders()===0,'Une relance déjà programmée ne doit pas être dupliquée');
+    $before=count($calls);$app->processNotifications(20);$sent=array_slice($calls,$before);
+    $reminders=array_filter($sent,fn($call)=>str_contains($call['body']['subject'],'(rappel)')&&str_contains($call['body']['text'],'REP-RAPPEL'));
+    expect(count($reminders)===1,'Une relance doit partir pour REP-RAPPEL ; '.count($reminders).' envoyée(s)');
+    foreach($reminders as $call)expect($call['body']['to']===['only-tests@example.invalid'],'Relance hors routage de test');
+};
 $passed=0;foreach($tests as $label=>$test){try{$test();++$passed;echo 'PASS '.$label."\n";}catch(\Throwable $e){fwrite(STDERR,'FAIL '.$label.': '.$e->getMessage()."\n");exit(1);}}
 echo 'Lifecycle '.$passed.' composed HTTP scenarios passed; no real network delivery'."\n";

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {notificationConfiguration} from '../../server/notification-delivery.mjs';
-import {NOTIFICATION_EVENTS, normalizeNotificationPreferences, validateNotificationPreferences, repairNotifications, renderRepairNotification} from '../../server/repair-notifications.mjs';
+import {NOTIFICATION_EVENTS, normalizeNotificationPreferences, validateNotificationPreferences, repairNotifications, renderRepairNotification, deviceReminderNotifications} from '../../server/repair-notifications.mjs';
 import {notificationPreview} from '../../server/notification-preview.mjs';
 
 const root=fileURLToPath(new URL('../../',import.meta.url));
@@ -70,4 +70,23 @@ test('PHP legacy and V2 messages apply root branding without renaming tenants or
   const result=php({op:'render',payload});assert.equal(result.ok,true);assert.ok(result.result.subject.startsWith(expected+' · '));assert.ok(result.result.text.includes('L’équipe de '+expected));assert.ok(result.result.html.includes(expected));
   const js=renderRepairNotification(payload);assert.equal(result.result.subject,js.subject);assert.equal(result.result.text,js.text);
  }
+});
+
+test('PHP device reminders match Node: same rows at 3 and 7 days, same rendered e-mail',()=>{
+  const day=86400000,now=Date.parse('2026-12-20T12:00:00.000Z'),ago=days=>new Date(now-days*day).toISOString();
+  const repair=(id,createdAt,extra={})=>({id,code:'REP-'+id,consoleId:'k1',stage:'attente-envoi',createdAt,...extra});
+  const store={settings:{workshop:'La Clinique Rétro'},clients:[{id:'c1',name:'Camille Exemple',email:'camille@example.invalid'}],
+    consoles:[{id:'k1',clientId:'c1',brand:'Sony',model:'PlayStation 5',code:'CON-1'}],
+    repairs:[repair('a',ago(1)),repair('b',ago(3)),repair('c',ago(8)),repair('d',ago(12)),repair('e',ago(4),{stage:'reception'}),repair('f',ago(4),{onlineOrder:{id:'o'}}),repair('g','2026-12-17T12:00:00+01:00')]};
+  const options={origin:'https://reparapid.example.invalid',now};
+  const rows=deviceReminderNotifications(store,options);
+  assert.deepEqual(rows.map(row=>row.id),['device-reminder:1:b:client','device-reminder:2:c:client','device-reminder:1:g:client']);
+  parity('reminders',{store,options},rows);
+  for(const row of rows){
+    const payload=JSON.parse(row.payload),expected=renderRepairNotification(payload),actual=php({op:'render',payload});
+    assert.equal(actual.ok,true,actual.error);assert.equal(actual.result.subject,expected.subject);assert.equal(actual.result.text,expected.text);
+    // The two servers indent the HTML differently; its content must match.
+    const flat=html=>html.replace(/>\s+</g,'><').replace(/\s+/g,' ');assert.equal(flat(actual.result.html),flat(expected.html));
+  }
+  assert.ok(NOTIFICATION_EVENTS.some(event=>event.key==='device-reminder'));
 });

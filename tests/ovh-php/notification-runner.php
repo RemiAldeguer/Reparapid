@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 require __DIR__.'/../../ovh/php/src/Notifications.php';
-use function Reparapid\Ovh\{notificationConfiguration, normalizeNotificationPreferences, validateNotificationPreferences, repairNotifications, renderRepairNotification, notificationPreview};
+use function Reparapid\Ovh\{notificationConfiguration, normalizeNotificationPreferences, validateNotificationPreferences, repairNotifications, renderRepairNotification, notificationPreview, deviceReminderNotifications};
 $raw=stream_get_contents(STDIN);
 $input=json_decode($raw,true,512,JSON_THROW_ON_ERROR);
 try {
@@ -12,6 +12,7 @@ try {
         'events'=>repairNotifications($input['before'],$input['after'],$input['options']),
         'render'=>renderRepairNotification($input['payload']),
         'preview'=>notificationPreview($input['query']),
+        'reminders'=>deviceReminderNotifications($input['store'],$input['options']),
         default=>throw new RuntimeException('Unknown test operation'),
     };
     echo json_encode(['ok'=>true,'result'=>$result],JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);

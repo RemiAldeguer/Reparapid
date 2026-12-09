@@ -17,7 +17,7 @@ const fakeKey = 're_SYNTHETIC_LIFECYCLE_TEST_NOT_A_CREDENTIAL';
 const password = 'Synthetic lifecycle test phrase 2026!';
 const eventKeys = ['created', 'attente-envoi', 'reception', 'diagnostic', 'attente-pieces', 'reparation', 'tests',
   'terminee', 'irreparable', 'abandonnee', 'proposal-published', 'proposal-decided', 'return-transfer-declared',
-  'return-payment-confirmed', 'return-dispatched', 'buyback-completed', 'delivery-chosen', 'delivery-completed', 'withdrawal-requested'];
+  'return-payment-confirmed', 'return-dispatched', 'buyback-completed', 'delivery-chosen', 'delivery-completed', 'withdrawal-requested', 'device-reminder'];
 const customer = {name: 'Client fictif', email: 'intake@example.invalid', phone: '0600000000', address: '1 rue Fictive, 75000 Paris'};
 const intake = () => ({requestId: crypto.randomUUID(), modelId: 'ps5', customModel: '',
   selectedFaults: [faultSuggestions('ps5')[0]], description: 'PRIVATE_SYMPTOMS', serial: 'PRIVATE_SERIAL', accessories: ''});

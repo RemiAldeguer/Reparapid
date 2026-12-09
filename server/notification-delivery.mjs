@@ -124,7 +124,9 @@ function ownsNotification(store, row, payload) {
   const repair = store?.repairs?.find(item => item.id === row.repair_id);
   const {audience} = notificationMetadata(payload);
   const recipient = audience === 'shop' ? store?.settings?.publicIntake?.email : client?.email;
-  return client && address(recipient) === row.recipient && console?.clientId === row.client_id && repair?.consoleId === row.console_id;
+  // A reminder is pointless once the device has arrived or the request moved on.
+  const stillAwaited = notificationMetadata(payload).eventType !== 'device-reminder' || repair?.stage === 'attente-envoi';
+  return client && address(recipient) === row.recipient && console?.clientId === row.client_id && repair?.consoleId === row.console_id && stillAwaited;
 }
 
 async function cancelDisabled(repo, counts) {

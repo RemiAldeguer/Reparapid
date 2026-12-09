@@ -14,7 +14,7 @@ export const handoffLines = Object.freeze([
   'Une question ? 01 58 46 82 51 · contact@reparapid.fr',
 ]);
 export const showsHandoff = ({audience, eventType, newStage, root}) => root && audience === 'client'
-  && ['created', 'attente-envoi'].includes(eventType) && newStage === stages[0];
+  && ['created', 'attente-envoi', 'device-reminder'].includes(eventType) && newStage === stages[0];
 
 function handoff(message, root) {
   if (!showsHandoff({...message, root})) return '';
@@ -68,6 +68,7 @@ function nextAction({audience, eventType, newStage, proposalKind, decision,deliv
     case 'return-payment-confirmed': return shop ? 'Le règlement est confirmé. Préparez le colis de retour.' : 'Le virement est confirmé. Le magasin peut préparer le retour de votre console.';
     case 'return-dispatched': return shop ? 'Retrouvez les informations d’expédition dans le dossier.' : 'Consultez les informations d’expédition et le suivi, s’il est renseigné, dans votre dossier.';
     case 'buyback-completed': return shop ? 'Le rachat convenu est finalisé. Son suivi reste accessible dans le dossier.' : 'Le rachat convenu est finalisé. Conservez les informations de votre dossier.';
+    case 'device-reminder': return shop ? 'Le client a reçu un rappel. Confirmez la réception dans le dossier dès que l’appareil arrive.' : root ? 'Déposez votre appareil en boutique ou envoyez-le par colis : les deux options sont détaillées ci-dessus. Vous avez changé d’avis ? Répondez simplement à cet e-mail.' : 'Imprimez la fiche d’envoi depuis votre espace et préparez votre colis.';
     case 'withdrawal-requested': return shop ? 'Consultez la déclaration enregistrée et contactez le client pour organiser les suites.' : 'Votre déclaration est enregistrée. Retrouvez votre accusé de réception et contactez le magasin pour la suite.';
     default: return shop ? 'Consultez le dossier pour organiser la suite avec le client.' : 'Consultez votre dossier pour connaître les options proposées par l’atelier.';
   }

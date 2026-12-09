@@ -67,6 +67,7 @@ export const NOTIFICATION_EVENTS = Object.freeze([
   {key: 'delivery-chosen', label: 'Choix de récupération enregistré'},
   {key: 'delivery-completed', label: 'Console remise ou expédiée'},
   {key: 'withdrawal-requested', label: 'Rétractation enregistrée'},
+  {key: 'device-reminder', label: 'Appareil attendu à l’atelier (rappel)'},
 ].map(Object.freeze));
 const eventLabels = Object.fromEntries(NOTIFICATION_EVENTS.map(({key, label}) => [key, label]));
 const audiences = ['client', 'shop'];
@@ -206,6 +207,39 @@ export function repairNotifications(before, after, { origin, workshopId, now = D
   return notifications;
 }
 
+// Reminders for requests whose device has not reached the workshop. Only the
+// public RépaRapid workshop sends them; each one has a fixed id, so a reminder
+// is queued once whatever the number of passes.
+export const DEVICE_REMINDER_DAY_MS = 24 * 60 * 60 * 1000;
+export const DEVICE_REMINDERS = Object.freeze([
+  Object.freeze({number: 1, afterDays: 3, untilDays: 7}),
+  Object.freeze({number: 2, afterDays: 7, untilDays: 11}),
+]);
+
+export function deviceReminderNotifications(store, {origin, now = Date.now()}) {
+  if (!Number.isSafeInteger(now) || now < 0) throw new Error('Date de notification invalide.');
+  const clientPortalUrl = portalURL(origin);
+  const consoles = new Map((store.consoles || []).map(item => [item.id, item]));
+  const clients = new Map((store.clients || []).map(item => [item.id, item]));
+  const rows = [];
+  for (const repair of store.repairs || []) {
+    if (repair.stage !== 'attente-envoi' || repair.onlineOrder) continue;
+    const created = Date.parse(repair.createdAt || '');
+    if (!Number.isFinite(created) || created > now) continue;
+    const age = now - created;
+    const reminder = DEVICE_REMINDERS.find(item => age >= item.afterDays * DEVICE_REMINDER_DAY_MS && age < item.untilDays * DEVICE_REMINDER_DAY_MS);
+    const console = consoles.get(repair.consoleId), client = console?.clientId && clients.get(console.clientId);
+    const recipient = client && notificationRecipient(client.email);
+    if (!reminder || !recipient) continue;
+    const payload = {version: 2, audience: 'client', eventType: 'device-reminder', clientName: client.name,
+      workshopName: notificationWorkshopName(store.settings?.workshop, undefined), consoleName: `${console.brand} ${console.model}`.trim(),
+      consoleCode: console.code, repairCode: repair.code, oldStage: '', newStage: REPAIR_STAGE_LABELS['attente-envoi'], portalUrl: clientPortalUrl};
+    rows.push({id: `device-reminder:${reminder.number}:${repair.id}:client`, client_id: client.id, console_id: console.id, repair_id: repair.id,
+      recipient, payload: JSON.stringify(payload), created_at: now, next_attempt_at: now});
+  }
+  return rows;
+}
+
 const line = value => String(value ?? '').replace(/[\u0000-\u001f\u007f]+/g, ' ').trim();
 
 // Rebrand only the imported root default; tenant and custom names remain theirs.
@@ -249,6 +283,7 @@ function renderLifecycleNotification(payload) {
     'buyback-completed': 'Le magasin a finalisé le rachat pour pièces accepté.',
     'delivery-chosen': payload.deliveryMethod==='pickup'?'Le client a choisi le retrait de sa console en magasin.':'Le client a choisi l’envoi inclus de sa console réparée. Le magasin peut préparer le colis ; l’adresse confirmée reste dans le dossier privé.',
     'delivery-completed':payload.deliveryMethod==='pickup'?'Le magasin confirme avoir remis la console au client.':'Le magasin confirme l’expédition incluse de la console réparée.',
+    'device-reminder': 'L’atelier n’a pas encore reçu l’appareil de cette demande de réparation. Il peut être déposé en boutique ou envoyé par colis avec sa fiche d’envoi.',
     'withdrawal-requested': 'Le client a notifié sa rétractation du contrat de réparation. La déclaration et son accusé sont enregistrés dans le dossier. Contactez le magasin pour organiser les suites et tout remboursement légalement dû.',
   };
   const description = descriptions[eventType];

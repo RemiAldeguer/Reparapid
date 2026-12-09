@@ -27,7 +27,7 @@ function notificationHandoffLines(): array {
     ];
 }
 function notificationShowsHandoff(array $message,bool $root): bool {
-    return $root&&($message['audience']??null)==='client'&&in_array($message['eventType']??'',['created','attente-envoi'],true)&&($message['newStage']??null)==='En attente d’envoi';
+    return $root&&($message['audience']??null)==='client'&&in_array($message['eventType']??'',['created','attente-envoi','device-reminder'],true)&&($message['newStage']??null)==='En attente d’envoi';
 }
 function notificationHandoff(array $message,bool $root): string {
     if(!notificationShowsHandoff($message,$root))return '';
@@ -57,6 +57,7 @@ function notificationNextAction(array $message): string {
         'return-payment-confirmed'=>$shop?'Le règlement est confirmé. Préparez le colis de retour.':'Le virement est confirmé. Le magasin peut préparer le retour de votre console.',
         'return-dispatched'=>$shop?'Retrouvez les informations d’expédition dans le dossier.':'Consultez les informations d’expédition et le suivi, s’il est renseigné, dans votre dossier.',
         'buyback-completed'=>$shop?'Le rachat convenu est finalisé. Son suivi reste accessible dans le dossier.':'Le rachat convenu est finalisé. Conservez les informations de votre dossier.',
+        'device-reminder'=>$shop?'Le client a reçu un rappel. Confirmez la réception dans le dossier dès que l’appareil arrive.':(($message['url']['root']??false)?'Déposez votre appareil en boutique ou envoyez-le par colis : les deux options sont détaillées ci-dessus. Vous avez changé d’avis ? Répondez simplement à cet e-mail.':'Imprimez la fiche d’envoi depuis votre espace et préparez votre colis.'),
         'withdrawal-requested'=>$shop?'Consultez la déclaration enregistrée et contactez le client pour organiser les suites.':'Votre déclaration est enregistrée. Retrouvez votre accusé de réception et contactez le magasin pour la suite.',
         default=>$shop?'Consultez le dossier pour organiser la suite avec le client.':'Consultez votre dossier pour connaître les options proposées par l’atelier.',
     };

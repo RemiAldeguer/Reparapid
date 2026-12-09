@@ -21,7 +21,7 @@ function notificationEvents(): array {
     foreach(['proposal-published'=>'Diagnostic et proposition publiés','proposal-decided'=>'Choix du client enregistré',
         'return-transfer-declared'=>'Virement de retour déclaré','return-payment-confirmed'=>'Virement de retour reçu',
         'return-dispatched'=>'Retour expédié','buyback-completed'=>'Rachat finalisé','delivery-chosen'=>'Choix de récupération enregistré',
-        'delivery-completed'=>'Console remise ou expédiée','withdrawal-requested'=>'Rétractation enregistrée'] as $key=>$label)$events[]=['key'=>$key,'label'=>$label];
+        'delivery-completed'=>'Console remise ou expédiée','withdrawal-requested'=>'Rétractation enregistrée','device-reminder'=>'Appareil attendu à l’atelier (rappel)'] as $key=>$label)$events[]=['key'=>$key,'label'=>$label];
     return $events;
 }
 function notificationEventLabel(string $key): string {foreach(notificationEvents() as $event)if($event['key']===$key)return $event['label'];return '';}
@@ -176,6 +176,28 @@ function repairNotifications(array $before,array $after,array $options): array {
     }
     return $rows;
 }
+// Reminders for requests whose device has not reached the workshop (public
+// RépaRapid workshop only). Fixed ids: a reminder is queued once.
+const DEVICE_REMINDER_DAY_MS=86400000;
+const DEVICE_REMINDERS=[['number'=>1,'afterDays'=>3,'untilDays'=>7],['number'=>2,'afterDays'=>7,'untilDays'=>11]];
+function deviceReminderNotifications(array $store,array $options): array {
+    $now=$options['now']??(int)floor(microtime(true)*1000);
+    if(!is_int($now)||$now<0||$now>9007199254740991)throw new NotificationError(400,'Date de notification invalide.');
+    $clientUrl=notificationPortalURL($options['origin']);$rows=[];
+    $consoles=array_column($store['consoles']??[],null,'id');$clients=array_column($store['clients']??[],null,'id');
+    foreach($store['repairs']??[] as $repair){
+        if(($repair['stage']??null)!=='attente-envoi'||notificationTruthy($repair['onlineOrder']??null))continue;
+        $createdAt=is_string($repair['createdAt']??null)?strtotime($repair['createdAt']):false;
+        if($createdAt===false)continue;$created=$createdAt*1000;if($created>$now)continue;$age=$now-$created;
+        $reminder=null;foreach(DEVICE_REMINDERS as $item)if($age>=$item['afterDays']*DEVICE_REMINDER_DAY_MS&&$age<$item['untilDays']*DEVICE_REMINDER_DAY_MS){$reminder=$item;break;}
+        $console=$consoles[$repair['consoleId']??'']??null;$client=!empty($console['clientId'])?($clients[$console['clientId']]??null):null;
+        $recipient=$client?notificationRecipient($client['email']??null):'';
+        if($reminder===null||$recipient==='')continue;
+        $payload=['version'=>2,'audience'=>'client','eventType'=>'device-reminder','clientName'=>$client['name'],'workshopName'=>notificationWorkshopName($store['settings']['workshop']??'',true),'consoleName'=>trim(($console['brand']??'').' '.($console['model']??'')),'consoleCode'=>$console['code'],'repairCode'=>$repair['code'],'oldStage'=>'','newStage'=>REPAIR_STAGE_LABELS['attente-envoi'],'portalUrl'=>$clientUrl];
+        $rows[]=['id'=>'device-reminder:'.$reminder['number'].':'.$repair['id'].':client','client_id'=>$client['id'],'console_id'=>$console['id'],'repair_id'=>$repair['id'],'recipient'=>$recipient,'payload'=>json_encode($payload,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR),'created_at'=>$now,'next_attempt_at'=>$now];
+    }
+    return $rows;
+}
 function notificationLine(mixed $value): string {return notificationTrim(preg_replace('/[\x00-\x1f\x7f]+/u',' ',is_scalar($value)?(string)$value:''));}
 function notificationWorkshopName(mixed $name,bool $root): mixed {return $root&&notificationLine($name)==='La Clinique Rétro'?'RépaRapid · Maxxi Games':$name;}
 function notificationEsc(mixed $value): string {return htmlspecialchars(notificationLine($value),ENT_QUOTES|ENT_SUBSTITUTE|ENT_HTML5,'UTF-8');}
@@ -228,6 +250,7 @@ function notificationDescription(string $event,array $payload): string {
         'return-payment-confirmed'=>'Le magasin confirme avoir reçu le virement des frais de retour.','return-dispatched'=>'Le magasin a expédié le retour de la console.','buyback-completed'=>'Le magasin a finalisé le rachat pour pièces accepté.',
         'delivery-chosen'=>($payload['deliveryMethod']??null)==='pickup'?'Le client a choisi le retrait de sa console en magasin.':'Le client a choisi l’envoi inclus de sa console réparée. Le magasin peut préparer le colis ; l’adresse confirmée reste dans le dossier privé.',
         'delivery-completed'=>($payload['deliveryMethod']??null)==='pickup'?'Le magasin confirme avoir remis la console au client.':'Le magasin confirme l’expédition incluse de la console réparée.',
+        'device-reminder'=>'L’atelier n’a pas encore reçu l’appareil de cette demande de réparation. Il peut être déposé en boutique ou envoyé par colis avec sa fiche d’envoi.',
         'withdrawal-requested'=>'Le client a notifié sa rétractation du contrat de réparation. La déclaration et son accusé sont enregistrés dans le dossier. Contactez le magasin pour organiser les suites et tout remboursement légalement dû.',default=>'',
     };
     if($description==='')throw new NotificationError(400,'Message de notification invalide.');return $description;
@@ -318,6 +341,18 @@ final class NotificationService {
         }
         return $count;
     }
+    /** Queues reminder rows built by deviceReminderNotifications(); duplicates are ignored. */
+    public function enqueueReminders(array $rows): int {
+        if(!($this->config['configured']??false)||$this->workshopKey!=='root'||!$rows)return 0;
+        return $this->atomic(function()use($rows){
+            $state=$this->preferences(true);if(!$state['enabled'])return 0;
+            $count=0;$insert=$this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME)==='mysql'?'INSERT IGNORE':'INSERT OR IGNORE';
+            foreach($rows as $row){if(!$this->enabled($state,json_decode($row['payload'],true,512,JSON_THROW_ON_ERROR)))continue;
+                $count+=$this->query($insert.' INTO rp_repair_notifications (workshop_id,id,client_id,console_id,repair_id,recipient,payload,created_at,next_attempt_at,error) VALUES (?,?,?,?,?,?,?,?,?,?)',[$this->workshopKey,$row['id'],$row['client_id'],$row['console_id'],$row['repair_id'],$row['recipient'],$row['payload'],$row['created_at'],$row['next_attempt_at'],''])->rowCount();
+            }
+            return $count;
+        });
+    }
     private function cancelDisabled(): int {
         return $this->atomic(function(){
             $state=$this->preferences(true);$count=0;$cursor='';
@@ -354,7 +389,9 @@ final class NotificationService {
         $clients=array_column($store['clients']??[],null,'id');$consoles=array_column($store['consoles']??[],null,'id');$repairs=array_column($store['repairs']??[],null,'id');
         $client=$clients[$row['client_id']]??null;$console=$consoles[$row['console_id']]??null;$repair=$repairs[$row['repair_id']]??null;
         $audience=notificationMetadata($payload)['audience'];$recipient=$audience==='shop'?($store['settings']['publicIntake']['email']??null):($client['email']??null);
-        return $client!==null&&notificationRecipient($recipient)===$row['recipient']&&($console['clientId']??null)===$row['client_id']&&($repair['consoleId']??null)===$row['console_id'];
+        // A reminder is pointless once the device has arrived or the request moved on.
+        $stillAwaited=notificationMetadata($payload)['eventType']!=='device-reminder'||($repair['stage']??null)==='attente-envoi';
+        return $client!==null&&notificationRecipient($recipient)===$row['recipient']&&($console['clientId']??null)===$row['client_id']&&($repair['consoleId']??null)===$row['console_id']&&$stillAwaited;
     }
     private function authorizeAttempt(array $row,array $store,int $now): bool {
         return $this->atomic(function()use($row,$store,$now){
