@@ -1,4 +1,4 @@
-import {renderNotificationEmail} from './notification-email.mjs';
+import {renderNotificationEmail, handoffLines, showsHandoff} from './notification-email.mjs';
 
 // Keep this module free of Node-only APIs: the same event projection and
 // message renderer are used by the local server and the Cloudflare Worker.
@@ -228,7 +228,7 @@ function renderLifecycleNotification(payload) {
   const decision = {repair: 'La réparation proposée est acceptée.', return: 'Le retour de la console est demandé.', buyback: 'Le rachat pour pièces proposé est accepté.'};
   const descriptions = {
     created: payload.newStage === REPAIR_STAGE_LABELS['attente-envoi']
-      ? 'La demande de réparation est enregistrée. Imprimez la fiche et préparez le colis selon les consignes d’envoi du dossier.'
+      ? 'La demande de réparation est enregistrée. La console peut être déposée en boutique ou envoyée par colis avec sa fiche d’envoi.'
       : 'Le dossier de réparation est enregistré. Consultez son suivi pour connaître les prochaines étapes.',
     'attente-envoi': 'Imprimez la fiche et préparez le colis selon les consignes d’envoi du dossier.',
     reception: 'La console est bien arrivée à l’atelier.',
@@ -261,7 +261,9 @@ function renderLifecycleNotification(payload) {
   const text = [greeting, '', `${consoleName} (${consoleCode}) · Dossier ${repairCode}`,
     ...(audience === 'shop' ? [`Client : ${clientName}`] : []), eventLabel,
     ...(Object.hasOwn(REPAIR_STAGE_LABELS, eventType) ? [`Nouveau statut : ${eventLabel}`] : []), description,
-    ...(tracking ? [tracking] : []), '', `${action} : ${url.href}`, '', `L’équipe de ${workshopName}`].join('\n');
+    ...(tracking ? [tracking] : []),
+    ...(showsHandoff({audience, eventType, newStage: line(payload.newStage), root: !url.searchParams.has('atelier')}) ? ['', ...handoffLines] : []),
+    '', `${action} : ${url.href}`, '', `L’équipe de ${workshopName}`].join('\n');
   const html = renderNotificationEmail({subject, greeting, eventLabel, description, workshopName, consoleName,
     consoleCode, repairCode, clientName, audience, tracking, url, eventType, newStage: line(payload.newStage),
     proposalKind: payload.proposalKind, decision: payload.decision,deliveryMethod:payload.deliveryMethod});

@@ -10,6 +10,7 @@ import {ShippingProcessDiagram} from './shipping-process-diagram';
 import {RepairProposalClient, ProposalOutcomeJourney, proposalClientStatus, proposalNeedsFollowUp, type ProposalClientAction, type ProposalFeedback, type ProposalLegalConsent} from './repair-proposal-client';
 import {downloadProposalReceipt, type ProposalReceiptKind} from './legal-receipts';
 import {RepairDeliveryClient} from './repair-delivery-client';
+import {DeviceHandoff} from './device-handoff';
 import './repair-intake.css';
 import './client-portal.css';
 
@@ -24,7 +25,7 @@ const consoleName = (item: {brand: string; model: string}) => item.brand === 'Au
 const closedStages = new Set<Stage>(['terminee', 'irreparable', 'abandonnee']);
 const isOpenRepair = (repair: PortalRepair) => !closedStages.has(repair.stage) || proposalNeedsFollowUp(repair.proposal) || canArrangeRepairDelivery(repair)&&!repair.delivery?.completedAt;
 const stageDescriptions: Record<Stage, string> = {
-  'attente-envoi': 'Votre demande est enregistrée. Préparez votre colis ; l’atelier confirmera sa réception dans cet espace.',
+  'attente-envoi': 'Votre demande est enregistrée. Déposez votre console en boutique ou envoyez-la par colis ; l’atelier confirmera sa réception dans cet espace.',
   reception: 'L’atelier a réceptionné votre console. Elle va pouvoir être examinée.',
   diagnostic: 'L’atelier recherche l’origine de la panne et précise l’intervention nécessaire.',
   'attente-pieces': 'L’atelier attend les pièces nécessaires à l’intervention.',
@@ -35,7 +36,7 @@ const stageDescriptions: Record<Stage, string> = {
   abandonnee: 'Ce dossier est clôturé. Contactez l’atelier si vous avez une question.',
 };
 const expectedActions: Record<Stage, {title: string; text: string}> = {
-  'attente-envoi': {title: 'À vous de préparer l’envoi', text: 'Imprimez la fiche, découpez le talon à conserver, puis glissez la partie atelier dans le colis avec votre console.'},
+  'attente-envoi': {title: 'Déposez ou envoyez votre console', text: 'En boutique au Kremlin-Bicêtre, ou par colis avec la fiche d’envoi : les deux options sont détaillées en haut de votre espace.'},
   reception: {title: 'Votre console est à l’atelier', text: 'Vous n’avez rien à envoyer de plus pour le moment. Retrouvez ici la prochaine mise à jour du dossier.'},
   diagnostic: {title: 'Le diagnostic est en cours', text: 'L’atelier vous précisera la réparation et son montant. Vous pouvez le contacter si vous souhaitez ajouter une information.'},
   'attente-pieces': {title: 'La suite dépend des pièces', text: 'Le suivi sera mis à jour lorsque l’atelier pourra reprendre l’intervention.'},
@@ -426,13 +427,17 @@ export function ClientPortal() {
   if (!session) return <ClientLogin busy={busy} error={error} message={message} onLogin={event => void login(event)}/>;
   const tenant = !!new URLSearchParams(window.location.search).get('atelier');
   const newlyCreated = data?.repairs.find(repair => repair.id === requestedRepairId && repair.intakeSubmitted);
+  const awaitingDevice = !tenant && data ? data.repairs.filter(repair => repair.intakeSubmitted && repair.stage === 'attente-envoi') : [];
+  const handoffRepair = awaitingDevice.find(repair => repair.id === requestedRepairId) || awaitingDevice.find(repair => repair.id === selectedRepairId) || awaitingDevice[0];
+  const handoffItem = handoffRepair && data?.consoles.find(item => item.id === handoffRepair.consoleId);
   // Keep the legacy payload intact; only independent workshops use client-supplied parts.
   return <ProposalActionsContext.Provider value={{busyKey: proposalBusyKey || partBusyKey, refreshing, feedback: proposalFeedback, onAction: submitProposal, onDownload: downloadReceipt,onDelivery:submitDelivery}}><ShippingContext.Provider value={{onOpen: repairId => void openSheet(repairId), busy: sheetBusy}}><PartActionsContext.Provider value={tenant ? {busyKey: partBusyKey || proposalBusyKey, refreshing, feedback: partFeedback, onAvailable: (repairId, part) => void markAvailable(repairId, part)} : null}><div className={`client-portal${tenant ? '' : ' reparapid-portal'}`}>
     <a className="portal-skip-link" href="#portal-content" onClick={event => {event.preventDefault(); document.getElementById('portal-content')?.focus();}}>Aller à mon suivi</a>
     <header className="portal-header"><a href="#/espace-client" className="portal-brand">{tenant ? <><Logo/><span>{data?.workshop.name || 'Votre atelier'}<small>Espace client</small></span></> : <><img className="portal-rp-logo" src="./reparapid-logo-original.webp" width="300" height="300" alt=""/><span>RépaRapid<small>Mon espace client</small></span></>}</a><nav className="portal-header-nav" aria-label="Navigation de mon suivi">{!tenant && <a href="#/demande-reparation"><Icon name="plus" size={16}/>Nouvelle réparation</a>}{tenant && <button type="button" onClick={() => jumpTo('portal-requested-parts')}><Icon name="package" size={16}/>Pièces demandées</button>}<button type="button" onClick={() => jumpTo('portal-consoles')}><Icon name="gamepad" size={16}/>Mes réparations</button></nav><div className="portal-account"><span>Espace personnel</span><button className="btn secondary" onClick={() => void logout()} disabled={busy}><Icon name="logout" size={17}/>{busy ? 'Déconnexion…' : 'Se déconnecter'}</button></div></header>
     <main id="portal-content" tabIndex={-1} className="portal-content">
       <div className="portal-welcome"><div><span className="eyebrow">LE SUIVI DE VOS RÉPARATIONS</span><h1>Bonjour {data?.client.name || session.user.name}.</h1><p>Vos dossiers, les prochaines étapes et le suivi de vos consoles.</p></div><button className="btn primary" onClick={() => void refresh()} disabled={refreshing || !!partBusyKey || !!proposalBusyKey}><Icon name="restore" size={17}/>{refreshing ? 'Actualisation…' : 'Actualiser le suivi'}</button></div>
-      {newlyCreated && <section className="portal-intake-success" role="status"><span><Icon name="check" size={25}/></span><div><strong>Votre demande {newlyCreated.code} est enregistrée.</strong><p>{newlyCreated.stage === 'attente-envoi' ? 'Imprimez la fiche, gardez son talon et joignez la partie atelier au colis avec votre console.' : 'Retrouvez sa fiche et son avancement dans votre espace client.'}</p></div><button className="btn secondary" type="button" disabled={sheetBusy} onClick={() => void openSheet(newlyCreated.id)}><Icon name="print" size={16}/>Voir ma fiche d’envoi</button></section>}
+      {newlyCreated && <section className="portal-intake-success" role="status"><span><Icon name="check" size={25}/></span><div><strong>Votre demande {newlyCreated.code} est enregistrée.</strong><p>{newlyCreated.stage === 'attente-envoi' ? 'Il reste une étape : nous confier votre appareil, en boutique ou par colis. Les deux options sont juste en dessous.' : 'Retrouvez sa fiche et son avancement dans votre espace client.'}</p></div><button className="btn secondary" type="button" disabled={sheetBusy} onClick={() => void openSheet(newlyCreated.id)}><Icon name="print" size={16}/>Voir ma fiche d’envoi</button></section>}
+      {handoffRepair && <DeviceHandoff repairCode={handoffRepair.code} deviceLabel={handoffItem ? consoleName(handoffItem) : 'appareil'} onPrint={() => void openSheet(handoffRepair.id)} printBusy={sheetBusy}/>}
       {sheetError && !sheet && <p className="auth-error portal-error" role="alert">{sheetError}</p>}
       {error && <p className="auth-error portal-error" role="alert">{error}</p>}
       <AvailabilityFeedback/>

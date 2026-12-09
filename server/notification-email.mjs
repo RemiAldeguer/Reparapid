@@ -6,6 +6,25 @@ const red = '#a32720', ink = '#19191b', muted = '#65646a';
 const stages = ['En attente d’envoi', 'Réception', 'Diagnostic', 'En attente de pièces', 'Réparation en cours', 'Tests de validation', 'Terminée'];
 const stageIndexes = [0, 1, 2, 2, 3, 3, 4];
 
+// RépaRapid clients waiting to hand over their device get both options in the mail.
+export const handoffLines = Object.freeze([
+  'Deux façons de nous confier votre console :',
+  '1. Déposer en boutique : Maxxi Games, 30 bis avenue de Fontainebleau, 94270 Le Kremlin-Bicêtre (métro 7). Tous les jours, de 10 h à 20 h. Donnez votre numéro de dossier au comptoir : ni carton, ni frais d’envoi.',
+  '2. Envoyer par colis : un carton rigide, la console bien calée et la partie atelier de la fiche d’envoi. Expédiez en colis suivi avec le transporteur de votre choix (La Poste, Mondial Relay, Chronopost…) ; les frais d’envoi vers l’atelier sont à votre charge.',
+  'Une question ? 01 58 46 82 51 · contact@reparapid.fr',
+]);
+export const showsHandoff = ({audience, eventType, newStage, root}) => root && audience === 'client'
+  && ['created', 'attente-envoi'].includes(eventType) && newStage === stages[0];
+
+function handoff(message, root) {
+  if (!showsHandoff({...message, root})) return '';
+  const [, shopLine, postLine, help] = handoffLines;
+  const box = (label, body) => `<tr><td style="padding:0 0 10px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;background:#f5f4f1;border:1px solid #e7e4df;border-radius:8px"><tr><td style="padding:16px 18px;word-break:break-word"><p style="margin:0 0 6px;font-size:15px;font-weight:bold;color:${ink}">${e(label)}</p><p style="margin:0;font-size:13px;line-height:21px;color:#46454a">${e(body)}</p></td></tr></table></td></tr>`;
+  const split = value => {const at = value.indexOf(' : '); const body = value.slice(at + 3); return [value.slice(3, at), body.charAt(0).toUpperCase() + body.slice(1)];};
+  const [shopLabel, shopBody] = split(shopLine), postSplit = split(postLine);
+  return `<tr><td class="mail-pad" style="padding:0 32px 18px"><p style="margin:0 0 12px;font-size:11px;font-weight:bold;letter-spacing:1.3px;color:${red}">DEUX FAÇONS DE NOUS CONFIER VOTRE CONSOLE</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse">${box('1 · ' + shopLabel, shopBody)}${box('2 · ' + postSplit[0], postSplit[1])}</table><p style="margin:4px 0 0;font-size:12px;color:${muted}">${e(help)}</p></td></tr>`;
+}
+
 function progressIndex({eventType, newStage, proposalKind, decision}) {
   if (/^(return-|buyback-|withdrawal-|delivery-)/.test(eventType) || ['irreparable', 'abandonnee'].includes(eventType)
     || proposalKind === 'unrepairable' || (decision && decision !== 'repair')) return -1;
@@ -24,11 +43,12 @@ ${['Envoi', 'Reçue', 'Diagnostic', 'Atelier', 'Prête'].map((label, i) => {
 </tr></table></td></tr>`;
 }
 
-function nextAction({audience, eventType, newStage, proposalKind, decision,deliveryMethod}) {
+function nextAction({audience, eventType, newStage, proposalKind, decision,deliveryMethod,url}) {
+  const root = !url?.searchParams?.has('atelier');
   const shop = audience === 'shop';
   switch (eventType) {
     case 'created': return newStage === stages[0]
-      ? shop ? 'Une nouvelle demande est à suivre. Le client prépare son envoi ; confirmez la réception une fois la console arrivée.' : 'Téléchargez votre fiche, glissez la partie prévue dans le colis et conservez votre exemplaire.'
+      ? shop ? 'Une nouvelle demande est à suivre. Le client prépare son envoi ; confirmez la réception une fois la console arrivée.' : root ? 'Déposez votre console en boutique ou envoyez-la par colis : les deux options sont détaillées ci-dessus.' : 'Téléchargez votre fiche, glissez la partie prévue dans le colis et conservez votre exemplaire.'
       : shop ? 'Ouvrez le dossier pour préparer sa prise en charge.' : 'Consultez votre dossier pour retrouver les informations de prise en charge.';
     case 'attente-envoi': return shop ? 'Confirmez la réception dans le dossier lorsque le colis arrive à l’atelier.' : 'Imprimez la fiche d’envoi depuis votre espace et préparez votre colis.';
     case 'reception': return shop ? 'La console est réceptionnée. Vous pouvez préparer son diagnostic.' : 'Votre console est entre les mains de l’atelier. Le prochain point sera le diagnostic.';
@@ -77,7 +97,7 @@ export function renderNotificationEmail(message) {
 <tr><td class="mail-pad" style="padding:0 32px 26px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;background:#f5f4f1;border:1px solid #e7e4df;border-left:4px solid ${red};border-radius:8px"><tr><td style="padding:18px 20px;word-break:break-word">
 <p style="margin:0 0 5px;font-size:10px;font-weight:bold;letter-spacing:1.4px;color:${muted}">DOSSIER ${e(repairCode)}</p><p style="margin:0;font-size:20px;line-height:26px;font-weight:bold;color:${ink}">${e(consoleName)}</p><p style="margin:5px 0 0;font-size:12px;color:${muted}">Console ${e(consoleCode)}${shop ? `<br>Client : <strong style="color:${ink}">${e(clientName)}</strong>` : ''}</p>
 </td></tr></table></td></tr>
-${progress(index)}
+${handoff(message, root)}${progress(index)}
 <tr><td class="mail-pad" style="padding:0 32px 30px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;border-top:1px solid #e7e4df"><tr><td style="padding:22px 0 0"><p style="margin:0 0 8px;font-size:14px;font-weight:bold;color:${ink}">${shop ? 'La prochaine action à l’atelier' : 'Et maintenant ?'}</p><p style="margin:0 0 20px;font-size:14px;line-height:23px;color:#46454a">${e(next)}</p>
 ${tracking ? `<p style="margin:0 0 20px;padding:12px 14px;background:#f5f4f1;border:1px solid #e7e4df;border-radius:6px;font-size:13px;word-break:break-all">${e(tracking)}</p>` : ''}
 <table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:separate;border-spacing:0"><tr><td align="center" bgcolor="${red}" style="background:${red};border-radius:6px;mso-padding-alt:14px 22px"><a class="mail-action" href="${e(url.href)}" style="display:inline-block;padding:14px 22px;border:1px solid ${red};border-radius:6px;background:${red};color:#ffffff;font-size:14px;line-height:22px;font-weight:bold;text-decoration:none;mso-padding-alt:0">${e(action)}</a></td></tr></table>

@@ -276,7 +276,7 @@ test('A newly created repair notifies both audiences without requiring an earlie
   assert.equal(rows.length, 2);
   assert.ok(rows.every(row => JSON.parse(row.payload).eventType === 'created'));
   assert.match(renderRepairNotification(JSON.parse(rows[0].payload)).text, /demande.*enregistrée/i);
-  assert.match(renderRepairNotification(JSON.parse(rows[0].payload)).text, /imprimez.*fiche/i);
+  assert.match(renderRepairNotification(JSON.parse(rows[0].payload)).text, /déposée en boutique ou envoyée par colis avec sa fiche/i);
 });
 
 test('Proposal events include each accepted lifecycle action and do not duplicate decision stage moves', () => {
@@ -384,4 +384,25 @@ test('The notification store view resolves only the root shop missing its explic
     assert.equal(notificationStoreView(configured, {publicIntakeSettings}), configured);
     assert.equal(calls, 1);
   }
+});
+
+test('Root creation mails give the client both hand-over options, never the shop or another workshop', () => {
+  const common = {version: 2, clientName: 'Camille', workshopName: 'RépaRapid · Maxxi Games', consoleName: 'Sony PlayStation 5',
+    consoleCode: 'CON-EXEMPLE', repairCode: 'REP-EXEMPLE', oldStage: '', newStage: 'En attente d’envoi', eventType: 'created'};
+  const client = renderRepairNotification({...common, audience: 'client', portalUrl: 'https://reparapid.example.invalid/#/espace-client'});
+  for (const words of ['Deux façons de nous confier votre console', '1. Déposer en boutique : Maxxi Games, 30 bis avenue de Fontainebleau', 'Tous les jours, de 10 h à 20 h', '2. Envoyer par colis', 'colis suivi', 'frais d’envoi vers l’atelier sont à votre charge', '01 58 46 82 51'])
+    assert.ok(client.text.includes(words), words);
+  assert.match(client.html, /DEUX FAÇONS DE NOUS CONFIER VOTRE CONSOLE/);
+  assert.match(client.html, /1 · Déposer en boutique/);
+  assert.match(client.html, /2 · Envoyer par colis/);
+  assert.match(client.html, />Un carton rigide/);
+  assert.match(client.html, /ni carton, ni frais d’envoi\./);
+  assert.match(client.html, /les deux options sont détaillées ci-dessus/);
+  assert.match(client.text, /déposée en boutique ou envoyée par colis/);
+  const shop = renderRepairNotification({...common, audience: 'shop', portalUrl: 'https://reparapid.example.invalid/#/repairs/repair-a'});
+  assert.doesNotMatch(shop.text + shop.html, /Deux façons|DEUX FAÇONS/);
+  const tenant = renderRepairNotification({...common, audience: 'client', workshopName: 'Atelier fictif', portalUrl: 'https://reparapid.example.invalid/?atelier=11111111-2222-4333-8444-555555555555#/espace-client'});
+  assert.doesNotMatch(tenant.text + tenant.html, /Deux façons|DEUX FAÇONS|Maxxi Games/);
+  const later = renderRepairNotification({...common, audience: 'client', eventType: 'reception', oldStage: 'En attente d’envoi', newStage: 'Réception', portalUrl: 'https://reparapid.example.invalid/#/espace-client'});
+  assert.doesNotMatch(later.text, /Deux façons/);
 });

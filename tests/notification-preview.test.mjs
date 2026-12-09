@@ -67,7 +67,7 @@ test('Previews use the production HTML and text renderer with fictitious data', 
 
 test('Conditional email variants expose public request, workshop, quote, decision and tracking branches', () => {
   const cases = [
-    ['created', 'request', /Imprimez la fiche/],
+    ['created', 'request', /déposée en boutique ou envoyée par colis/],
     ['created', 'workshop', /Le dossier de réparation est enregistré/],
     ['proposal-published', 'repairable', /Le diagnostic et le devis sont disponibles/],
     ['proposal-published', 'unrepairable', /Le diagnostic indique que la console est irréparable/],

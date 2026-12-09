@@ -17,11 +17,30 @@ function notificationProgress(int $index): string {
     }
     return '<tr><td class="mail-pad" style="padding:0 32px 28px"><p style="margin:0 0 14px;font-size:11px;font-weight:bold;letter-spacing:1.3px;color:#65646a">LE PARCOURS DE VOTRE CONSOLE</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;table-layout:fixed;border-collapse:collapse"><tr>'.$cells.'</tr></table></td></tr>';
 }
+/** RépaRapid clients waiting to hand over their device get both options in the mail. */
+function notificationHandoffLines(): array {
+    return [
+        'Deux façons de nous confier votre console :',
+        '1. Déposer en boutique : Maxxi Games, 30 bis avenue de Fontainebleau, 94270 Le Kremlin-Bicêtre (métro 7). Tous les jours, de 10 h à 20 h. Donnez votre numéro de dossier au comptoir : ni carton, ni frais d’envoi.',
+        '2. Envoyer par colis : un carton rigide, la console bien calée et la partie atelier de la fiche d’envoi. Expédiez en colis suivi avec le transporteur de votre choix (La Poste, Mondial Relay, Chronopost…) ; les frais d’envoi vers l’atelier sont à votre charge.',
+        'Une question ? 01 58 46 82 51 · contact@reparapid.fr',
+    ];
+}
+function notificationShowsHandoff(array $message,bool $root): bool {
+    return $root&&($message['audience']??null)==='client'&&in_array($message['eventType']??'',['created','attente-envoi'],true)&&($message['newStage']??null)==='En attente d’envoi';
+}
+function notificationHandoff(array $message,bool $root): string {
+    if(!notificationShowsHandoff($message,$root))return '';
+    [, $shopLine, $postLine, $help]=notificationHandoffLines();
+    $box=static fn(string $label,string $body):string=>'<tr><td style="padding:0 0 10px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;background:#f5f4f1;border:1px solid #e7e4df;border-radius:8px"><tr><td style="padding:16px 18px;word-break:break-word"><p style="margin:0 0 6px;font-size:15px;font-weight:bold;color:#19191b">'.notificationEsc($label).'</p><p style="margin:0;font-size:13px;line-height:21px;color:#46454a">'.notificationEsc($body).'</p></td></tr></table></td></tr>';
+    $shopParts=explode(' : ',substr($shopLine,3),2);$postParts=explode(' : ',substr($postLine,3),2);$shopParts[1]=ucfirst($shopParts[1]);$postParts[1]=ucfirst($postParts[1]);
+    return '<tr><td class="mail-pad" style="padding:0 32px 18px"><p style="margin:0 0 12px;font-size:11px;font-weight:bold;letter-spacing:1.3px;color:#a32720">DEUX FAÇONS DE NOUS CONFIER VOTRE CONSOLE</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse">'.$box('1 · '.$shopParts[0],$shopParts[1]).$box('2 · '.$postParts[0],$postParts[1]).'</table><p style="margin:4px 0 0;font-size:12px;color:#65646a">'.notificationEsc($help).'</p></td></tr>';
+}
 function notificationNextAction(array $message): string {
     $shop=($message['audience']??null)==='shop';$event=$message['eventType']??'';$decision=$message['decision']??null;
     return match($event){
         'created'=>($message['newStage']??null)==='En attente d’envoi'
-            ?($shop?'Une nouvelle demande est à suivre. Le client prépare son envoi ; confirmez la réception une fois la console arrivée.':'Téléchargez votre fiche, glissez la partie prévue dans le colis et conservez votre exemplaire.')
+            ?($shop?'Une nouvelle demande est à suivre. Le client prépare son envoi ; confirmez la réception une fois la console arrivée.':(($message['url']['root']??false)?'Déposez votre console en boutique ou envoyez-la par colis : les deux options sont détaillées ci-dessus.':'Téléchargez votre fiche, glissez la partie prévue dans le colis et conservez votre exemplaire.'))
             :($shop?'Ouvrez le dossier pour préparer sa prise en charge.':'Consultez votre dossier pour retrouver les informations de prise en charge.'),
         'attente-envoi'=>$shop?'Confirmez la réception dans le dossier lorsque le colis arrive à l’atelier.':'Imprimez la fiche d’envoi depuis votre espace et préparez votre colis.',
         'reception'=>$shop?'La console est réceptionnée. Vous pouvez préparer son diagnostic.':'Votre console est entre les mains de l’atelier. Le prochain point sera le diagnostic.',
@@ -52,7 +71,7 @@ function notificationEmail(array $message): string {
     $brand=$root?'Répa<span style="color:#ed756e">Rapid</span>':$workshopName;
     $tagline=$root?'L’ATELIER DE MAXXI GAMES':'LE SUIVI DE VOTRE RÉPARATION';$audienceLabel=$shop?'CÔTÉ ATELIER':'VOTRE CONSOLE, ENTRE DE BONNES MAINS';
     $stepSize=$index<0?'18':'42';$stepLabel=$index<0?'La suite de votre dossier':'Étape '.($index+1).' sur 5 · Suivi de réparation';
-    $clientLine=$shop?'<br>Client : <strong style="color:#19191b">'.$clientName.'</strong>':'';$progress=notificationProgress($index);
+    $clientLine=$shop?'<br>Client : <strong style="color:#19191b">'.$clientName.'</strong>':'';$progress=notificationHandoff($message,(bool)$root).notificationProgress($index);
     $nextLabel=$shop?'La prochaine action à l’atelier':'Et maintenant ?';
     $trackingBlock=$tracking!==''?'<p style="margin:0 0 20px;padding:12px 14px;background:#f5f4f1;border:1px solid #e7e4df;border-radius:6px;font-size:13px;word-break:break-all">'.$tracking.'</p>':'';
     $accessNote=isset($message['accessNote'])?'<p style="margin:12px 0 0;font-size:12px;color:#65646a">'.notificationEsc($message['accessNote']).'</p>':'';

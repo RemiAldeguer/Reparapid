@@ -209,13 +209,14 @@ function renderRepairNotification(array $payload): array {
     if($audience==='shop')$lines[]='Client : '.$message['clientName'];$lines[]=$label;
     if(array_key_exists($event,REPAIR_STAGE_LABELS))$lines[]='Nouveau statut : '.$label;
     $lines[]=$description;if($tracking!=='')$lines[]=$tracking;
+    if(notificationShowsHandoff(['audience'=>$audience,'eventType'=>$event,'newStage'=>notificationLine($payload['newStage']??'')],$url['root']))array_push($lines,'',...notificationHandoffLines());
     array_push($lines,'',$action.' : '.$url['href'],'','L’équipe de '.$message['workshopName']);
     return ['subject'=>$subject,'text'=>implode("\n",$lines),'html'=>notificationEmail([...$message,...$payload,'workshopName'=>$message['workshopName'],'subject'=>$subject,'greeting'=>$greeting,'eventLabel'=>$label,'description'=>$description,'audience'=>$audience,'tracking'=>$tracking,'url'=>$url,'eventType'=>$event])];
 }
 function notificationDescription(string $event,array $payload): string {
     if(str_starts_with($event,'delivery-')&&!in_array($payload['deliveryMethod']??null,['pickup','shipping'],true))throw new NotificationError(400,'Message de récupération invalide.');
     $description=match($event){
-        'created'=>($payload['newStage']??null)===REPAIR_STAGE_LABELS['attente-envoi']?'La demande de réparation est enregistrée. Imprimez la fiche et préparez le colis selon les consignes d’envoi du dossier.':'Le dossier de réparation est enregistré. Consultez son suivi pour connaître les prochaines étapes.',
+        'created'=>($payload['newStage']??null)===REPAIR_STAGE_LABELS['attente-envoi']?'La demande de réparation est enregistrée. La console peut être déposée en boutique ou envoyée par colis avec sa fiche d’envoi.':'Le dossier de réparation est enregistré. Consultez son suivi pour connaître les prochaines étapes.',
         'attente-envoi'=>'Imprimez la fiche et préparez le colis selon les consignes d’envoi du dossier.',
         'reception'=>'La console est bien arrivée à l’atelier.','diagnostic'=>'L’atelier analyse la console avant de publier sa proposition.',
         'attente-pieces'=>'L’atelier attend les pièces nécessaires à la suite de la réparation.','reparation'=>'L’intervention sur la console est en cours.',
