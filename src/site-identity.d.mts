@@ -4,6 +4,8 @@ export const publishedWorkshopContact: Readonly<{
   shopName: string; address: string; postalCode: string; city: string;
   phone: string; email: string; addressConfirmed: boolean;
 }>;
+export const REPARAPID_GOOGLE_MAPS_URL: string;
+export const MAXXI_GAMES_GOOGLE_MAPS_URL: string;
 export const homePageMetadata: Readonly<{title: string; description: string; image: string; lastmod: string}>;
 export function publicWorkshopEntity(): {'@id': string; '@type': 'LocalBusiness'; [key: string]: unknown};
 export function publicWebsiteEntity(): {'@id': string; '@type': 'WebSite'; [key: string]: unknown};

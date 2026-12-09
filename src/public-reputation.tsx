@@ -1,4 +1,5 @@
 import type {ReactNode} from 'react';
+import {MAXXI_GAMES_GOOGLE_MAPS_URL, REPARAPID_GOOGLE_MAPS_URL} from './site-identity.mjs';
 import './public-reputation.css';
 
 export type ReputationSource = 'reparapid' | 'maxxi';
@@ -14,7 +15,7 @@ const profiles: Record<ReputationSource, Profile> = {
   reparapid: {
     eyebrow: 'AVIS GOOGLE · RÉPARAPID',
     title: 'Ils ont fait réparer chez nous.',
-    googleUrl: 'https://www.google.com/maps/search/?api=1&query=Reparapid%20Le%20Kremlin-Bicetre&query_place_id=ChIJIxKphttx5kcRw7EU2fbERBg',
+    googleUrl: REPARAPID_GOOGLE_MAPS_URL,
     score: '4,9',
     count: 93,
     scope: <>Ces avis portent sur <strong>RépaRapid</strong>, le service de réparation de Maxxi Games.</>,
@@ -30,7 +31,7 @@ const profiles: Record<ReputationSource, Profile> = {
   maxxi: {
     eyebrow: 'AVIS GOOGLE · MAXXI GAMES',
     title: 'La parole à nos clients.',
-    googleUrl: 'https://g.page/MaxxiGamesKB',
+    googleUrl: MAXXI_GAMES_GOOGLE_MAPS_URL,
     score: '4,6',
     count: 427,
     scope: <>Ces avis portent sur <strong>Maxxi Games</strong>, son activité de vente et de réparation.</>,

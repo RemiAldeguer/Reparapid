@@ -15,7 +15,7 @@ const render=source=>{
 };
 const {html,decoded,text}=render('maxxi');
 const home=render('reparapid');
-const reparapidGoogle='https://www.google.com/maps/search/?api=1&query=Reparapid%20Le%20Kremlin-Bicetre&query_place_id=ChIJIxKphttx5kcRw7EU2fbERBg';
+const reparapidGoogle='https://maps.google.com/?cid=1748739119809606083';
 const google='https://g.page/MaxxiGamesKB';
 const gamepedia='https://www.gamepedia.fr/magasins-de-jeux-video/94043-le-kremlin-bicetre/cjhccaffbcfhddjhbij.htm';
 const magasinTel='https://magasin.tel/f/maxxi-games-kb-jeux-videos-tcg-pokemon-one-piece-reparation-telephones-consoles-manettes-5589139/';

@@ -48,7 +48,11 @@ test('homepage metadata and entity graph describe the visible workshop with cano
   const graph = structuredData(html)['@graph'];
   const business = graph.find(item => item['@type'] === 'LocalBusiness');
   assert.equal(business['@id'], GUIDE_ORIGIN + '/#atelier');
-  assert.equal(business.name, 'RépaRapid · Maxxi Games');
+  assert.equal(business.name, 'RépaRapid');
+  assert.equal(business.hasMap, 'https://maps.google.com/?cid=1748739119809606083', 'the RépaRapid Google profile, not the homonym in Maine-et-Loire');
+  assert.ok(business.sameAs.includes(business.hasMap));
+  assert.equal(business.parentOrganization.name, 'Maxxi Games');
+  assert.equal(business.parentOrganization.hasMap, 'https://g.page/MaxxiGamesKB');
   assert.equal(business.legalName, 'VESTY GAMES 3');
   assert.equal(business.telephone, '+33158468251');
   assert.equal(business.email, 'contact@reparapid.fr');

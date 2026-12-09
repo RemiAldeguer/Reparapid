@@ -13,6 +13,12 @@ export const publishedWorkshopContact = Object.freeze({
   addressConfirmed: true,
 });
 
+// The two Google Business Profiles at this address. A different business,
+// based in Maine-et-Loire, is also called « Réparapid' »: the RépaRapid entity
+// names its own profile so search engines do not confuse the two.
+export const REPARAPID_GOOGLE_MAPS_URL = 'https://maps.google.com/?cid=1748739119809606083';
+export const MAXXI_GAMES_GOOGLE_MAPS_URL = 'https://g.page/MaxxiGamesKB';
+
 export const homePageMetadata = Object.freeze({
   title: 'Réparation de consoles par envoi postal en France | RépaRapid',
   description: 'RépaRapid, l’atelier de Maxxi Games au Kremlin-Bicêtre, répare vos consoles par colis partout en France. Demande en ligne, devis après diagnostic et suivi.',
@@ -23,7 +29,13 @@ export const homePageMetadata = Object.freeze({
 export function publicWorkshopEntity() {
   return {
     '@type': 'LocalBusiness', '@id': PUBLIC_SITE_ORIGIN + '/#atelier',
-    name: publishedWorkshopContact.shopName, alternateName: ['Réparapid', 'RépaRapid', 'Maxxi Games Kremlin-Bicêtre'], hasMap: 'https://g.page/MaxxiGamesKB', legalName: 'VESTY GAMES 3',
+    name: 'RépaRapid', alternateName: ['Réparapid', 'RépaRapid Le Kremlin-Bicêtre', publishedWorkshopContact.shopName],
+    description: 'Atelier de réparation de consoles de jeux, smartphones et tablettes au Kremlin-Bicêtre (94), au sein du magasin Maxxi Games, avec réparation par envoi postal partout en France.',
+    hasMap: REPARAPID_GOOGLE_MAPS_URL, legalName: 'VESTY GAMES 3',
+    parentOrganization: {
+      '@type': 'Store', '@id': PUBLIC_SITE_ORIGIN + '/maxxi-games/#magasin', name: 'Maxxi Games',
+      url: PUBLIC_SITE_ORIGIN + '/maxxi-games/', hasMap: MAXXI_GAMES_GOOGLE_MAPS_URL,
+    },
     url: PUBLIC_SITE_ORIGIN + '/', telephone: '+33158468251', email: publishedWorkshopContact.email,
     image: PUBLIC_SITE_ORIGIN + homePageMetadata.image,
     logo: PUBLIC_SITE_ORIGIN + '/reparapid-logo-original.webp',
@@ -38,6 +50,7 @@ export function publicWorkshopEntity() {
       opens: '10:00', closes: '20:00',
     },
     sameAs: [
+      REPARAPID_GOOGLE_MAPS_URL,
       'https://www.instagram.com/maxxigames_kremlinbicetre/',
       'https://www.tiktok.com/@maxxigameskremlinbicetre',
     ],
