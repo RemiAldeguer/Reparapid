@@ -9,7 +9,7 @@ const repairPackage=(overrides={})=>({id:'synthetic-package',modelId:'ps5',fault
 function customerStore(){const store=d.emptyStore();const client=d.createClient(store,{name:'Client fictif',email:'client@example.invalid',phone:'',address:'Adresse fictive',notes:'Note privée'});return {store,client};}
 
 test('Phone and controller requests retain their exact device and category-specific symptoms',()=>{
-  for(const [modelId,model,category] of [['iphone-16','iPhone 16','smartphone'],['dualsense','DualSense PS5','accessory']]){
+  for(const [modelId,model,category] of [['iphone-16','iPhone 16','smartphone'],['ipad-air','iPad Air','tablet'],['dualsense','DualSense PS5','accessory']]){
     const selected=catalogue.INTAKE_MODELS.find(item=>item.id===modelId);assert.ok(selected);
     assert.equal(catalogue.intakeDeviceType(selected),category);
     const faults=intake.faultSuggestions(modelId);assert.ok(faults.length>=5);assert.ok(!faults.some(fault=>/disque|cartouche|HDMI/i.test(fault)));
@@ -21,7 +21,7 @@ test('Phone and controller requests retain their exact device and category-speci
 });
 
 test('Other phone and accessory choices require a custom model without weakening existing model validation',()=>{
-  for(const modelId of ['other-phone','other-accessory']){
+  for(const modelId of ['other-phone','other-tablet','other-accessory']){
     assert.throws(()=>intake.validateIntakeInput(input({modelId,selectedFaults:[],description:'Panne fictive'})));
     const {store,client}=customerStore();const result=intake.createPublicRepair(store,client.id,input({modelId,customModel:'Appareil de test',selectedFaults:[],description:'Panne fictive'}));
     assert.equal(result.console.model,'Appareil de test');assert.equal(result.repair.stage,'attente-envoi');

@@ -40,6 +40,16 @@ function Smartphone() {
   </>;
 }
 
+// Tablet in landscape: wider than the phone so the two categories read apart at 34 px.
+function Tablet() {
+  return <>
+    <rect x="4" y="10" width="40" height="28" rx="4" fill={ink} stroke={ink} strokeWidth="3"/>
+    <rect x="8" y="13" width="32" height="22" rx="1.75" fill="var(--device-icon-screen, white)"/>
+    <path d="m17.5 28.5 8-8m-1 6 3.5-3.5" stroke="var(--device-icon-glint, currentColor)" strokeWidth="2"/>
+    <circle cx="6" cy="24" r=".9" fill={face}/>
+  </>;
+}
+
 // Lucide: Gamepad 2. A continuous shell preserves the silhouette at small sizes.
 function GameController() {
   return <g transform="scale(2)">
@@ -51,7 +61,7 @@ function GameController() {
   </g>;
 }
 
-const categoryGlyphs = {console: HandheldConsole, smartphone: Smartphone, accessory: GameController};
+const categoryGlyphs = {console: HandheldConsole, smartphone: Smartphone, tablet: Tablet, accessory: GameController};
 
 export function DeviceCategoryIcon({type}: {type: IntakeDeviceType}) {
   const Glyph = categoryGlyphs[type];

@@ -3,7 +3,7 @@
 .intake-device-categories {
   display: grid;
   container: device-selector / inline-size;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 4px;
   margin: 18px 0;
   padding: 4px;

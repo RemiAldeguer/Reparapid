@@ -1,9 +1,9 @@
 import type {Illustration} from './domain.ts';
 
-export type IntakeDeviceType = 'console' | 'smartphone' | 'accessory';
+export type IntakeDeviceType = 'console' | 'smartphone' | 'tablet' | 'accessory';
 export interface IntakeModel {id: string; brand: string; model: string; family: string; illustration: Illustration; deviceType?: IntakeDeviceType;}
 export const intakeDeviceType = (model: Pick<IntakeModel, 'deviceType'> | undefined): IntakeDeviceType => model?.deviceType || 'console';
-export const isCustomIntakeModel = (modelId: string): boolean => ['other', 'other-phone', 'other-accessory'].includes(modelId);
+export const isCustomIntakeModel = (modelId: string): boolean => ['other', 'other-phone', 'other-tablet', 'other-accessory'].includes(modelId);
 /** Stable identifiers keep the public form and both server implementations on the same catalogue. */
 export const INTAKE_MODELS: readonly IntakeModel[] = [
   {id:'ps5',brand:'Sony',model:'PlayStation 5',family:'PlayStation',illustration:'playstation'},
@@ -91,6 +91,16 @@ export const INTAKE_MODELS: readonly IntakeModel[] = [
   {"id":"moto-g84","brand":"Motorola","model":"Moto G84","family":"Motorola","illustration":"gameboy","deviceType":"smartphone"},
   {"id":"edge-50","brand":"Motorola","model":"Edge 50","family":"Motorola","illustration":"gameboy","deviceType":"smartphone"},
   {"id":"other-phone","brand":"Autre","model":"Autre téléphone","family":"Smartphone","illustration":"gameboy","deviceType":"smartphone"},
+  {"id":"ipad","brand":"Apple","model":"iPad","family":"iPad","illustration":"gameboy","deviceType":"tablet"},
+  {"id":"ipad-air","brand":"Apple","model":"iPad Air","family":"iPad","illustration":"gameboy","deviceType":"tablet"},
+  {"id":"ipad-pro","brand":"Apple","model":"iPad Pro","family":"iPad","illustration":"gameboy","deviceType":"tablet"},
+  {"id":"ipad-mini","brand":"Apple","model":"iPad mini","family":"iPad","illustration":"gameboy","deviceType":"tablet"},
+  {"id":"galaxy-tab-s","brand":"Samsung","model":"Galaxy Tab S","family":"Samsung Galaxy Tab","illustration":"gameboy","deviceType":"tablet"},
+  {"id":"galaxy-tab-a","brand":"Samsung","model":"Galaxy Tab A","family":"Samsung Galaxy Tab","illustration":"gameboy","deviceType":"tablet"},
+  {"id":"lenovo-tab","brand":"Lenovo","model":"Lenovo Tab","family":"Lenovo","illustration":"gameboy","deviceType":"tablet"},
+  {"id":"xiaomi-pad","brand":"Xiaomi","model":"Xiaomi Pad","family":"Xiaomi","illustration":"gameboy","deviceType":"tablet"},
+  {"id":"redmi-pad","brand":"Xiaomi","model":"Redmi Pad","family":"Xiaomi","illustration":"gameboy","deviceType":"tablet"},
+  {"id":"other-tablet","brand":"Autre","model":"Autre tablette","family":"Tablette","illustration":"gameboy","deviceType":"tablet"},
   {"id":"dualsense","brand":"Sony","model":"DualSense PS5","family":"PlayStation","illustration":"playstation","deviceType":"accessory"},
   {"id":"dualsense-edge","brand":"Sony","model":"DualSense Edge PS5","family":"PlayStation","illustration":"playstation","deviceType":"accessory"},
   {"id":"xbox-series-controller","brand":"Microsoft","model":"Manette Xbox Series","family":"Xbox","illustration":"playstation","deviceType":"accessory"},
@@ -133,6 +143,7 @@ export function faultSuggestions(modelId: string): string[] {
   const model=INTAKE_MODELS.find(model=>model.id===modelId);
   if(!model)return [];
   if(model.deviceType==='smartphone')return ['Le téléphone ne s’allume plus','Écran ou vitre cassés','La batterie se décharge trop vite','Le téléphone ne charge plus','Boutons défectueux','Haut-parleur ou microphone défectueux','Appareil photo défectueux','Problème de réseau ou de connexion'];
+  if(model.deviceType==='tablet')return ['La tablette ne s’allume plus','Écran ou vitre cassés','Écran tactile défectueux','La batterie se décharge trop vite','La tablette ne charge plus','Boutons défectueux','Haut-parleur ou microphone défectueux','Problème de Wi-Fi ou de Bluetooth'];
   if(model.deviceType==='accessory')return ['L’accessoire ne s’allume plus','Joystick qui bouge seul (drift)','Bouton ou gâchette défectueux','La batterie ne charge plus','Connexion Bluetooth ou USB défectueuse','Port ou câble endommagé','Coque endommagée'];
   if(modelId.startsWith('switch'))return [STARTUP,'La console ne charge plus / problème USB-C','Écran cassé ou affichage défectueux','Joystick qui bouge seul (drift)','Boutons ou commandes défectueux','Les jeux sur cartouche ne sont plus lus','Surchauffe ou console bruyante',...(modelId==='switch-lite'?[]:['Aucune image sur le téléviseur / problème de dock'])];
   if(['ds','3ds','3ds-xl','2ds'].includes(modelId))return [STARTUP,'La batterie ne charge plus','Écran cassé ou affichage défectueux','Écran tactile défectueux','Boutons ou joystick défectueux','Les jeux sur cartouche ne sont plus lus','Charnière ou coque endommagée'];

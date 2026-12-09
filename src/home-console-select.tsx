@@ -33,7 +33,7 @@ function normalizeSearch(value: string) {
 
 /** A visible, searchable group of native radios; typing never chooses a console. */
 export function ConsolePickerSearch({label = 'Votre console', placeholder = 'PS5, Switch, Xbox…', deviceType = 'console', value, options, onChange, onConfirm, inputRef, disabled = false, descriptionId}: Props) {
-  const wordsFor = {console:{search:'Rechercher une console',none:'Aucune console trouvée',one:'console proposée',many:'consoles proposées',all:'Voir toutes les consoles',selected:'Console sélectionnée',change:'Changer de console'},smartphone:{search:'Rechercher un téléphone',none:'Aucune famille trouvée',one:'famille de téléphones',many:'familles de téléphones',all:'Voir toutes les familles',selected:'Téléphone sélectionné',change:'Changer de téléphone'},accessory:{search:'Rechercher un accessoire',none:'Aucun accessoire trouvé',one:'accessoire proposé',many:'accessoires proposés',all:'Voir tous les accessoires',selected:'Accessoire sélectionné',change:'Changer d’accessoire'}}[deviceType];
+  const wordsFor = {console:{search:'Rechercher une console',none:'Aucune console trouvée',one:'console proposée',many:'consoles proposées',all:'Voir toutes les consoles',selected:'Console sélectionnée',change:'Changer de console'},smartphone:{search:'Rechercher un téléphone',none:'Aucune famille trouvée',one:'famille de téléphones',many:'familles de téléphones',all:'Voir toutes les familles',selected:'Téléphone sélectionné',change:'Changer de téléphone'},tablet:{search:'Rechercher une tablette',none:'Aucune tablette trouvée',one:'tablette proposée',many:'tablettes proposées',all:'Voir toutes les tablettes',selected:'Tablette sélectionnée',change:'Changer de tablette'},accessory:{search:'Rechercher un accessoire',none:'Aucun accessoire trouvé',one:'accessoire proposé',many:'accessoires proposés',all:'Voir tous les accessoires',selected:'Accessoire sélectionné',change:'Changer d’accessoire'}}[deviceType];
   const id = useId(), groupRef = useRef<HTMLFieldSetElement>(null);
   const browsingWithArrows = useRef(false);
   const [query, setQuery] = useState('');
@@ -45,7 +45,7 @@ export function ConsolePickerSearch({label = 'Votre console', placeholder = 'PS5
     return words.every(word => /^[a-z]$/.test(word) ? searchableWords.includes(word) : searchable.includes(word) || compact.includes(word));
   });
   const selected = options.find(option => option.value === value);
-  const other = options.find(option => ['other', 'other-phone', 'other-accessory'].includes(option.value));
+  const other = options.find(option => ['other', 'other-phone', 'other-tablet', 'other-accessory'].includes(option.value));
   const searchId = `${id}-search`, countId = `${id}-count`;
   function clearSearch() {setQuery(''); inputRef.current?.focus({preventScroll: true});}
   function changeConsole() {onChange(''); clearSearch();}

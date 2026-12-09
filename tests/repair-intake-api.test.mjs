@@ -107,6 +107,8 @@ for (const platform of ['node', 'worker']) {
     {modelId: 'joy-con-2', brand: 'Nintendo', model: 'Joy-Con 2', fault: 'Joystick qui bouge seul (drift)'},
     {modelId: 'other-phone', brand: 'Autre', model: 'Téléphone fictif hors catalogue', customModel: '  Téléphone fictif hors catalogue  ', fault: 'Le téléphone ne charge plus'},
     {modelId: 'other-accessory', brand: 'Autre', model: 'Accessoire fictif hors catalogue', customModel: '  Accessoire fictif hors catalogue  ', fault: 'Bouton ou gâchette défectueux'},
+    {modelId: 'ipad', brand: 'Apple', model: 'iPad', fault: 'Écran tactile défectueux'},
+    {modelId: 'other-tablet', brand: 'Autre', model: 'Tablette fictive hors catalogue', customModel: '  Tablette fictive hors catalogue  ', fault: 'La tablette ne charge plus'},
   ]) {
     test(`${platform}: ${selected.modelId} registers and creates authenticated requests without a quote or payment`, async t => {
       const f = await fixture(t, platform);

@@ -1,4 +1,4 @@
-import {PhoneArt, ControllerArt, phoneArtFamily} from './device-art';
+import {PhoneArt, ControllerArt, TabletArt, isTabletModel, phoneArtFamily} from './device-art';
 import {useId, type ReactNode} from 'react';
 import {shopConsoleKind, type ShopConsoleItem} from './shop-console-kind';
 import {ConsoleSurfaceDetails} from './shop-console-details';
@@ -141,6 +141,7 @@ export function ShopConsoleArt({item, small = false, className = '', label}: {it
   const name = item.model || '', brand = item.brand || '';
   const phoneFamily = phoneArtFamily(brand, name);
   const deviceClassName = `console-art shop-console-art${small ? ' small' : ''}${className ? ` ${className}` : ''}`;
+  if (isTabletModel(name)) return <TabletArt device={{brand, model: name}} label={label} className={deviceClassName}/>;
   if (phoneFamily) return <PhoneArt device={{family: phoneFamily, model: name}} label={label} className={deviceClassName}/>;
   if (/joy.con|dualshock|dualsense|controller|manette|xbox elite|autre accessoire/i.test(name)) return <ControllerArt device={{family: brand === 'Sony' ? 'PlayStation' : brand === 'Nintendo' ? 'Nintendo' : 'Xbox', model: name}} label={label} className={deviceClassName}/>;
 

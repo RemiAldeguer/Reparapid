@@ -25,6 +25,10 @@ test('PHP phone and accessory parsers preserve the model-derived type and reject
  for(const x of [
   {...intakeInput,modelId:'iphone-16',selectedFaults:['Écran ou vitre cassés']},
   {...intakeInput,modelId:'joy-con-2',selectedFaults:['Joystick qui bouge seul (drift)']},
+  {...intakeInput,modelId:'ipad-air',selectedFaults:['Écran tactile défectueux']},
+  {...intakeInput,modelId:'other-tablet',customModel:'  Tablette fictive hors catalogue  ',selectedFaults:['La tablette ne charge plus']},
+  {...intakeInput,modelId:'other-tablet',selectedFaults:['La tablette ne charge plus']},
+  {...intakeInput,modelId:'ipad-air',selectedFaults:['Joystick qui bouge seul (drift)']},
   {...intakeInput,modelId:'other-phone',customModel:'  Téléphone fictif hors catalogue  ',selectedFaults:['Le téléphone ne charge plus']},
   {...intakeInput,modelId:'other-accessory',customModel:'  Accessoire fictif hors catalogue  ',selectedFaults:['Bouton ou gâchette défectueux']},
   {...intakeInput,modelId:'other-phone',selectedFaults:['Le téléphone ne charge plus']},
@@ -119,6 +123,8 @@ test('PHP phone and accessory admissions match canonical models, custom fallback
   {modelId:'joy-con-2',model:'Joy-Con 2',brand:'Nintendo',fault:'Joystick qui bouge seul (drift)'},
   {modelId:'other-phone',model:'Téléphone fictif hors catalogue',brand:'Autre',customModel:'  Téléphone fictif hors catalogue  ',fault:'Le téléphone ne charge plus'},
   {modelId:'other-accessory',model:'Accessoire fictif hors catalogue',brand:'Autre',customModel:'  Accessoire fictif hors catalogue  ',fault:'Bouton ou gâchette défectueux'},
+  {modelId:'galaxy-tab-s',model:'Galaxy Tab S',brand:'Samsung',fault:'Écran ou vitre cassés'},
+  {modelId:'other-tablet',model:'Tablette fictive hors catalogue',brand:'Autre',customModel:'  Tablette fictive hors catalogue  ',fault:'La tablette ne charge plus'},
  ]){
   const s=fixture(),input={...intakeInput,modelId:selected.modelId,customModel:selected.customModel||'',selectedFaults:[selected.fault]};
   const actual=php({op:'intake-create',store:s,intake:input});assert.equal(actual.ok,true,actual.error);assert.equal(actual.value.same,true);
