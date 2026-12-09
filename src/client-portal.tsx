@@ -11,6 +11,7 @@ import {RepairProposalClient, ProposalOutcomeJourney, proposalClientStatus, prop
 import {downloadProposalReceipt, type ProposalReceiptKind} from './legal-receipts';
 import {RepairDeliveryClient} from './repair-delivery-client';
 import {DeviceHandoff} from './device-handoff';
+import {recalledShopProximity} from './shop-proximity';
 import './repair-intake.css';
 import './client-portal.css';
 
@@ -437,7 +438,7 @@ export function ClientPortal() {
     <main id="portal-content" tabIndex={-1} className="portal-content">
       <div className="portal-welcome"><div><span className="eyebrow">LE SUIVI DE VOS RÉPARATIONS</span><h1>Bonjour {data?.client.name || session.user.name}.</h1><p>Vos dossiers, les prochaines étapes et le suivi de vos consoles.</p></div><button className="btn primary" onClick={() => void refresh()} disabled={refreshing || !!partBusyKey || !!proposalBusyKey}><Icon name="restore" size={17}/>{refreshing ? 'Actualisation…' : 'Actualiser le suivi'}</button></div>
       {newlyCreated && <section className="portal-intake-success" role="status"><span><Icon name="check" size={25}/></span><div><strong>Votre demande {newlyCreated.code} est enregistrée.</strong><p>{newlyCreated.stage === 'attente-envoi' ? 'Il reste une étape : nous confier votre appareil, en boutique ou par colis. Les deux options sont juste en dessous.' : 'Retrouvez sa fiche et son avancement dans votre espace client.'}</p></div><button className="btn secondary" type="button" disabled={sheetBusy} onClick={() => void openSheet(newlyCreated.id)}><Icon name="print" size={16}/>Voir ma fiche d’envoi</button></section>}
-      {handoffRepair && <DeviceHandoff repairCode={handoffRepair.code} deviceLabel={handoffItem ? consoleName(handoffItem) : 'appareil'} onPrint={() => void openSheet(handoffRepair.id)} printBusy={sheetBusy}/>}
+      {handoffRepair && <DeviceHandoff repairCode={handoffRepair.code} deviceLabel={handoffItem ? consoleName(handoffItem) : 'appareil'} onPrint={() => void openSheet(handoffRepair.id)} printBusy={sheetBusy} proximity={recalledShopProximity(handoffRepair.id)}/>}
       {sheetError && !sheet && <p className="auth-error portal-error" role="alert">{sheetError}</p>}
       {error && <p className="auth-error portal-error" role="alert">{error}</p>}
       <AvailabilityFeedback/>

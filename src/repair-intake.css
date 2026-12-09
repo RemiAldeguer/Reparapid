@@ -40,3 +40,5 @@
 @media(prefers-reduced-motion:reduce){
  .ri-main :is(.ri-model,.ri-faults>label,.ri-submodel-unknown,.ri-radio-dot,.ri-brands>button,.ri-account-tabs>button,.ri-field input,.ri-field textarea,.ri-form-card>form,.ri-error,.ri-notice,.ri-progress>li.current>span){animation:none;transition:none}
 }
+.ri-proximity{display:flex;align-items:flex-start;gap:9px;margin:14px 0 0;padding:11px 13px;background:#eef6f0;border:1px solid #cfe4d5;border-radius:6px;color:#2f5f3e;font-size:12px;line-height:1.6}
+.ri-proximity svg{flex-shrink:0;margin-top:2px}

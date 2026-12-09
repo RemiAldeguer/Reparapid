@@ -31,3 +31,5 @@
   .hd-option{padding:18px}
   .hd-action{align-self:stretch;justify-content:center}
 }
+.hd-option-recommended{background:#f3f9f5;border-color:#a9d2b4;box-shadow:0 0 0 1px #a9d2b4}
+.hd-option-recommended .hd-option-tag{background:#2f6b45;color:#fff}
