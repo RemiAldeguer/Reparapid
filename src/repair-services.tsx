@@ -107,6 +107,7 @@ export function renderServiceDocument({pathname, stylesheets}: {pathname: string
       <meta property="og:locale" content="fr_FR"/>
       <meta property="og:site_name" content="Réparapid · Maxxi Games"/>
       <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png"/>
+      <link rel="apple-touch-icon" sizes="192x192" href="/apple-touch-icon.png"/>
       {stylesheets.map(href => <link rel="stylesheet" href={href} key={href}/>)}
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html: jsonLd}}/>
     </head>

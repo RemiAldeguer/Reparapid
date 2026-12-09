@@ -21,6 +21,8 @@ const publicFiles = [
   ['maxxi-games-atelier.jpg', 'image/jpeg'],
   ['favicon-reparapid.png', 'image/png'],
   ['favicon.png', 'image/png'],
+  ['favicon.ico', 'image/png'],
+  ['apple-touch-icon.png', 'image/png'],
   ['logo-clinique-retro.svg', 'image/svg+xml'],
   ['reparapid-comment-ca-marche.mp4', 'video/mp4'],
   ['reparapid-comment-ca-marche.webp', 'image/webp'],
@@ -88,13 +90,14 @@ test('stable favicon is a square 192px PNG and every public document declares th
     assert.match(icons[0], /type="image\/png"/);
     assert.match(icons[0], /sizes="192x192"/);
     assert.doesNotMatch(icons[0], /wordpress|wp-content|wp-includes/i);
+    assert.match(html, /<link rel="apple-touch-icon" sizes="192x192" href="\/apple-touch-icon\.png"\/>/);
   }
 });
 
 test('public allowlist refuses private files, extra browser assets and ambiguous path aliases', () => {
   for (const target of [...privateFiles.map(filename => '/' + filename), ...aliases,
     '/assets/app.js', '/assets/app-short.js', '/assets/index-Abcd1234.js/extra',
-    '/assets/sub/index-Abcd1234.js', '/favicon.ico', '/other.svg', '/index.html/',
+    '/assets/sub/index-Abcd1234.js', '/favicon.svg', '/other.svg', '/index.html/',
     '/INDEX.HTML', '/fonts/oxanium.ttf/', '/assets/index-Abcd1234.css.bak']) {
     assert.equal(publicAsset(target), null, target);
     assert.equal(publicAsset('https://assets.example' + target), null, target);

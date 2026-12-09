@@ -12,6 +12,9 @@ const fixedAssets = new Map([
   ['/maxxi-games-atelier.jpg', 'image/jpeg'],
   ['/favicon-reparapid.png', 'image/png'],
   ['/favicon.png', 'image/png'],
+  // Adresses classiques des icônes : même image PNG, déclarée avec son vrai type.
+  ['/favicon.ico', 'image/png'],
+  ['/apple-touch-icon.png', 'image/png'],
   ['/logo-clinique-retro.svg', 'image/svg+xml'],
   // Vidéo « comment ça marche » de l’accueil, son affiche et ses sous-titres.
   ['/reparapid-comment-ca-marche.mp4', 'video/mp4'],
