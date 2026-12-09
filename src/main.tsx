@@ -6,6 +6,7 @@ import './auth.css';
 import './reparapid-brand.css';
 import './repair-guides.css';
 import './legacy-site-pages.css';
+import './maxxi-games-page.css';
 import {PublicHome} from './public-home';
 import {isPublicHomeRoute} from './public-home-route.mjs';
 import './select-controls.css';
