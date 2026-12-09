@@ -6,6 +6,10 @@ Validation initiale de l’import le **12 octobre 2026**, avec Node **24.19.0** 
 
 Documentation mise à jour le **6 décembre 2026**. Les résultats ci-dessous restent rattachés à leur date de vérification. Pour la reprise détaillée, lire [CONTEXTE_PROJET.md](CONTEXTE_PROJET.md).
 
+## Page Maxxi Games refaite et ajoutée au menu, 9 décembre 2026
+
+`/maxxi-games/` reprend l’en-tête et le pied de page du site (menu Tutoriels, Maxxi Games, Contact, Mon compte), avec une mise en page dédiée : devanture, bande d’accès, avis Google du magasin, atelier. « Maxxi Games » rejoint le menu de toutes les pages. Publication de `0f836a4` : **917 tests** (840 Node et 77 Worker), TypeScript et build. **401 fichiers vérifiés**, les **22 fichiers PHP identiques à l’octet près**, sauvegarde cohérente des 15 tables, aucune écriture en base, **35 GET HTTPS** sans échec. Chrome affiche la page et le menu sur reparapid.fr sans erreur console.
+
 ## Avis RépaRapid, page Maxxi Games et dépôt de l’appareil, 9 décembre 2026
 
 L’accueil présente la fiche Google de RépaRapid (4,9/5, 93 avis, relevés le 8 décembre 2026) ; les avis du magasin passent sur la nouvelle page `/maxxi-games/`. Après une demande, l’espace client et l’e-mail de création proposent deux options : dépôt en boutique ou envoi par colis. Publication de `6f2ddf2` : **917 tests** (840 Node et 77 Worker), TypeScript, build de production et parité Node/PHP des e-mails et du domaine (PHP 8.4). **401 fichiers vérifiés** ; seuls `NotificationEmail.php` et `Notifications.php` changent parmi les 22 PHP, empreintes contrôlées avant l’envoi et sur le serveur, syntaxe vérifiée par le PHP d’OVH. Sauvegarde cohérente des 15 tables, aucune écriture en base, **35 GET HTTPS** sans échec. Chrome affiche les avis RépaRapid sur reparapid.fr sans erreur console ; la page Maxxi Games et le nouveau panneau de l’espace client sont servis.
