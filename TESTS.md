@@ -6,6 +6,10 @@ Validation initiale de l’import le **12 octobre 2026**, avec Node **24.19.0** 
 
 Documentation mise à jour le **6 décembre 2026**. Les résultats ci-dessous restent rattachés à leur date de vérification. Pour la reprise détaillée, lire [CONTEXTE_PROJET.md](CONTEXTE_PROJET.md).
 
+## Avis RépaRapid, page Maxxi Games et dépôt de l’appareil, 9 décembre 2026
+
+L’accueil présente la fiche Google de RépaRapid (4,9/5, 93 avis, relevés le 8 décembre 2026) ; les avis du magasin passent sur la nouvelle page `/maxxi-games/`. Après une demande, l’espace client et l’e-mail de création proposent deux options : dépôt en boutique ou envoi par colis. Publication de `6f2ddf2` : **917 tests** (840 Node et 77 Worker), TypeScript, build de production et parité Node/PHP des e-mails et du domaine (PHP 8.4). **401 fichiers vérifiés** ; seuls `NotificationEmail.php` et `Notifications.php` changent parmi les 22 PHP, empreintes contrôlées avant l’envoi et sur le serveur, syntaxe vérifiée par le PHP d’OVH. Sauvegarde cohérente des 15 tables, aucune écriture en base, **35 GET HTTPS** sans échec. Chrome affiche les avis RépaRapid sur reparapid.fr sans erreur console ; la page Maxxi Games et le nouveau panneau de l’espace client sont servis.
+
 ## Vidéo plus dynamique et crédit du site, 8 décembre 2026
 
 Voix plus rapide, sans pause insérée au milieu des mots (le « dis… tance » à 5 s disparaît) ; la vidéo passe à 43 s. Le pied de page public ajoute « Site créé par Rémi Aldeguer » (accueil, tutoriels, anciennes pages : 201 fichiers). Publication de `ff895a8` : la suite repasse **915 tests** (838 Node et 77 Worker) et TypeScript. **400 fichiers vérifiés**, les **22 fichiers PHP identiques à l’octet près**, sauvegarde cohérente des 15 tables, aucune écriture en base, puis **34 GET HTTPS** sans échec. Chrome lit la vidéo (42,8 s) sur reparapid.fr sans erreur console ; le crédit s’affiche sur l’accueil, `/guides/` et `/reparation-console-envoi-postal/`.
