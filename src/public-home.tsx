@@ -50,13 +50,12 @@ function HomeRepairVideo({interactive = true}: {interactive?: boolean}) {
   const start = () => { setStarted(true); void video.current?.play().catch(() => undefined); };
   return <figure className="rp-how-video">
     <div className="rp-how-video-frame">
-      <video ref={video} controls={!interactive || started} preload="none" playsInline poster="/reparapid-comment-ca-marche.webp" width={1920} height={1080} aria-label="Vidéo : comment fonctionne la réparation à distance RépaRapid" aria-describedby="rp-how-video-caption" onPlay={() => setStarted(true)}>
+      <video ref={video} controls={!interactive || started} preload="none" playsInline poster="/reparapid-comment-ca-marche.webp" width={1920} height={1080} aria-label="Vidéo : comment fonctionne la réparation à distance RépaRapid" onPlay={() => setStarted(true)}>
         <source src="/reparapid-comment-ca-marche.mp4" type="video/mp4"/>
         <track kind="captions" src="/reparapid-comment-ca-marche.vtt" srcLang="fr" label="Français"/>
       </video>
-      {interactive && !started && <button className="rp-how-video-play" type="button" onClick={start} aria-describedby="rp-how-video-caption"><span><i aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.9l11-6.8a1 1 0 0 0 0-1.8l-11-6.8a1 1 0 0 0-1.5.9Z"/></svg></i>Voir la vidéo</span></button>}
+      {interactive && !started && <button className="rp-how-video-play" type="button" onClick={start}><span><i aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.9l11-6.8a1 1 0 0 0 0-1.8l-11-6.8a1 1 0 0 0-1.5.9Z"/></svg></i>Voir la vidéo</span></button>}
     </div>
-    <figcaption id="rp-how-video-caption"><span>La réparation à distance en 4 étapes · sous-titres disponibles</span><small>Voix de synthèse et dossier fictif.</small></figcaption>
   </figure>;
 }
 function HomeRepairJourney({interactive = true}: {interactive?: boolean}) {

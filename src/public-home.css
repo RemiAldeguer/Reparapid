@@ -163,8 +163,6 @@
 /* Narrow player: the label would cover the poster's tagline, so only the round play mark stays (the label is still read aloud). */
 @container (max-width:540px){.rp-how-video-play{padding:12px}.rp-how-video-play>span{gap:0;padding:6px;font-size:0}}
 .rp-how-video-play:focus-visible{outline:3px solid #a32720;outline-offset:3px;border-radius:16px}
-.rp-how-video figcaption{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 10px;margin-top:13px;font-size:12px;line-height:1.7;color:#575757}
-.rp-how-video figcaption small{font-size:11px;color:#767676}
 .rp-how-actions{grid-area:actions;display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:24px}
 .rp-how-actions>.rp-text-link{font-size:12px;line-height:1.8}
 .rp-how-steps{grid-area:steps;display:grid;gap:12px;list-style:none;margin:0;padding:0}
@@ -181,7 +179,7 @@
 .rp-how-step-art>svg{display:block;width:100%;height:auto;aspect-ratio:1}
 @media(max-width:1100px){.rp-how-layout{column-gap:32px}.rp-how-step-card{grid-template-columns:minmax(0,1fr) 84px;gap:16px;padding:14px 15px}}
 @media(max-width:1000px){.rp-how-layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "video" "steps" "actions";grid-template-rows:none;max-width:640px}.rp-how-steps{margin-top:30px}.rp-how-step-card{grid-template-columns:minmax(0,1fr) 96px;gap:20px;padding:16px 18px}.rp-how-actions{justify-content:center;margin-top:26px}}
-@media(max-width:680px){.rp-how{padding:40px 0}.rp-how .rp-how-intro{margin-bottom:20px}.rp-how .rp-how-intro>p{font-size:13px}.rp-how-video-frame{border-radius:12px}.rp-how-video figcaption{font-size:11px}.rp-how-video figcaption small{font-size:10px}.rp-how-steps{margin-top:26px;gap:11px}.rp-how-step{grid-template-columns:32px minmax(0,1fr);gap:11px;align-items:start}.rp-how-step-number{width:32px;height:32px;margin-top:14px;font-size:13px}.rp-how-step:not(:last-child):before{left:15px;top:50px;height:calc(100% - 28px)}.rp-how-step-card{display:flow-root;padding:15px 16px}.rp-how-step-art{float:right;width:70px;margin:0 0 6px 14px}.rp-how-step-copy h3{font-size:17px}.rp-how-step-copy p{font-size:12.5px}.rp-how-actions{gap:14px}.rp-how-actions>.rp-button{width:100%;justify-content:center;white-space:normal;text-align:center;line-height:1.6}}
+@media(max-width:680px){.rp-how{padding:40px 0}.rp-how .rp-how-intro{margin-bottom:20px}.rp-how .rp-how-intro>p{font-size:13px}.rp-how-video-frame{border-radius:12px}.rp-how-steps{margin-top:26px;gap:11px}.rp-how-step{grid-template-columns:32px minmax(0,1fr);gap:11px;align-items:start}.rp-how-step-number{width:32px;height:32px;margin-top:14px;font-size:13px}.rp-how-step:not(:last-child):before{left:15px;top:50px;height:calc(100% - 28px)}.rp-how-step-card{display:flow-root;padding:15px 16px}.rp-how-step-art{float:right;width:70px;margin:0 0 6px 14px}.rp-how-step-copy h3{font-size:17px}.rp-how-step-copy p{font-size:12.5px}.rp-how-actions{gap:14px}.rp-how-actions>.rp-button{width:100%;justify-content:center;white-space:normal;text-align:center;line-height:1.6}}
 @media(prefers-reduced-motion:reduce){.rp-how-video-play>span{transition:none}.rp-how-video-play:hover>span{transform:none}}
 
 /* Start the repair request directly from the home page. */
