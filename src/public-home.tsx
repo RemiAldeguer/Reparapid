@@ -177,7 +177,7 @@ export function PublicHome({interactive = true}: {interactive?: boolean} = {}) {
         <Icon name="package" size={23}/><span>Réparation de consoles par envoi postal&nbsp;: <strong>Partout en France</strong></span><Icon name="right" size={17}/>
       </a>
       <a className="rp-hero-postal rp-hero-prices" href="/grille-tarifaire/">
-        <Icon name="euro" size={23}/><span>Nos prix de réparation&nbsp;: <strong>la grille tarifaire</strong></span><Icon name="right" size={17}/>
+        <Icon name="euro" size={23}/><span>Prix des réparations PS5, PS4, Xbox et Switch&nbsp;: <strong>Voir les tarifs</strong></span><Icon name="right" size={17}/>
       </a>
       <p>L’atelier Maxxi Games reçoit votre colis au Kremlin-Bicêtre. Suivez votre dossier en ligne.</p>
       <div className="rp-hero-actions"><a className="rp-text-link" href="#rp-how" onClick={event => sectionLink(event, 'rp-how')}>Comment ça marche<Icon name="down" size={16}/></a><a className="rp-text-link rp-home-full-form" href="#/demande-reparation">Ouvrir le formulaire complet<Icon name="arrow" size={16}/></a></div><p className="rp-hero-note"><Icon name="info" size={16}/>Le montant de l’intervention est confirmé après diagnostic.</p>
