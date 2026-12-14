@@ -13,8 +13,8 @@ test('Current hosting notices have their own date without changing accepted CGU 
   for(const text of ['CM2C, 49 rue de Ponthieu, 75008 Paris','FR21799620570','Steve Haddadou','OVH PRO','OVH SAS','2 rue Kellermann','59100 Roubaix','https://www.ovhcloud.com/fr/terms-and-conditions/'])assert.ok(mentions.includes(text),text);
   assert.ok(!mentions.includes('hébergée au moyen des services Cloudflare Workers et D1'));
   assert.equal(legal.legalDocumentVersion('mentions'),'2026-12-14');assert.ok(mentions.includes('Version du 2026-12-14'));
-  assert.equal(legal.LEGAL_VERSION,'2026-12-14');
-  for(const [kind,hash] of [['cgu','acba7210be1c49f3ed9b33bb2214c9461a74c3b41740b635665e7003aff989d1'],['cgv','00b6949eddf81e816c375b7166148fc4d8b691ecfd99ef7adddb2021727d1542']]){
+  assert.equal(legal.LEGAL_VERSION,'2026-12-14.2');
+  for(const [kind,hash] of [['cgu','f2cb62f32f3ccf566919827faef2c5541544dda8753472438a0ced74f1bf07eb'],['cgv','3ae88c2319fbb392df37a2a3b5aa1296fa548abf3b667cc599f4623b3ae18da5']]){
     assert.equal(legal.legalDocumentVersion(kind),legal.LEGAL_VERSION);
     assert.equal(createHash('sha256').update(legal.legalDocumentText(kind)).digest('hex'),hash,kind+' contract bytes changed');
   }

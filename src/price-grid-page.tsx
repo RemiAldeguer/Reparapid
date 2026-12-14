@@ -43,7 +43,7 @@ export function PriceGridContent() {
         <span className="rl-eyebrow">RÉPARAPID · L’ATELIER DE MAXXI GAMES</span>
         <h1>Grille tarifaire</h1>
         <p>Les prix de nos réparations les plus courantes, pour vos consoles et vos manettes. Les mêmes tarifs au magasin du Kremlin-Bicêtre et pour les envois depuis toute la France.</p>
-        <p className="pg-guarantee">{PRICE_GRID_GUARANTEE}</p>
+        <p className="pg-guarantee">{PRICE_GRID_GUARANTEE} <a href="/#/cgv">Voir les conditions (article 14 des CGV)</a></p>
         <p className="pg-edition">Tarifs TTC · {PRICE_GRID_EDITION}</p>
       </div>
       <nav className="pg-tabs" aria-label="Choisir un appareil">

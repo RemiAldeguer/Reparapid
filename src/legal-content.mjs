@@ -2,7 +2,7 @@
  * Public legal content shared by the storefront and contract snapshots.
  * Keep previous accepted snapshots in their records when updating this version.
  */
-export const LEGAL_VERSION = '2026-12-14';
+export const LEGAL_VERSION = '2026-12-14.2';
 export const LEGAL_SOURCES_CHECKED_AT = '2026-11-22';
 
 export const LEGAL_OPERATOR = Object.freeze({
@@ -260,7 +260,9 @@ export const LEGAL_DOCUMENTS = {
           'Le magasin répond de la bonne exécution des prestations convenues dans les conditions légales. Un diagnostic erroné, une mauvaise exécution des travaux ou un dommage imputable à sa garde ou à son intervention peut engager sa responsabilité. La constatation d’une panne différente ne suffit pas, à elle seule, à établir qu’elle lui est imputable ; elle doit être examinée au regard des circonstances et des règles de preuve applicables.',
           'Le client qui constate un défaut peut contacter l’atelier afin qu’il examine la situation et propose la solution légalement appropriée. Selon les conditions légales, ses recours peuvent comprendre une exécution correcte, une réduction du prix, une résolution et une indemnisation. Les CGV ne plafonnent pas par principe sa réparation au seul prix payé et ne l’obligent pas à renoncer aux autres recours pour demander un examen.',
           'Une réparation indépendante ne bénéficie pas automatiquement du même régime qu’une vente d’appareil. La garantie légale de conformité peut notamment concerner les pièces qui constituent l’objet principal d’un contrat ou font l’objet d’une vente distincte ; elle ne s’applique pas automatiquement aux fournitures seulement accessoires à une prestation. Les autres droits légaux, dont la garantie des vices cachés lorsqu’elle s’applique, sont préservés. La qualification dépend de l’opération réellement convenue.',
-          'Aucune durée de garantie commerciale générale n’est créée par ces CGV. Si le magasin propose une garantie commerciale pour une intervention ou une pièce, un document en précise le contenu, la durée, les modalités, le garant et les limites permises, sans réduire les garanties et droits légaux. Les risques identifiés avant intervention, tels qu’une oxydation ou une fragilité préexistante, doivent être expliqués précisément ; ils ne justifient pas une exonération globale pour tout dommage.',
+          'Garantie commerciale d’un an. VESTY GAMES 3, 30 bis avenue de Fontainebleau, 94270 Le Kremlin-Bicêtre, garantit chaque réparation réalisée par l’atelier pendant un an à compter de la restitution de l’appareil au client. La garantie couvre l’intervention réalisée et les pièces fournies et posées lors de cette intervention : si le défaut réparé réapparaît ou si une pièce posée se révèle défectueuse pendant cette durée, l’atelier reprend l’intervention gratuitement, pièces et main-d’œuvre comprises. Si la reprise est impossible, le magasin rembourse le prix de l’intervention concernée.',
+          'La garantie commerciale ne couvre pas une panne sans lien avec l’intervention réalisée, ni un dommage survenu après la restitution, notamment une chute, un choc, un contact avec un liquide, une surtension, une ouverture de l’appareil ou une intervention par un tiers. Pour la mettre en œuvre, le client contacte le magasin à contact@reparapid.fr, au 01 58 46 82 51 ou en boutique, en indiquant la référence de son dossier ou de sa facture. Elle s’applique en France.',
+          'Cette garantie commerciale s’ajoute aux garanties et droits légaux, qu’elle ne remplace ni ne réduit, notamment la garantie légale de conformité lorsqu’elle s’applique et la garantie des vices cachés des articles 1641 à 1649 du Code civil. Les risques identifiés avant intervention, tels qu’une oxydation ou une fragilité préexistante, doivent être expliqués précisément ; ils ne justifient pas une exonération globale pour tout dommage.',
         ],
       },
       {
