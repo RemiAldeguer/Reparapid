@@ -81,7 +81,7 @@ function WorkshopDrawing() {
     <circle cx="45" cy="76" r="4.2" fill={red} stroke="none"/>
     <circle cx="45" cy="89" r="3.4" fill={paper} stroke={red} strokeWidth="2.6"/>
     <path d="M55 63h20M55 76h14M55 89h9" stroke={line}/>
-    <Badge x={90} y={95}><path transform="translate(-10 -10.5) scale(.95)" d="M0 0a6 6 0 0 0 7 8l9 9a3 3 0 0 0 4-4l-9-9a6 6 0 0 0-8-7l4 4-4 3Z" stroke={paper} strokeWidth="2.6"/></Badge>
+    <Badge x={90} y={95}><path transform="scale(.86) translate(-9.94 -6.94)" d="M0 0a6 6 0 0 0 7 8l9 9a3 3 0 0 0 4-4l-9-9a6 6 0 0 0-8-7l4 4-4 3Z" stroke={paper} strokeWidth="2.9"/></Badge>
   </Drawing>;
 }
 
