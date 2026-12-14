@@ -1,4 +1,4 @@
-import {IntakeDeviceCategory, intakeCategoryCopy} from './intake-device-category';
+import {IntakeDeviceCategory, byBrand, intakeTabCopy, type IntakeDeviceTab} from './intake-device-category';
 import {PublicReputation} from './public-reputation';
 import {useEffect, useId, useRef, useState, type MouseEvent, type ReactNode, type FormEvent} from 'react';
 import {Icon} from './ui';
@@ -141,27 +141,32 @@ const homeConsoleModels = [
   ...homeConsolePriority.flatMap(id => INTAKE_MODEL_GROUPS.filter(model => model.id === id)),
   ...INTAKE_MODEL_GROUPS.filter(model => intakeDeviceType(model) === 'console' && !homeConsolePriority.includes(model.id)),
 ];
-const homePhoneFamilies = PHONE_FAMILIES.map(item => ({id: item.id, brand: item.brand, model: item.label, family: 'Téléphone', deviceType: 'smartphone' as const, illustration: 'gameboy' as const, modelIds: phoneFamilyModels(item.id).map(model => model.id)}));
+// Beside tablets, a family named after its brand alone would not say which device it is.
+const homePhoneFamilies = PHONE_FAMILIES.map(item => ({id: item.id, brand: item.brand, model: item.label === item.brand ? `Téléphone ${item.label}` : item.label, family: 'Téléphone', deviceType: 'smartphone' as const, illustration: 'gameboy' as const, modelIds: phoneFamilyModels(item.id).map(model => model.id)}));
+const homeMobileChoices = byBrand([...homePhoneFamilies, ...INTAKE_MODEL_GROUPS.filter(item => intakeDeviceType(item) === 'tablet')]);
 function HomeConsolePicker({interactive = true}: {interactive?: boolean}) {
-  const [deviceType, setDeviceType] = useState<IntakeDeviceType>('console');
+  const [deviceType, setDeviceType] = useState<IntakeDeviceTab>('console');
   const [modelId, setModelId] = useState('');
   const modelRef = useRef<HTMLInputElement>(null), helpId = useId();
-  const copy = intakeCategoryCopy[deviceType];
-  const models = deviceType === 'console' ? homeConsoleModels : deviceType === 'smartphone' ? homePhoneFamilies : INTAKE_MODEL_GROUPS.filter(item => intakeDeviceType(item) === deviceType);
+  const copy = intakeTabCopy[deviceType];
+  const models = deviceType === 'console' ? homeConsoleModels : deviceType === 'mobile' ? homeMobileChoices : INTAKE_MODEL_GROUPS.filter(item => intakeDeviceType(item) === deviceType);
+  // Phones are chosen by family here: their exact model is asked on the next step.
+  const isPhoneFamily = (item: {deviceType?: IntakeDeviceType} | undefined) => item?.deviceType === 'smartphone';
   const model = models.find(item => item.id === modelId);
   function openDevice(value: string) {
-    if (models.some(item => item.id === value)) window.location.hash = `/demande-reparation?${deviceType === 'smartphone' ? 'telephone' : 'modele'}=${encodeURIComponent(value)}`;
+    const item = models.find(item => item.id === value);
+    if (item) window.location.hash = `/demande-reparation?${isPhoneFamily(item) ? 'telephone' : 'modele'}=${encodeURIComponent(value)}`;
   }
-  function changeCategory(value: IntakeDeviceType) {setDeviceType(value); setModelId('');}
+  function changeCategory(value: IntakeDeviceTab) {setDeviceType(value); setModelId('');}
   const modelLabel = (item: typeof INTAKE_MODEL_GROUPS[number]) => item.id === 'psp' ? 'PlayStation Portable (PSP)' : item.id === 'ps-vita' ? 'PlayStation Vita (PS Vita)' : ['Nintendo', 'Sega'].includes(item.brand) && !item.model.toLocaleLowerCase('fr').includes(item.brand.toLocaleLowerCase('fr')) ? `${item.brand} ${item.model}` : item.model;
   return <section className="rp-home-picker" aria-labelledby="rp-home-picker-title">
     <div className="rp-home-picker-heading"><span aria-hidden="true">01</span><div><span>ON COMMENCE ICI</span><h2 id="rp-home-picker-title">{copy.heading}</h2></div></div>
     <IntakeDeviceCategory value={deviceType} onChange={changeCategory} disabled={!interactive}/>
-    <p id={helpId} className="rp-home-picker-help">{interactive ? deviceType === 'smartphone' ? 'Choisissez la famille de votre téléphone. Vous préciserez son modèle et sa panne à l’étape suivante.' : `Cliquez sur votre ${copy.singular} pour décrire sa panne. Vous pourrez préciser son modèle ensuite, si nécessaire.` : `Activez JavaScript pour choisir votre ${copy.singular}, ou appelez l’atelier pour préparer votre demande.`}</p>
+    <p id={helpId} className="rp-home-picker-help">{interactive ? `Cliquez sur votre ${copy.singular} pour décrire sa panne. Vous pourrez préciser son modèle ensuite, si nécessaire.` : `Activez JavaScript pour choisir votre ${copy.singular}, ou appelez l’atelier pour préparer votre demande.`}</p>
     <div className="rp-home-picker-fields">
-      <ConsolePickerSearch key={deviceType} deviceType={deviceType} label={`Votre ${copy.singular}`} placeholder={deviceType === 'smartphone' ? 'iPhone, Samsung, Google Pixel…' : copy.placeholder} value={modelId} inputRef={modelRef} descriptionId={helpId} disabled={!interactive} options={models.map(item => ({value:item.id,label:modelLabel(item),searchLabel:[item.brand, item.model, item.family, ...INTAKE_MODELS.filter(model => item.modelIds.includes(model.id)).flatMap(model => [model.model, model.id, model.id.replace(/-/g, '')])].join(' '),visual:<ShopConsoleArt item={item} small/>}))} onChange={setModelId} onConfirm={openDevice}/>
+      <ConsolePickerSearch key={deviceType} deviceType={deviceType} label={`Votre ${copy.singular}`} placeholder={copy.placeholder} value={modelId} inputRef={modelRef} descriptionId={helpId} disabled={!interactive} options={models.map(item => ({value:item.id,label:modelLabel(item),searchLabel:[item.brand, item.model, item.family, ...INTAKE_MODELS.filter(model => item.modelIds.includes(model.id)).flatMap(model => [model.model, model.id, model.id.replace(/-/g, '')])].join(' '),visual:<ShopConsoleArt item={item} small/>}))} onChange={setModelId} onConfirm={openDevice}/>
     </div>
-    <p className="rp-home-picker-note"><Icon name="info" size={14}/>{deviceType === 'smartphone' ? 'Le modèle exact sera demandé à l’étape suivante.' : model && isCustomIntakeModel(model.id) ? 'Précisez votre modèle à l’étape suivante, puis décrivez sa panne.' : 'Retrouvez ensuite les pannes proposées pour votre modèle.'}</p>
+    <p className="rp-home-picker-note"><Icon name="info" size={14}/>{isPhoneFamily(model) ? 'Le modèle exact sera demandé à l’étape suivante.' : model && isCustomIntakeModel(model.id) ? 'Précisez votre modèle à l’étape suivante, puis décrivez sa panne.' : 'Retrouvez ensuite les pannes proposées pour votre modèle.'}</p>
   </section>;
 }
 export function PublicHome({interactive = true}: {interactive?: boolean} = {}) {

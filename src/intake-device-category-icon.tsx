@@ -1,4 +1,4 @@
-import type {IntakeDeviceType} from './repair-intake-catalog';
+import type {IntakeDeviceTab} from './intake-device-category';
 
 /*!
  * IconPark, Copyright 2019-present Bytedance Inc. Apache-2.0.
@@ -61,9 +61,18 @@ function GameController() {
   </g>;
 }
 
-const categoryGlyphs = {console: HandheldConsole, smartphone: Smartphone, tablet: Tablet, accessory: GameController};
+// One tab for both: the phone stands in front of the tablet, with a gap in the tab's own colour.
+function PhoneAndTablet() {
+  return <>
+    <g transform="translate(-1 2.5) scale(.8)"><Tablet/></g>
+    <rect x="26.6" y="17.6" width="19" height="28" rx="4.4" fill="var(--device-icon-gap, white)"/>
+    <g transform="translate(22.4 18.2) scale(.6)"><Smartphone/></g>
+  </>;
+}
 
-export function DeviceCategoryIcon({type}: {type: IntakeDeviceType}) {
+const categoryGlyphs = {console: HandheldConsole, accessory: GameController, mobile: PhoneAndTablet};
+
+export function DeviceCategoryIcon({type}: {type: IntakeDeviceTab}) {
   const Glyph = categoryGlyphs[type];
   return <svg className="intake-device-glyph" width="36" height="36" viewBox="0 0 48 48"
     fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">

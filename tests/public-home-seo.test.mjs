@@ -28,7 +28,8 @@ test('homepage HTML contains the real visible service and workshop without JavaS
   for (const href of ['/guides/', '/consoles/', '/accueil/smartphones/', '/a-propos/', '/guides/ps5-bruit-ventilateur-nettoyage/']) assert.ok(html.includes(`href="${href}"`), href);
   assert.match(html, /type="search"/);
   assert.match(html, /value="ps5"/);
-  for (const label of ['Console','Téléphone','Accessoire']) assert.ok(html.includes(`>${label}</span>`));
+  for (const label of ['Console','Accessoire','Téléphone / Tablette']) assert.ok(html.includes(`>${label}</span>`));
+  for (const label of ['Téléphone','Tablette']) assert.ok(!html.includes(`>${label}</span>`), 'phones and tablets share one tab');
   const choices = [...html.matchAll(/<input[^>]*type="radio"[^>]*value="([^"]+)"/g)].map(match=>match[1]);
   assert.deepEqual(choices.slice(0,4), ['ps5','switch-2','xbox-series','switch']);
   assert.ok(!choices.includes('iphone-16') && !choices.includes('dualsense'), 'the default view stays on consoles');

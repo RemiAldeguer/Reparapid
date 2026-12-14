@@ -9,11 +9,24 @@ export const intakeCategoryCopy: Record<IntakeDeviceType, {singular: string; plu
   accessory: {singular: 'accessoire', plural: 'accessoires', heading: 'Quel accessoire réparer ?', placeholder: 'DualSense, manette Xbox, Joy-Con…'},
 };
 
-export function IntakeDeviceCategory({value, onChange, disabled = false}: {value: IntakeDeviceType; onChange: (value: IntakeDeviceType) => void; disabled?: boolean}) {
+/** Tabs are navigation only: the catalogue and the API keep phones and tablets apart. */
+export type IntakeDeviceTab = 'console' | 'accessory' | 'mobile';
+export const intakeDeviceTab = (type: IntakeDeviceType): IntakeDeviceTab => type === 'smartphone' || type === 'tablet' ? 'mobile' : type;
+export const intakeTabCopy: Record<IntakeDeviceTab, {singular: string; plural: string; heading: string; placeholder: string}> = {
+  console: intakeCategoryCopy.console,
+  accessory: intakeCategoryCopy.accessory,
+  mobile: {singular: 'appareil', plural: 'appareils', heading: 'Téléphone ou tablette à réparer ?', placeholder: 'iPhone, iPad, Galaxy, Pixel…'},
+};
+/** In the shared tab a brand's phones and tablets sit together; the custom choices close the list. */
+export function byBrand<T extends {brand: string}>(items: readonly T[]): T[] {
+  const brands = [...new Set(items.map(item => item.brand))].sort((a, b) => Number(a === 'Autre') - Number(b === 'Autre'));
+  return brands.flatMap(brand => items.filter(item => item.brand === brand));
+}
+
+export function IntakeDeviceCategory({value, onChange, disabled = false}: {value: IntakeDeviceTab; onChange: (value: IntakeDeviceTab) => void; disabled?: boolean}) {
   return <div className="intake-device-categories" role="group" aria-label="Type d’appareil">
     <button type="button" aria-pressed={value === 'console'} onClick={() => onChange('console')} disabled={disabled}><DeviceCategoryIcon type="console"/><span>Console</span></button>
     <button type="button" aria-pressed={value === 'accessory'} onClick={() => onChange('accessory')} disabled={disabled}><DeviceCategoryIcon type="accessory"/><span>Accessoire</span></button>
-    <button type="button" aria-pressed={value === 'smartphone'} onClick={() => onChange('smartphone')} disabled={disabled}><DeviceCategoryIcon type="smartphone"/><span>Téléphone</span></button>
-    <button type="button" aria-pressed={value === 'tablet'} onClick={() => onChange('tablet')} disabled={disabled}><DeviceCategoryIcon type="tablet"/><span>Tablette</span></button>
+    <button type="button" aria-pressed={value === 'mobile'} onClick={() => onChange('mobile')} disabled={disabled}><DeviceCategoryIcon type="mobile"/><span>Téléphone / Tablette</span></button>
   </div>;
 }

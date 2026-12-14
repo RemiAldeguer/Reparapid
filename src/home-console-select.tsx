@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 import {useId, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject} from 'react';
 import {Icon} from './ui';
-import type {IntakeDeviceType} from './repair-intake-catalog';
+import type {IntakeDeviceTab} from './intake-device-category';
 import sonyLogo from './assets/console-brands/sony.svg?inline';
 import nintendoLogo from './assets/console-brands/nintendo.svg?inline';
 import microsoftLogo from './assets/console-brands/microsoft.png?inline';
@@ -21,7 +21,7 @@ export function ConsoleBrandLogo({brand}: {brand: string}) {
 
 export type HomeConsoleChoice = {value: string; label: string; searchLabel?: string; visual: ReactNode};
 type Props = {
-  label?: string; placeholder?: string; deviceType?: IntakeDeviceType; value: string; options: HomeConsoleChoice[];
+  label?: string; placeholder?: string; deviceType?: IntakeDeviceTab; value: string; options: HomeConsoleChoice[];
   onChange: (value: string) => void; inputRef: RefObject<HTMLInputElement | null>;
   onConfirm?: (value: string) => void;
   disabled?: boolean; descriptionId?: string;
@@ -33,7 +33,7 @@ function normalizeSearch(value: string) {
 
 /** A visible, searchable group of native radios; typing never chooses a console. */
 export function ConsolePickerSearch({label = 'Votre console', placeholder = 'PS5, Switch, Xbox…', deviceType = 'console', value, options, onChange, onConfirm, inputRef, disabled = false, descriptionId}: Props) {
-  const wordsFor = {console:{search:'Rechercher une console',none:'Aucune console trouvée',one:'console proposée',many:'consoles proposées',all:'Voir toutes les consoles',selected:'Console sélectionnée',change:'Changer de console'},smartphone:{search:'Rechercher un téléphone',none:'Aucune famille trouvée',one:'famille de téléphones',many:'familles de téléphones',all:'Voir toutes les familles',selected:'Téléphone sélectionné',change:'Changer de téléphone'},tablet:{search:'Rechercher une tablette',none:'Aucune tablette trouvée',one:'tablette proposée',many:'tablettes proposées',all:'Voir toutes les tablettes',selected:'Tablette sélectionnée',change:'Changer de tablette'},accessory:{search:'Rechercher un accessoire',none:'Aucun accessoire trouvé',one:'accessoire proposé',many:'accessoires proposés',all:'Voir tous les accessoires',selected:'Accessoire sélectionné',change:'Changer d’accessoire'}}[deviceType];
+  const wordsFor = {console:{search:'Rechercher une console',none:'Aucune console trouvée',one:'console proposée',many:'consoles proposées',all:'Voir toutes les consoles',selected:'Console sélectionnée',change:'Changer de console'},mobile:{search:'Rechercher un téléphone ou une tablette',none:'Aucun appareil trouvé',one:'appareil proposé',many:'appareils proposés',all:'Voir tous les appareils',selected:'Appareil sélectionné',change:'Changer d’appareil'},accessory:{search:'Rechercher un accessoire',none:'Aucun accessoire trouvé',one:'accessoire proposé',many:'accessoires proposés',all:'Voir tous les accessoires',selected:'Accessoire sélectionné',change:'Changer d’accessoire'}}[deviceType];
   const id = useId(), groupRef = useRef<HTMLFieldSetElement>(null);
   const browsingWithArrows = useRef(false);
   const [query, setQuery] = useState('');
@@ -45,7 +45,7 @@ export function ConsolePickerSearch({label = 'Votre console', placeholder = 'PS5
     return words.every(word => /^[a-z]$/.test(word) ? searchableWords.includes(word) : searchable.includes(word) || compact.includes(word));
   });
   const selected = options.find(option => option.value === value);
-  const other = options.find(option => ['other', 'other-phone', 'other-tablet', 'other-accessory'].includes(option.value));
+  const others = options.filter(option => ['other', 'other-phone', 'other-tablet', 'other-accessory'].includes(option.value));
   const searchId = `${id}-search`, countId = `${id}-count`;
   function clearSearch() {setQuery(''); inputRef.current?.focus({preventScroll: true});}
   function changeConsole() {onChange(''); clearSearch();}
@@ -91,7 +91,7 @@ export function ConsolePickerSearch({label = 'Votre console', placeholder = 'PS5
         <p>Aucun modèle ne correspond à « {query.trim()} ».</p>
         <p>Essayez un autre nom ou renseignez votre modèle à l’étape suivante.</p>
         <div><button type="button" onClick={clearSearch}>{wordsFor.all}</button>
-          {other && <button type="button" onClick={() => {onChange(other.value); clearSearch(); onConfirm?.(other.value);}}>{other.label}</button>}
+          {others.map(other => <button type="button" key={other.value} onClick={() => {onChange(other.value); clearSearch(); onConfirm?.(other.value);}}>{other.label}</button>)}
         </div>
       </div>}
     </fieldset>
