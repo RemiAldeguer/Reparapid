@@ -70,12 +70,12 @@ function HomeRepairJourney({interactive = true}: {interactive?: boolean}) {
       <ol className="rp-how-steps" aria-label="Les quatre étapes de votre réparation">{repairJourneySteps.map(step => <li className="rp-how-step" key={step.number}>
         <span className="rp-how-step-number" aria-hidden="true">{step.number}</span>
         <div className="rp-how-step-card">
+          <div className="rp-how-step-art"><HomeRepairJourneyArt kind={step.kind}/></div>
           <div className="rp-how-step-copy">
             <h3>{step.title}</h3>
             <p>{step.text}</p>
             {step.tags.length > 0 && <p className="rp-how-step-tags">{step.tags.map(tag => <span key={tag}>{tag}</span>)}</p>}
           </div>
-          <div className="rp-how-step-art"><HomeRepairJourneyArt kind={step.kind}/></div>
         </div>
       </li>)}</ol>
       <div className="rp-how-actions"><a className="rp-button rp-primary" href="#/demande-reparation">Commencer ma demande<Icon name="arrow" size={18}/></a><a className="rp-text-link" href="#/espace-client">Suivre mon dossier<Icon name="right" size={16}/></a></div>
