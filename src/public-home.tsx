@@ -48,7 +48,7 @@ function HomeRepairVideo() {
       <source src="/reparapid-comment-ca-marche.mp4" type="video/mp4"/>
       <track kind="captions" src="/reparapid-comment-ca-marche.vtt" srcLang="fr" label="Français"/>
     </video>
-    <figcaption id="rp-how-video-caption"><span>La réparation à distance en 4 étapes, en 43 secondes. Sous-titres disponibles.</span><small>Voix de synthèse · dossier d’exemple fictif · musique originale.</small></figcaption>
+    <figcaption id="rp-how-video-caption"><span>La réparation à distance en 4 étapes · sous-titres disponibles</span><small>Voix de synthèse et dossier fictif.</small></figcaption>
   </figure>;
 }
 function HomeRepairJourney() {
@@ -63,7 +63,6 @@ function HomeRepairJourney() {
         {index < repairJourneySteps.length - 1 && <span className="rp-step-link" aria-hidden="true"><Icon name="arrow" size={19}/></span>}
       </li>)}</ol>
       <div className="rp-journey-actions"><a className="rp-button rp-primary" href="#/demande-reparation">Commencer ma demande<Icon name="arrow" size={18}/></a><a className="rp-text-link" href="#/espace-client">Suivre mon dossier<Icon name="right" size={16}/></a></div>
-      <p className="rp-journey-note">Montant confirmé après diagnostic. Aucun paiement dans le formulaire. Transport aller à prévoir.</p>
     </div>
   </section>;
 }

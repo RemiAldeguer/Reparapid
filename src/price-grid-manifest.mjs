@@ -5,11 +5,10 @@
 export const PRICE_GRID_EDITION = 'Janvier 2027';
 export const PRICE_GRID_UPDATED_DATE = '2026-12-14';
 
-// Phrases reprises de la grille du magasin. À faire valider avant publication :
-// la garantie d'un an doit figurer dans les CGV (garantie commerciale) et le
-// montant du diagnostic doit correspondre à la politique d'envoi retenue.
+// Phrases reprises de la grille du magasin. La garantie d'un an figure dans les
+// CGV (article 14). Aucun diagnostic n'est facturé (décision du 14 décembre 2026).
 export const PRICE_GRID_GUARANTEE = 'Toutes nos réparations sont garanties 1 an.';
-export const PRICE_GRID_QUOTE_NOTE = 'Sur devis : un envoi est nécessaire pour un diagnostic détaillé, facturé 19,99 € si la console n’est pas réparable ou si le devis est refusé.';
+export const PRICE_GRID_QUOTE_NOTE = 'Sur devis : envoyez l’appareil, l’atelier l’examine et vous propose un devis avant toute intervention. Aucuns frais de diagnostic.';
 export const PRICE_GRID_REQUEST_NOTE = 'Sur demande : les prix du marché 2026-2027 des disques et SSD ne sont pas stables.';
 
 const fixed = (label, price, extra = {}) => ({label, mode: 'fixed', price, ...extra});
@@ -36,14 +35,14 @@ const groups = [
       {id: 'dualsense', name: 'DualSense', art: {brand: 'Sony', model: 'DualSense PS5'}, intakeModel: 'dualsense', lines: [
         fixed('Sticks analogiques classiques', 29.99, {unit: 'la paire', detail: PAIR}),
         fixed('Sticks analogiques Hall Effect TMR', 39.99, {unit: 'la paire', detail: PAIR}),
-        from('Autre réparation', 35, {detail: 'Port de charge, module…'}),
+        from('Autre réparation', 35, {detail: 'Port de charge, touches…'}),
       ]},
       {id: 'dualsense-edge', name: 'DualSense Edge', art: {brand: 'Sony', model: 'DualSense Edge PS5'}, intakeModel: 'dualsense-edge', lines: [
         fixed('Stick analogique classique', 29.99, {unit: 'la pièce', detail: 'Pièce neuve officielle.'}),
         fixed('Reconditionnement des sticks classiques', 39.99, {unit: 'la paire'}),
         fixed('Stick analogique Hall Effect TMR', 49.99, {unit: 'la pièce', detail: 'Le module et le stick Hall Effect TMR.'}),
         fixed('Reconditionnement des sticks Hall Effect TMR', 49.99, {unit: 'la paire'}),
-        from('Autre réparation', 39.99, {detail: 'Port de charge, module…'}),
+        from('Autre réparation', 39.99, {detail: 'Port de charge, touches…'}),
       ]},
     ],
   },
@@ -90,7 +89,7 @@ const groups = [
       ]},
       {id: 'xbox-series-controller', name: 'Manette Xbox Series', art: {brand: 'Microsoft', model: 'Manette Xbox Series'}, intakeModel: 'xbox-series-controller', lines: [
         fixed('Sticks analogiques', 29.99, {unit: 'la paire', detail: PAIR}),
-        from('Autre réparation', 35, {detail: 'Port de charge, module…'}),
+        from('Autre réparation', 29.99, {detail: 'Port de charge, touches…'}),
       ]},
       {id: 'xbox-one-controller', name: 'Manette Xbox One', art: {brand: 'Microsoft', model: 'Manette Xbox One'}, intakeModel: 'xbox-one-controller', lines: [
         fixed('Stick analogique classique', 29.99, {unit: 'la pièce'}),
