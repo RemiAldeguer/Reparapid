@@ -37,32 +37,48 @@ export function StorefrontShell({children, compact = false, enableIntake = true}
 const googleReviewsUrl = 'https://www.google.com/maps/search/?api=1&query=Reparapid%20Le%20Kremlin-Bicetre&query_place_id=ChIJIxKphttx5kcRw7EU2fbERBg';
 const googleDirectionsUrl = 'https://www.google.com/maps/dir/?api=1&destination=Reparapid%20Le%20Kremlin-Bicetre&destination_place_id=ChIJIxKphttx5kcRw7EU2fbERBg';
 const repairJourneySteps = [
-  {number: '01', kind: 'request', title: 'Faites votre demande', text: 'Choisissez votre console, décrivez la panne, puis créez votre compte ou connectez-vous.'},
-  {number: '02', kind: 'shipping', title: 'Envoyez votre console', text: 'Imprimez et découpez la fiche. Gardez le talon, puis envoyez la console protégée avec la fiche atelier, à l’adresse confirmée.'},
-  {number: '03', kind: 'workshop', title: 'Suivez la réparation', text: 'Suivez l’avancement avec Maxxi Games dans votre compte. Quand la console est prête, convenez de son retrait ou de son retour.'},
+  {number: '01', kind: 'request', title: 'Faites votre demande', text: 'Choisissez votre console, décrivez la panne, puis créez votre compte ou connectez-vous.', tags: []},
+  {number: '02', kind: 'shipping', title: 'Envoyez votre console', text: 'Imprimez et découpez la fiche. Gardez le talon, puis envoyez la console protégée avec la fiche atelier, à l’adresse confirmée.', tags: ['Talon chez vous', 'Fiche dans le colis']},
+  {number: '03', kind: 'quote', title: 'Validez le devis', text: 'L’atelier examine votre console et détaille son devis dans votre dossier. Vous l’acceptez ou le refusez avant toute réparation.', tags: []},
+  {number: '04', kind: 'workshop', title: 'Suivez la réparation', text: 'Suivez l’avancement avec Maxxi Games dans votre compte. Quand la console est prête, convenez de son retrait ou de son retour.', tags: []},
 ] as const;
 // Vidéo explicative servie par le site lui-même : aucun lecteur tiers ni cookie, chargement au clic.
-function HomeRepairVideo() {
+// Sans JavaScript, le lecteur natif reste affiché ; avec, un bouton de lecture couvre l’image jusqu’au premier clic.
+function HomeRepairVideo({interactive = true}: {interactive?: boolean}) {
+  const video = useRef<HTMLVideoElement>(null);
+  const [started, setStarted] = useState(false);
+  const start = () => { setStarted(true); void video.current?.play().catch(() => undefined); };
   return <figure className="rp-how-video">
-    <video controls preload="none" playsInline poster="/reparapid-comment-ca-marche.webp" width={1920} height={1080} aria-label="Vidéo : comment fonctionne la réparation à distance RépaRapid" aria-describedby="rp-how-video-caption">
-      <source src="/reparapid-comment-ca-marche.mp4" type="video/mp4"/>
-      <track kind="captions" src="/reparapid-comment-ca-marche.vtt" srcLang="fr" label="Français"/>
-    </video>
+    <div className="rp-how-video-frame">
+      <video ref={video} controls={!interactive || started} preload="none" playsInline poster="/reparapid-comment-ca-marche.webp" width={1920} height={1080} aria-label="Vidéo : comment fonctionne la réparation à distance RépaRapid" aria-describedby="rp-how-video-caption" onPlay={() => setStarted(true)}>
+        <source src="/reparapid-comment-ca-marche.mp4" type="video/mp4"/>
+        <track kind="captions" src="/reparapid-comment-ca-marche.vtt" srcLang="fr" label="Français"/>
+      </video>
+      {interactive && !started && <button className="rp-how-video-play" type="button" onClick={start} aria-describedby="rp-how-video-caption"><span><i aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.9l11-6.8a1 1 0 0 0 0-1.8l-11-6.8a1 1 0 0 0-1.5.9Z"/></svg></i>Voir la vidéo</span></button>}
+    </div>
     <figcaption id="rp-how-video-caption"><span>La réparation à distance en 4 étapes · sous-titres disponibles</span><small>Voix de synthèse et dossier fictif.</small></figcaption>
   </figure>;
 }
-function HomeRepairJourney() {
+function HomeRepairJourney({interactive = true}: {interactive?: boolean}) {
   return <section className="rp-how" id="rp-how" tabIndex={-1} aria-labelledby="rp-how-title">
-    <div className="rp-shell">
-      <div className="rp-section-heading"><h2 id="rp-how-title">Comment ça marche ?</h2></div>
-      <HomeRepairVideo/>
-      <ol className="rp-steps" aria-label="Les trois étapes de votre réparation">{repairJourneySteps.map((step, index) => <li className="rp-journey-step" key={step.number}>
-        <div className="rp-step-top"><span className="rp-step-number" aria-hidden="true">{step.number}</span><h3>{step.title}</h3></div>
-        <figure className="rp-step-illustration"><HomeRepairJourneyArt kind={step.kind}/>{step.kind === 'shipping' && <figcaption><span>Talon chez vous</span><span>Fiche dans le colis</span></figcaption>}</figure>
-        <p className="rp-step-description">{step.text}</p>
-        {index < repairJourneySteps.length - 1 && <span className="rp-step-link" aria-hidden="true"><Icon name="arrow" size={19}/></span>}
+    <div className="rp-shell rp-how-layout">
+      <div className="rp-section-heading rp-how-intro">
+        <div><span className="rp-eyebrow">RÉPARATION À DISTANCE · PARTOUT EN FRANCE</span><h2 id="rp-how-title">Comment ça marche ?</h2></div>
+        <p>Quatre étapes, de votre demande en ligne au retour de votre console réparée.</p>
+      </div>
+      <HomeRepairVideo interactive={interactive}/>
+      <ol className="rp-how-steps" aria-label="Les quatre étapes de votre réparation">{repairJourneySteps.map(step => <li className="rp-how-step" key={step.number}>
+        <span className="rp-how-step-number" aria-hidden="true">{step.number}</span>
+        <div className="rp-how-step-card">
+          <div className="rp-how-step-copy">
+            <h3>{step.title}</h3>
+            <p>{step.text}</p>
+            {step.tags.length > 0 && <p className="rp-how-step-tags">{step.tags.map(tag => <span key={tag}>{tag}</span>)}</p>}
+          </div>
+          <div className="rp-how-step-art"><HomeRepairJourneyArt kind={step.kind}/></div>
+        </div>
       </li>)}</ol>
-      <div className="rp-journey-actions"><a className="rp-button rp-primary" href="#/demande-reparation">Commencer ma demande<Icon name="arrow" size={18}/></a><a className="rp-text-link" href="#/espace-client">Suivre mon dossier<Icon name="right" size={16}/></a></div>
+      <div className="rp-how-actions"><a className="rp-button rp-primary" href="#/demande-reparation">Commencer ma demande<Icon name="arrow" size={18}/></a><a className="rp-text-link" href="#/espace-client">Suivre mon dossier<Icon name="right" size={16}/></a></div>
     </div>
   </section>;
 }
@@ -181,7 +197,7 @@ export function PublicHome({interactive = true}: {interactive?: boolean} = {}) {
       <p>L’atelier Maxxi Games reçoit votre colis au Kremlin-Bicêtre. Suivez votre dossier en ligne.</p>
       <div className="rp-hero-actions"><a className="rp-text-link" href="#rp-how" onClick={event => sectionLink(event, 'rp-how')}>Comment ça marche<Icon name="down" size={16}/></a><a className="rp-text-link rp-home-full-form" href="#/demande-reparation">Ouvrir le formulaire complet<Icon name="arrow" size={16}/></a></div><p className="rp-hero-note"><Icon name="info" size={16}/>Le montant de l’intervention est confirmé après diagnostic.</p>
     </div><HomeConsolePicker interactive={interactive}/><a className="rp-hero-photo-credit" href="https://www.gamepedia.fr/magasins-de-jeux-video/94043-le-kremlin-bicetre/cjhccaffbcfhddjhbij.htm" target="_blank" rel="noopener noreferrer">Photo de la devanture : Google User Content</a></section>
-    <HomeRepairJourney/>
+    <HomeRepairJourney interactive={interactive}/>
     <PublicReputation source="reparapid"/>
     <div className="rp-trust-strip"><div className="rp-shell"><span><Icon name="gamepad" size={20}/>Consoles de salon & portables</span><span><Icon name="wrench" size={20}/>Diagnostic à l’atelier</span><span><Icon name="user" size={20}/>Suivi dans votre compte</span></div></div>
     <StoreCommitments/>

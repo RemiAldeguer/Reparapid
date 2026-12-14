@@ -1,6 +1,6 @@
 import type {ReactNode} from 'react';
 
-type JourneyKind = 'request' | 'shipping' | 'workshop';
+type JourneyKind = 'request' | 'shipping' | 'quote' | 'workshop';
 
 const ink = '#382f2d';
 const red = '#a32720';
@@ -105,8 +105,32 @@ function WorkshopDrawing() {
   </Drawing>;
 }
 
+function QuoteDrawing() {
+  return <Drawing>
+    <ellipse cx="74" cy="150" rx="62" ry="7" fill={warm} stroke="none"/>
+    <ellipse cx="250" cy="153" rx="56" ry="6" fill={warm} stroke="none"/>
+    <rect x="18" y="56" width="112" height="62" rx="14" fill={warm}/>
+    <rect x="42" y="66" width="64" height="42" rx="3" fill={paper}/>
+    <path d="M30 82v10m-5-5h10m84-6v1m0 9v1" stroke={red}/>
+    <circle cx="88" cy="96" r="24" fill={paper}/>
+    <path d="m105 113 21 21" strokeWidth="6"/>
+    <path d="M88 84v14m0 8v1" stroke={red} strokeWidth="3.5"/>
+    <path d="M143 86h43m-9-9 9 9-9 9" stroke={red} strokeWidth="3.5"/>
+    <rect x="204" y="16" width="94" height="130" rx="9" fill={paper}/>
+    <path d="M217 35h34" stroke={red} strokeWidth="3.5"/>
+    <path d="M217 53h68m-68 12h52m-52 12h62" stroke="#a69891"/>
+    <path d="M217 92h68" stroke="#d7cdc5"/>
+    <rect x="243" y="100" width="42" height="17" rx="4" fill={rose} stroke={red} strokeWidth="2"/>
+    <path d="M251 109h26" stroke={red}/>
+    <path d="M217 109h14" stroke="#a69891"/>
+    <path d="M217 131h34" stroke="#a69891"/>
+    <Check x={286} y={136}/>
+  </Drawing>;
+}
+
 export function HomeRepairJourneyArt({kind}: {kind: JourneyKind}) {
   if (kind === 'request') return <RequestDrawing/>;
   if (kind === 'shipping') return <ShippingDrawing/>;
+  if (kind === 'quote') return <QuoteDrawing/>;
   return <WorkshopDrawing/>;
 }

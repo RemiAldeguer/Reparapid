@@ -145,25 +145,43 @@
 @media(max-width:1000px){.rp-contact-grid{gap:19px}.rp-contact-details,.rp-contact-form{padding:25px}.rp-header>nav{gap:19px}}
 @media(max-width:680px){.rp-contact{padding:43px 0;scroll-margin-top:16px}.rp-contact-grid{grid-template-columns:minmax(0,1fr);gap:17px}.rp-contact-details,.rp-contact-form{padding:23px}.rp-contact .rp-section-heading>p{font-size:11px}.rp-contact-store{font-size:17px;margin-bottom:22px}.rp-contact-row{gap:12px;margin-top:20px}.rp-contact-row a,.rp-contact-row address,.rp-contact-row p{font-size:12px}.rp-contact-hours{gap:10px;margin-top:23px;padding-top:20px}.rp-contact-hours strong{font-size:11px}.rp-contact-form>h3{font-size:22px;margin-bottom:19px}.rp-contact-fields{grid-template-columns:minmax(0,1fr);gap:15px}.rp-contact-fields input,.rp-contact-fields textarea{font-size:16px}.rp-contact-mail-note{font-size:10px}.rp-contact-form>.rp-button{width:100%}.rp-header>nav{gap:16px;flex-wrap:wrap}}
 
-/* A short, illustrated repair journey directly below the hero. */
-.rp-how{padding:52px 0}
-.rp-how .rp-section-heading{margin-bottom:25px}
-.rp-how .rp-section-heading h2{margin-top:0}
-.rp-how .rp-steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:0}
-.rp-how .rp-journey-step{display:flex;flex-direction:column;min-width:0;position:relative;padding:22px;border:1px solid #e5dfdb;border-radius:12px;background:#fff}
-.rp-how .rp-step-top{display:flex;align-items:center;gap:12px;min-height:40px}
-.rp-how .rp-step-number{display:grid;place-items:center;width:36px;height:36px;flex-shrink:0;border-radius:8px;background:#f7e9e9;color:#a32720;font-family:'Oxanium',Arial,sans-serif;font-size:18px;font-weight:700;line-height:1}
-.rp-how .rp-steps h3{font-size:19px;line-height:1.4;letter-spacing:-.3px;color:#252525}
-.rp-step-illustration{position:relative;width:100%;max-width:280px;align-self:center;margin:17px 0 14px;padding-bottom:22px}
-.rp-step-illustration>svg{display:block;width:100%;height:auto;aspect-ratio:320/170}
-.rp-step-illustration>figcaption{position:absolute;inset:auto 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;font-size:9px;font-weight:650;line-height:1.5;text-align:center;color:#8e3931}
-.rp-how .rp-step-description{font-size:13px;line-height:1.8;max-width:none;margin:0;color:#646464}
-.rp-how .rp-step-link{position:absolute;top:151px;right:-25px;display:grid;place-items:center;width:25px;height:19px;color:#a32720;z-index:1}
-.rp-journey-actions{display:flex;align-items:center;justify-content:center;gap:24px;flex-wrap:wrap;margin-top:25px}
-.rp-journey-actions>.rp-text-link{font-size:12px;line-height:1.8}
-@media(max-width:1100px){.rp-how .rp-steps{gap:16px}.rp-how .rp-journey-step{padding:18px}.rp-how .rp-steps h3{font-size:18px}.rp-how .rp-step-link{right:-17px;width:17px}}
-@media(max-width:900px){.rp-how .rp-steps{grid-template-columns:minmax(0,1fr);max-width:600px;margin-inline:auto;gap:26px}.rp-how .rp-step-link{top:auto;bottom:-23px;right:calc(50% - 10px);width:20px;transform:rotate(90deg)}.rp-how .rp-steps h3{font-size:21px}}
-@media(max-width:680px){.rp-how{padding:36px 0}.rp-how .rp-journey-step{padding:20px}.rp-how .rp-steps h3{font-size:19px}.rp-step-illustration{max-width:260px;margin:15px 0 12px}.rp-how .rp-step-description{font-size:12px}.rp-journey-actions{gap:17px;margin-top:23px}.rp-journey-actions>.rp-button{width:100%;justify-content:center;white-space:normal;text-align:center;line-height:1.6}.rp-journey-note{text-align:left;font-size:10px}}
+/* How it works: heading, video and call to action on the left, the four steps as a timeline on the right. */
+.rp-how{padding:64px 0}
+.rp-how-layout{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);grid-template-areas:"intro steps" "video steps" "actions steps";grid-template-rows:auto auto 1fr;column-gap:52px;align-items:start}
+.rp-how .rp-how-intro{grid-area:intro;flex-direction:column;align-items:flex-start;gap:11px;margin-bottom:24px}
+.rp-how .rp-how-intro h2{margin-top:10px}
+.rp-how .rp-eyebrow{color:#96231d}
+.rp-how .rp-how-intro>p{max-width:430px;margin:0;font-size:14px;line-height:1.7;color:#5d5d5d}
+.rp-how-video{grid-area:video;margin:0;min-width:0}
+.rp-how-video-frame{container-type:inline-size;position:relative;border-radius:16px;overflow:hidden;background:#111;box-shadow:0 22px 44px #3b0f0c24,0 0 0 1px #0000000f}
+.rp-how-video video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#f3eee8}
+.rp-how-video-play{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:flex-start;width:100%;padding:20px;border:0;background:linear-gradient(180deg,#0000 62%,#2a0a0820);color:#fff;cursor:pointer;font:inherit}
+.rp-how-video-play>span{display:inline-flex;align-items:center;gap:11px;padding:8px 18px 8px 8px;border-radius:999px;background:#a32720;box-shadow:0 8px 20px #5a121050;font-family:'Oxanium',Arial,sans-serif;font-size:14px;font-weight:700;line-height:1.5;transition:background-color .16s ease,transform .16s ease}
+.rp-how-video-play i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fff;color:#a32720}
+.rp-how-video-play i>svg{margin-left:2px}
+.rp-how-video-play:hover>span{background:#8c1f19;transform:translateY(-1px)}
+/* Narrow player: the label would cover the poster's tagline, so only the round play mark stays (the label is still read aloud). */
+@container (max-width:540px){.rp-how-video-play{padding:12px}.rp-how-video-play>span{gap:0;padding:6px;font-size:0}}
+.rp-how-video-play:focus-visible{outline:3px solid #a32720;outline-offset:3px;border-radius:16px}
+.rp-how-video figcaption{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 10px;margin-top:13px;font-size:12px;line-height:1.7;color:#575757}
+.rp-how-video figcaption small{font-size:11px;color:#767676}
+.rp-how-actions{grid-area:actions;display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:24px}
+.rp-how-actions>.rp-text-link{font-size:12px;line-height:1.8}
+.rp-how-steps{grid-area:steps;display:grid;gap:12px;list-style:none;margin:0;padding:0}
+.rp-how-step{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr);gap:16px;align-items:center}
+.rp-how-step:not(:last-child):before{content:'';position:absolute;left:19px;top:calc(50% + 24px);height:calc(100% - 36px);width:2px;background:repeating-linear-gradient(180deg,#d7aaa5 0 5px,#0000 5px 10px)}
+.rp-how-step-number{position:relative;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#a32720;color:#fff;font-family:'Oxanium',Arial,sans-serif;font-size:15px;font-weight:700;line-height:1}
+.rp-how-step-card{display:grid;grid-template-columns:minmax(0,1fr) 158px;gap:18px;align-items:center;min-width:0;padding:15px 18px;border:1px solid #e5dfdb;border-radius:14px;background:#fff}
+.rp-how-step-copy{min-width:0}
+.rp-how-step-copy h3{font-size:18px;line-height:1.4;letter-spacing:-.3px;font-weight:700;color:#252525}
+.rp-how-step-copy p{margin:5px 0 0;font-size:13px;line-height:1.65;color:#5f5f5f}
+.rp-how-step-copy .rp-how-step-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.rp-how-step-tags>span{padding:2px 10px;border-radius:999px;background:#f8e9e7;color:#8a2a23;font-size:10.5px;font-weight:650;line-height:1.7;white-space:nowrap}
+.rp-how-step-art>svg{display:block;width:100%;height:auto;aspect-ratio:320/170}
+@media(max-width:1100px){.rp-how-layout{column-gap:32px}.rp-how-step-card{grid-template-columns:minmax(0,1fr) 128px;gap:14px;padding:14px 15px}}
+@media(max-width:1000px){.rp-how-layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"intro" "video" "steps" "actions";grid-template-rows:none;max-width:640px}.rp-how-steps{margin-top:30px}.rp-how-step-card{grid-template-columns:minmax(0,1fr) 168px;gap:18px;padding:16px 18px}.rp-how-actions{justify-content:center;margin-top:26px}}
+@media(max-width:680px){.rp-how{padding:40px 0}.rp-how .rp-how-intro{margin-bottom:20px}.rp-how .rp-how-intro>p{font-size:13px}.rp-how-video-frame{border-radius:12px}.rp-how-video figcaption{font-size:11px}.rp-how-video figcaption small{font-size:10px}.rp-how-steps{margin-top:26px;gap:11px}.rp-how-step{grid-template-columns:32px minmax(0,1fr);gap:11px;align-items:start}.rp-how-step-number{width:32px;height:32px;margin-top:14px;font-size:13px}.rp-how-step:not(:last-child):before{left:15px;top:50px;height:calc(100% - 28px)}.rp-how-step-card{grid-template-columns:minmax(0,1fr);gap:10px;padding:14px 16px 15px}.rp-how-step-art{order:-1;width:100%;max-width:176px;margin:0 auto}.rp-how-step-copy h3{font-size:17px}.rp-how-step-copy p{font-size:12.5px}.rp-how-actions{gap:14px}.rp-how-actions>.rp-button{width:100%;justify-content:center;white-space:normal;text-align:center;line-height:1.6}}
+@media(prefers-reduced-motion:reduce){.rp-how-video-play>span{transition:none}.rp-how-video-play:hover>span{transform:none}}
 
 /* Start the repair request directly from the home page. */
 .rp-hero-copy,.rp-home-picker{min-width:0}
@@ -245,5 +263,3 @@
  .reparapid-site :is(.rp-button,.rp-device-card),.rp-home-picker :is(.console-picker-option,.console-picker-search-field,.console-picker-clear,.console-picker-selection){animation:none;transition:none}
  .reparapid-site .rp-button:is(:hover,:active):not(:disabled),.reparapid-site .rp-device-card:hover,.rp-home-picker .console-picker-option:is(:hover,:active){transform:none}
 }
-.rp-how-video{max-width:880px;margin:0 auto 6px}.rp-how-video video{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:14px;background:#111;box-shadow:0 18px 40px #00000024}.rp-how-video figcaption{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:13px;text-align:center;font-size:12px;color:#5f5f5f}.rp-how-video figcaption small{font-size:10px;color:#7a7a7a}
-@media(max-width:680px){.rp-how-video video{border-radius:10px}.rp-how-video figcaption{font-size:11px}.rp-how-video figcaption small{font-size:9px}}
