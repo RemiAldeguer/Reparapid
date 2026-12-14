@@ -62,7 +62,7 @@ function InvoiceDocument({invoice}: {invoice: InvoiceSnapshot}) {
       </tr>)}</tbody>
     </table>
     <div className="invoice-document-bottom">
-      <div className="invoice-document-mentions">{!simple && invoice.taxNote && <section><h3>Mention de TVA</h3><p className="invoice-multiline">{invoice.taxNote}</p></section>}{invoice.notes && <section><h3>Informations complémentaires</h3><p className="invoice-multiline">{invoice.notes}</p></section>}</div>
+      <div className="invoice-document-mentions">{!simple && invoice.taxNote && <section><h3>Mention de TVA</h3><p className="invoice-multiline">{invoice.taxNote}</p></section>}{invoice.notes && <section><h3>Informations complémentaires</h3><p className="invoice-multiline">{invoice.notes}</p></section>}<section><h3>Médiation de la consommation</h3><p>En cas de litige non résolu avec le magasin, le consommateur peut saisir gratuitement le médiateur CM2C, 49 rue de Ponthieu, 75008 Paris — www.cm2c.net.</p></section></div>
       <dl className="invoice-document-totals">{included && <><div><dt>Total hors TVA</dt><dd>{money(invoice.subtotal)}</dd></div><div><dt>TVA comprise ({new Intl.NumberFormat('fr-FR', {maximumFractionDigits: 2}).format(invoice.taxRate)} %)</dt><dd>{money(invoice.tax)}</dd></div></>}<div className="invoice-document-grand-total"><dt>{included ? 'Total TTC' : 'Total facture'}</dt><dd>{money(invoice.total)}</dd></div></dl>
     </div>
     <footer className="invoice-document-footer"><span>{workshopDisplayName(invoice.seller.name)}</span><span>{reference} · Montants en euros</span></footer>

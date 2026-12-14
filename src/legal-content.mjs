@@ -2,7 +2,7 @@
  * Public legal content shared by the storefront and contract snapshots.
  * Keep previous accepted snapshots in their records when updating this version.
  */
-export const LEGAL_VERSION = '2026-11-23.2';
+export const LEGAL_VERSION = '2026-12-14';
 export const LEGAL_SOURCES_CHECKED_AT = '2026-11-22';
 
 export const LEGAL_OPERATOR = Object.freeze({
@@ -133,7 +133,7 @@ export const LEGAL_DOCUMENTS = {
   },
   cgv: {
     title: 'Conditions générales de vente et de réparation',
-    intro: 'Ces conditions concernent les prestations proposées aux consommateurs par VESTY GAMES 3, SARL exploitant l’enseigne Maxxi Games et le service RépaRapid. Le contrat de réparation est conclu avec cette société. Elles décrivent le parcours réel : demande, envoi, diagnostic, proposition, choix du client, paiement convenu et restitution. Les coordonnées du médiateur de la consommation sont une information à compléter par Maxxi Games ; aucun organisme n’est désigné dans le présent document. Les droits légaux du consommateur demeurent applicables.',
+    intro: 'Ces conditions concernent les prestations proposées aux consommateurs par VESTY GAMES 3, SARL exploitant l’enseigne Maxxi Games et le service RépaRapid. Le contrat de réparation est conclu avec cette société. Elles décrivent le parcours réel : demande, envoi, diagnostic, proposition, choix du client, paiement convenu et restitution. Le médiateur de la consommation désigné est CM2C (article 17). Les droits légaux du consommateur demeurent applicables.',
     sections: [
       {
         id: 'champ-application',
@@ -286,7 +286,7 @@ export const LEGAL_DOCUMENTS = {
         paragraphs: [
           'Le client peut adresser sa réclamation, en indiquant la référence du dossier et la solution recherchée, à contact@reparapid.fr ou à VESTY GAMES 3 — Maxxi Games, 30–30 bis avenue de Fontainebleau, 94270 Le Kremlin-Bicêtre. Le magasin examine les éléments transmis et répond par un moyen adapté. Cette démarche ne limite pas les recours légaux.',
           'Le consommateur dispose du droit de recourir gratuitement à un médiateur de la consommation pour les litiges éligibles, après avoir tenté de résoudre le différend par une réclamation écrite auprès du professionnel, dans les conditions des articles L. 612-1 et suivants du Code de la consommation. Le recours au médiateur ne peut pas être imposé comme une renonciation à saisir le juge.',
-          'Information à compléter par Maxxi Games : nom du médiateur de la consommation effectivement choisi, adresse postale et adresse de son site internet. Aucun médiateur n’est actuellement renseigné. L’obligation de désigner un dispositif compétent et de communiquer ses coordonnées reste à la charge de VESTY GAMES 3 ; la présente indication ne remplace pas ces coordonnées et ne vaut pas adhésion à un organisme.',
+          'Médiateur de la consommation désigné par VESTY GAMES 3 : CM2C, 49 rue de Ponthieu, 75008 Paris — site internet : https://www.cm2c.net. Le consommateur peut le saisir en ligne sur ce site ou par courrier à cette adresse, au plus tard un an après sa réclamation écrite auprès du magasin.',
         ],
       },
       {
@@ -307,23 +307,22 @@ export const LEGAL_DOCUMENTS = {
   },
   mentions: {
     title: 'Mentions légales',
-    intro: 'RépaRapid est un service édité et exploité par VESTY GAMES 3 sous l’enseigne Maxxi Games. Cette page identifie le professionnel et les contacts utiles. Les informations expressément signalées comme restant à compléter doivent être renseignées par l’exploitant ; elles ne sont pas remplacées par une donnée supposée.',
+    intro: 'RépaRapid est un service édité et exploité par VESTY GAMES 3 sous l’enseigne Maxxi Games. Cette page identifie le professionnel et les contacts utiles.',
     sections: [
       {
         id: 'editeur',
         title: '1. Éditeur et exploitant',
         paragraphs: [
-          'Dénomination : VESTY GAMES 3. Forme juridique : société à responsabilité limitée (SARL). Enseigne : Maxxi Games. Service : RépaRapid.',
-          'SIREN : 799 620 570. SIRET : 799 620 570 00017. Immatriculation : RCS Créteil 799 620 570. Adresse : 30–30 bis avenue de Fontainebleau, 94270 Le Kremlin-Bicêtre, France.',
+          'Dénomination : VESTY GAMES 3. Forme juridique : société à responsabilité limitée (SARL) au capital de 8 000 €. Enseigne : Maxxi Games. Service : RépaRapid.',
+          'SIREN : 799 620 570. SIRET : 799 620 570 00017. Immatriculation : RCS Créteil 799 620 570. Numéro de TVA intracommunautaire : FR21799620570. Adresse : 30–30 bis avenue de Fontainebleau, 94270 Le Kremlin-Bicêtre, France.',
           'Contact : contact@reparapid.fr — téléphone : 01 58 46 82 51. Adresse habituelle d’envoi des consoles : 30 bis avenue de Fontainebleau, 94270 Le Kremlin-Bicêtre, sous réserve de la confirmation et des instructions figurant dans le dossier avant l’expédition.',
-          'Informations à compléter par VESTY GAMES 3 : montant du capital social et, si applicable, numéro individuel d’identification à la TVA. Ces éléments ne sont pas présumés à partir des autres identifiants.',
         ],
       },
       {
         id: 'publication',
         title: '2. Direction de la publication',
         paragraphs: [
-          'La publication est placée sous la responsabilité du représentant légal de VESTY GAMES 3. Son nom et sa qualité précise sont des informations à compléter par la société ; aucun nom de personne physique non confirmé n’est publié ici.',
+          'Directeur de la publication : Steve Haddadou, gérant de VESTY GAMES 3. Contact : contact@reparapid.fr.',
         ],
       },
       {
@@ -344,9 +343,9 @@ export const LEGAL_DOCUMENTS = {
       },
       {
         id: 'mediateur',
-        title: '5. Médiation de la consommation : information à compléter',
+        title: '5. Médiation de la consommation',
         paragraphs: [
-          'Information à compléter par Maxxi Games : nom, adresse postale et site internet du médiateur de la consommation effectivement choisi par VESTY GAMES 3. Aucun médiateur n’est actuellement renseigné dans cette application. Cette mention signale l’information manquante et ne remplace pas l’obligation de l’exploitant de désigner un médiateur compétent et de communiquer ses coordonnées.',
+          'Médiateur de la consommation : CM2C, 49 rue de Ponthieu, 75008 Paris — site internet : https://www.cm2c.net.',
           'Le client peut adresser préalablement une réclamation écrite au magasin. Les CGV rappellent les principes de la médiation et les droits de recours, sans imposer de compétence territoriale exclusive au consommateur.',
         ],
       },
@@ -384,7 +383,7 @@ export const LEGAL_SOURCES = Object.freeze([
 /** Updating a notice does not change the version of accepted contract terms. */
 export function legalDocumentVersion(kind) {
   if (!Object.hasOwn(LEGAL_DOCUMENTS, kind)) throw new RangeError('Document juridique inconnu.');
-  return kind === 'mentions' ? '2026-12-04' : LEGAL_VERSION;
+  return kind === 'mentions' ? '2026-12-14' : LEGAL_VERSION;
 }
 
 /** A deterministic, self-contained text copy for downloads and accepted snapshots. */
