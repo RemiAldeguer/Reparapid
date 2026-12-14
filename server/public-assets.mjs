@@ -1,5 +1,6 @@
 import {guideCatalog, guideManifest, guideCollections} from '../src/repair-guides-manifest.mjs';
 import {repairServiceDocuments} from '../src/repair-services-manifest.mjs';
+import {priceGridScreens} from '../src/price-grid-manifest.mjs';
 import {legacyPages, legacyRedirects} from '../src/legacy-site-manifest.mjs';
 
 // Only the interface build is public. A file placed beside it must never become
@@ -24,7 +25,7 @@ const fixedAssets = new Map([
   ['/fonts/oxanium-OFL.txt', 'text/plain; charset=utf-8'],
 ]);
 const bundledAsset = /^\/assets\/[A-Za-z0-9][A-Za-z0-9_-]*-[A-Za-z0-9_-]{8}\.(js|css)$/;
-const publicPages = [guideCatalog, ...guideCollections, ...guideManifest, ...legacyPages, ...repairServiceDocuments];
+const publicPages = [guideCatalog, ...guideCollections, ...guideManifest, ...legacyPages, ...repairServiceDocuments, ...priceGridScreens];
 const generatedAssets = new Map([
   ['/llms.txt', 'text/plain; charset=utf-8'],
   ['/robots.txt', 'text/plain; charset=utf-8'],

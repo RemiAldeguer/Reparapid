@@ -1,3 +1,5 @@
+import {priceGridPage} from './price-grid-manifest.mjs';
+
 // Canonical service destinations. Article bodies stay out of the public app bundle.
 export const SERVICE_PUBLISHED_DATE = '2026-12-04';
 export const POSTAL_REPAIR_UPDATED_DATE = '2026-12-06';
@@ -35,7 +37,7 @@ export const servicePages = Object.freeze(models.map(([modelId, model, brand, fa
   });
 }));
 
-export const repairServiceDocuments = Object.freeze([...servicePages, repairByMailPage]);
+export const repairServiceDocuments = Object.freeze([...servicePages, repairByMailPage, priceGridPage]);
 
 export function serviceForGuide(guide){
  if(!['Nintendo','PlayStation','Xbox'].includes(guide.family))return undefined;

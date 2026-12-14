@@ -3,6 +3,10 @@ import {PublicPageShell} from './legacy-site-pages';
 import {ShopConsoleArt} from './shop-console-art';
 import {repairByMailPage, repairByMailSummary, servicePages, type ServiceDocument, type ServicePage} from './repair-services-manifest.mjs';
 import {RepairByMailContent} from './repair-by-mail';
+import {PriceGridContent} from './price-grid-page';
+import {priceGridPage, validatePriceGrid} from './price-grid-manifest.mjs';
+import {INTAKE_MODELS} from './repair-intake-catalog';
+export {renderPriceGridScreen} from './price-grid-page';
 import {serviceContents} from './repair-services-content';
 import {repairGuides} from './repair-guides-content';
 import {guideManifest,GUIDE_ORIGIN} from './repair-guides-manifest.mjs';
@@ -83,13 +87,14 @@ function structuredData(page: ServiceDocument, modelPage: ServicePage | undefine
 
 export function renderServiceDocument({pathname, stylesheets}: {pathname: string; stylesheets: string[]}) {
   const modelPage = servicePages.find(page => page.pathname === pathname);
-  const page = pathname === repairByMailPage.pathname ? repairByMailPage : modelPage;
+  const isPriceGrid = pathname === priceGridPage.pathname;
+  const page = pathname === repairByMailPage.pathname ? repairByMailPage : isPriceGrid ? priceGridPage : modelPage;
   if (!page) throw Error('Page de service inconnue.');
   const title = page.title + ' – RépaRapid';
   const canonical = GUIDE_ORIGIN + pathname;
-  const trail: BreadcrumbItem[] = [{name: 'Accueil', pathname: '/'}, {name: 'Consoles', pathname: '/consoles/'}];
+  const trail: BreadcrumbItem[] = isPriceGrid ? [{name: 'Accueil', pathname: '/'}] : [{name: 'Accueil', pathname: '/'}, {name: 'Consoles', pathname: '/consoles/'}];
   if (modelPage) trail.push({name: modelPage.family, pathname: modelPage.parent});
-  trail.push({name: modelPage?.model || 'Envoi postal', pathname});
+  trail.push({name: modelPage?.model || (isPriceGrid ? 'Grille tarifaire' : 'Envoi postal'), pathname});
   const jsonLd = JSON.stringify(structuredData(page, modelPage, trail)).replaceAll('<', '\\u003c');
   return '<!doctype html>\n' + renderToStaticMarkup(<html lang="fr">
     <head>
@@ -121,13 +126,14 @@ export function renderServiceDocument({pathname, stylesheets}: {pathname: string
               </li>)}
             </ol>
           </nav>
-          {modelPage ? <ServicePageBody page={modelPage}/> : <RepairByMailContent/>}
+          {modelPage ? <ServicePageBody page={modelPage}/> : isPriceGrid ? <PriceGridContent/> : <RepairByMailContent/>}
         </main>
       </PublicPageShell>
     </body>
   </html>) + '\n';
 }
 export function validateServiceContent(){
+ validatePriceGrid(INTAKE_MODELS.map(model=>model.id));
  if(Object.keys(serviceContents).length!==servicePages.length)throw Error('Le contenu des services doit correspondre au manifeste.');
  for(const page of servicePages){const c=serviceContents[page.modelId];if(!c||c.modelId!==page.modelId||!c.introduction||!c.identification||c.failures.length<3||c.faq.length<4||c.preparation.length<3||!c.sources.length)throw Error('Page de service incomplète.');
   if(page.guideSlugs.some(slug=>!guideManifest.some(guide=>guide.slug===slug)))throw Error('Tutoriel de service inconnu.');

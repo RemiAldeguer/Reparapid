@@ -10,6 +10,7 @@ import {fileURLToPath} from 'node:url';
 import {guideCatalog, guideManifest, guideCollections, GUIDE_ORIGIN, GUIDE_PUBLISHED_DATE, guidePublishedDate} from '../src/repair-guides-manifest.mjs';
 import {repairServiceDocuments, repairByMailPage} from '../src/repair-services-manifest.mjs';
 import {legacyPages, legacyRedirects, LEGACY_PUBLISHED_DATE} from '../src/legacy-site-manifest.mjs';
+import {priceGridPage, priceGridScreens} from '../src/price-grid-manifest.mjs';
 import {publicAsset, publicSourceAsset, publicPageRedirect, generatedPublicFiles} from '../server/public-assets.mjs';
 import {verifyPublicAssets} from '../scripts/verify-public-assets.mjs';
 import {generateRepairGuides, guideStylesheets, guideSitemap, loadGuideRenderer, loadLegacyRenderer} from '../scripts/generate-repair-guides.mjs';
@@ -27,7 +28,8 @@ async function populate(root, filename, body = 'SYNTHETIC_GUIDE') {
   await writeFile(path.join(root, filename), body);
 }
 const pages = [guideCatalog, ...guideCollections, ...guideManifest];
-const publicPages = [...pages, ...legacyPages, ...repairServiceDocuments];
+const publicPages = [...pages, ...legacyPages, ...repairServiceDocuments, ...priceGridScreens];
+const sitemapPages = publicPages.filter(page => !priceGridScreens.includes(page));
 const redirectAliases = from => from.endsWith('/') ? [from, from.slice(0, -1), from + 'index.html'] : [from];
 const escapedText = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#x27;');
 const unknownPaths = ['/guides/inconnu/', '/guides/inconnu/index.html', '/guides/backup.html', '/guides/PS5/', '/guides//', '/guides/index.html.bak', '/guides/' + guideManifest[0].slug + '/secret.html'];
@@ -276,9 +278,9 @@ test('guide stylesheets accept the Vite relative path and reject arbitrary or re
 test('guide sitemap contains only the real canonical public pages and stable editorial dates', () => {
   const xml = guideSitemap();
   const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
-  assert.deepEqual(urls, [GUIDE_ORIGIN + '/', ...publicPages.map(page => GUIDE_ORIGIN + page.pathname)]);
-  assert.equal(new Set(urls).size, 1 + publicPages.length);
-  assert.equal([...xml.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].length, 1 + publicPages.length);
+  assert.deepEqual(urls, [GUIDE_ORIGIN + '/', ...sitemapPages.map(page => GUIDE_ORIGIN + page.pathname)]);
+  assert.equal(new Set(urls).size, 1 + sitemapPages.length);
+  assert.equal([...xml.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].length, 1 + sitemapPages.length);
   assert.ok(xml.includes('<loc>' + GUIDE_ORIGIN + repairByMailPage.pathname + '</loc><lastmod>' + repairByMailPage.lastmod + '</lastmod>'));
   assert.ok(xml.includes(`<lastmod>${GUIDE_PUBLISHED_DATE}</lastmod>`));
   assert.ok(xml.includes(`<lastmod>${LEGACY_PUBLISHED_DATE}</lastmod>`));
@@ -385,6 +387,19 @@ test('guide generation uses a disposable build, supplies every exact public outp
   const legacyRenderer = await loadLegacyRenderer();
   assert.throws(() => legacyRenderer.renderLegacyDocument({pathname: '/inconnue/', stylesheets: []}));
   assert.equal(await readFile(path.join(root, 'sitemap.xml'), 'utf8'), guideSitemap());
+  const sitemap = guideSitemap();
+  assert.ok(sitemap.includes(GUIDE_ORIGIN + priceGridPage.pathname), 'the price grid is indexable');
+  const gridHtml = await readFile(path.join(root, priceGridPage.filename), 'utf8');
+  assert.ok(gridHtml.includes(`rel="canonical" href="${GUIDE_ORIGIN + priceGridPage.pathname}"`));
+  assert.ok(gridHtml.includes('129,99'), 'the grid shows its prices');
+  for (const screen of priceGridScreens) {
+    assert.ok(!sitemap.includes(screen.pathname), 'shop screens stay out of the sitemap');
+    const html = await readFile(path.join(root, screen.filename), 'utf8');
+    assert.ok(html.includes('<meta name="robots" content="noindex,nofollow"/>'), screen.pathname);
+    assert.deepEqual([...html.matchAll(/<script[^>]+src="([^"]+)"/g)], [], 'shop screens load no script and no consent banner');
+    assert.ok(html.includes('href="/assets/index-Abcd1234.css"'), screen.pathname);
+    assert.equal((html.match(/<h1\b/g) || []).length, 1, screen.pathname);
+  }
   const robots = await readFile(path.join(root, 'robots.txt'), 'utf8');
   assert.ok(robots.includes(`Sitemap: ${GUIDE_ORIGIN}/sitemap.xml`));
   assert.ok(robots.includes('Disallow: /api/'));

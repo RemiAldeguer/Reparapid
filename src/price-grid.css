@@ -1,0 +1,79 @@
+/* Grille tarifaire : page du site (.rp-legacy) et écrans du magasin (.pg-screen). */
+.rp-hero-prices{display:flex;width:fit-content}
+
+.pg-hero{align-items:start}
+.pg-hero .pg-guarantee{display:inline-block;margin-top:6px;padding:9px 14px;border-radius:7px;background:#f8e9e8;color:#69211f;font-weight:700;line-height:1.5}
+.pg-hero .pg-edition{margin-top:12px;font-size:12px;letter-spacing:.4px;text-transform:uppercase}
+.pg-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.pg-tabs>a{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 14px 16px;border:1px solid var(--rl-line);border-radius:12px;background:var(--rl-cream);font-family:'Oxanium',Arial,sans-serif;font-weight:700;font-size:15px;text-align:center;transition:border-color .15s,transform .15s}
+.pg-tabs>a:hover{border-color:var(--rl-red);transform:translateY(-2px);color:var(--rl-red)}
+.pg-tab-art{width:100%;max-width:150px;height:86px}
+
+.pg-group{padding-block:46px 20px;scroll-margin-top:20px}
+.pg-group+.pg-group{border-top:1px solid var(--rl-line)}
+.pg-devices{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;margin-top:22px}
+.pg-device{display:flex;flex-direction:column;border:1px solid var(--rl-line);border-radius:12px;background:#fff;overflow:hidden;scroll-margin-top:20px}
+.pg-device-head{display:flex;align-items:center;gap:14px;padding:14px 18px;background:var(--rl-cream);border-bottom:1px solid var(--rl-line)}
+.pg-device-head h3{font-size:19px;line-height:1.3}
+.pg-device-art{width:86px;height:58px;flex-shrink:0}
+.pg-lines{list-style:none;margin:0;padding:6px 18px;flex:1}
+.pg-line{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding-block:11px;border-bottom:1px dashed var(--rl-line,#e7e1de)}
+.pg-line:last-child{border-bottom:0}
+.pg-line-label{font-size:14px;line-height:1.45}
+.pg-line-label small,.pg-line-price small{display:block;font-size:11.5px;font-weight:400;color:var(--rl-muted,#696362);line-height:1.45;margin-top:2px}
+.pg-line-price{flex-shrink:0;text-align:right;font-family:'Oxanium',Arial,sans-serif;font-size:16px;color:var(--rl-red,#a32720);white-space:nowrap}
+.pg-quote .pg-line-price,.pg-request .pg-line-price{color:#39322e;font-size:14px}
+.pg-device-request{margin:4px 18px 16px;font-size:13px;font-weight:700;color:var(--rl-red)}
+.pg-device-request:hover{text-decoration:underline}
+.pg-notes{list-style:none;margin:18px 0 0;padding:0;font-size:12.5px;color:var(--rl-muted);line-height:1.6}
+.pg-notes li+li{margin-top:4px}
+.pg-postal-link{display:inline-block;margin-left:22px;color:#fff;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+
+@media (max-width:900px){
+  .pg-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .pg-tabs>a{font-size:12px;padding:12px 8px}
+  .pg-tab-art{height:56px}
+}
+@media (max-width:560px){
+  .pg-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pg-devices{grid-template-columns:minmax(0,1fr)}
+  .pg-postal-link{margin:14px 0 0}
+}
+
+/* Écrans du magasin : paysage 16:9, lisible de loin, sans défilement. */
+.pg-screen-body{margin:0;background:#101010;overflow:hidden}
+.pg-screen{--rl-red:#d8352c;--rl-line:#ffffff1f;--rl-muted:#c9c2be;box-sizing:border-box;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:1.6vh;width:100vw;height:100vh;padding:2.6vh 2.4vw;color:#fff;font-family:Arial,sans-serif;background:radial-gradient(circle at 85% 0,#5b1714 0,#101010 55%)}
+.pg-screen *{box-sizing:border-box}
+.pg-screen :is(h1,h3,p){margin:0}
+.pg-screen-head{display:flex;align-items:center;gap:1.6vw;padding-bottom:1.6vh;border-bottom:.3vh solid #d8352c}
+.pg-screen-head>img{width:7vh;height:7vh;object-fit:contain}
+.pg-screen-head>div>span{display:block;font-family:'Oxanium',Arial,sans-serif;font-size:1.9vh;letter-spacing:.35vh;text-transform:uppercase;color:#f2b6b0}
+.pg-screen-head h1{font-family:'Oxanium',Arial,sans-serif;font-size:6vh;line-height:1.05}
+.pg-screen-head>p{margin-left:auto;text-align:right;font-weight:700;font-size:2.4vh;color:#fff}
+.pg-screen-head>p small{display:block;font-weight:400;font-size:1.7vh;color:#c9c2be;margin-top:.4vh}
+.pg-screen-devices{display:grid;grid-template-columns:repeat(var(--pg-columns,3),minmax(0,1fr));grid-auto-flow:row dense;gap:1.4vh 1.2vw;align-content:start;min-height:0}
+.pg-screen[data-columns="2"]{--pg-columns:2}
+.pg-screen .pg-device{background:#ffffff0d;border:1px solid #ffffff1f;border-radius:1.2vh}
+.pg-screen .pg-device-head{gap:1vw;padding:1vh 1.1vw;background:#ffffff12;border-bottom:1px solid #ffffff1f}
+.pg-screen .pg-device-head h3{font-family:'Oxanium',Arial,sans-serif;font-size:2.9vh;color:#fff}
+.pg-screen .pg-device-art{width:9vh;height:6vh}
+.pg-screen .pg-lines{padding:.4vh 1.1vw}
+.pg-screen .pg-line{padding-block:.85vh;gap:1vw;border-bottom-color:#ffffff24}
+.pg-screen .pg-line-label{font-size:2.25vh;color:#f4efec}
+.pg-screen .pg-line-label small,.pg-screen .pg-line-price small{font-size:1.55vh;color:#c9c2be}
+.pg-screen .pg-line-price{font-size:2.7vh;color:#ff7a70}
+.pg-screen .pg-quote .pg-line-price,.pg-screen .pg-request .pg-line-price{font-size:2.2vh;color:#fff}
+.pg-screen[data-density="compact"] .pg-line{padding-block:.55vh}
+.pg-screen[data-density="compact"] .pg-line-label{font-size:2vh}
+.pg-screen[data-density="compact"] .pg-line-price{font-size:2.35vh}
+.pg-screen[data-density="compact"] .pg-line-label small{display:none}
+.pg-screen[data-density="large"] .pg-line{padding-block:1.35vh}
+.pg-screen[data-density="large"] .pg-line-label{font-size:2.75vh}
+.pg-screen[data-density="large"] .pg-line-label small,.pg-screen[data-density="large"] .pg-line-price small{font-size:1.8vh}
+.pg-screen[data-density="large"] .pg-line-price{font-size:3.3vh}
+.pg-screen[data-density="large"] .pg-device-head h3{font-size:3.4vh}
+.pg-screen[data-density="large"] .pg-device-art{width:11vh;height:7.5vh}
+.pg-screen-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:2vw;padding-top:1.2vh;border-top:1px solid #ffffff24}
+.pg-screen-foot .pg-notes{margin:0;font-size:1.65vh;color:#c9c2be;max-width:70%}
+.pg-screen-foot>p{text-align:right;font-size:1.7vh;color:#c9c2be}
+.pg-screen-foot>p strong{display:block;font-family:'Oxanium',Arial,sans-serif;font-size:3vh;color:#fff}

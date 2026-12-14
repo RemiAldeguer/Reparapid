@@ -6,6 +6,7 @@ import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {guideCatalog, guideManifest, guideCollections, GUIDE_ORIGIN} from '../src/repair-guides-manifest.mjs';
 import {repairServiceDocuments} from '../src/repair-services-manifest.mjs';
+import {priceGridScreens} from '../src/price-grid-manifest.mjs';
 import {homePageMetadata} from '../src/site-identity.mjs';
 import {legacyPages, LEGACY_PUBLISHED_DATE} from '../src/legacy-site-manifest.mjs';
 import {publicAsset} from '../server/public-assets.mjs';
@@ -135,11 +136,17 @@ export async function generateRepairGuides(distPath = path.join(projectRoot, 'di
     await mkdir(path.dirname(filename), {recursive: true});
     await writeFile(filename, withSiteConsent(serviceRenderer.renderServiceDocument({pathname: page.pathname, stylesheets}), privacy), 'utf8');
   }
+  // Shop TV screens: no consent banner (nothing is tracked there) and never in the sitemap.
+  for (const screen of priceGridScreens) {
+    const filename = path.join(root, screen.filename);
+    await mkdir(path.dirname(filename), {recursive: true});
+    await writeFile(filename, serviceRenderer.renderPriceGridScreen({pathname: screen.pathname, stylesheets}), 'utf8');
+  }
   await writeFile(path.join(root, 'sitemap.xml'), guideSitemap(), 'utf8');
   await writeFile(path.join(root, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${GUIDE_ORIGIN}/sitemap.xml\n`, 'utf8');
   const discovery = await generateGeoDiscovery(root, {origin: GUIDE_ORIGIN});
   await verifyPublicAssets(root, {guides: true});
-  return {pages: guideManifest.length + guideCollections.length + 1 + legacyPages.length + repairServiceDocuments.length, stylesheets, scripts, privacy, discovery};
+  return {pages: guideManifest.length + guideCollections.length + 1 + legacyPages.length + repairServiceDocuments.length + priceGridScreens.length, stylesheets, scripts, privacy, discovery};
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
