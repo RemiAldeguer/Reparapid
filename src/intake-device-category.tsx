@@ -12,8 +12,8 @@ export const intakeCategoryCopy: Record<IntakeDeviceType, {singular: string; plu
 export function IntakeDeviceCategory({value, onChange, disabled = false}: {value: IntakeDeviceType; onChange: (value: IntakeDeviceType) => void; disabled?: boolean}) {
   return <div className="intake-device-categories" role="group" aria-label="Type d’appareil">
     <button type="button" aria-pressed={value === 'console'} onClick={() => onChange('console')} disabled={disabled}><DeviceCategoryIcon type="console"/><span>Console</span></button>
+    <button type="button" aria-pressed={value === 'accessory'} onClick={() => onChange('accessory')} disabled={disabled}><DeviceCategoryIcon type="accessory"/><span>Accessoire</span></button>
     <button type="button" aria-pressed={value === 'smartphone'} onClick={() => onChange('smartphone')} disabled={disabled}><DeviceCategoryIcon type="smartphone"/><span>Téléphone</span></button>
     <button type="button" aria-pressed={value === 'tablet'} onClick={() => onChange('tablet')} disabled={disabled}><DeviceCategoryIcon type="tablet"/><span>Tablette</span></button>
-    <button type="button" aria-pressed={value === 'accessory'} onClick={() => onChange('accessory')} disabled={disabled}><DeviceCategoryIcon type="accessory"/><span>Accessoire</span></button>
   </div>;
 }
