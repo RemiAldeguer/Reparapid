@@ -66,3 +66,8 @@
 @media(max-width:680px){.rp-home-picker .console-picker-options{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:360px){.console-picker-options{gap:6px;padding-right:2px}.console-picker-option{padding:10px 5px 8px;min-height:114px}.console-picker-option-visual{height:58px;max-width:110px}.console-picker-option-label{font-size:11px}.console-picker-search-field{gap:8px;padding-left:10px}.console-picker-search-field>input::placeholder{font-size:14px}.console-picker-selection{padding:9px 8px;gap:6px}.console-picker-selection strong{font-size:11px}.console-picker-selection>button{font-size:10px}}
 @media(forced-colors:active){.console-picker-search-field,.console-picker-option,.console-picker-selection,.console-picker-empty{border-color:ButtonText}.console-picker-option.is-selected{outline:2px solid Highlight;outline-offset:-3px}.console-picker-option:has(>input:focus-visible){outline:2px solid Highlight}.console-picker-selection-mark{background:Highlight;color:HighlightText}}
+
+/* The number of proposed devices stays announced to screen readers; it is only
+   shown when a search finds nothing. */
+.console-picker-count:not([data-empty]){position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.console-picker-group>legend{padding-bottom:9px}

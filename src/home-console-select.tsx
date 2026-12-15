@@ -70,7 +70,7 @@ export function ConsolePickerSearch({label = 'Votre console', placeholder = 'PS5
     </div>
     <fieldset ref={groupRef} className="console-picker-group" disabled={disabled} aria-describedby={descriptionId}>
       <legend>{label}</legend>
-      <p id={countId} className="console-picker-count" role="status" aria-live="polite" aria-atomic="true">{filtered.length === 0 ? wordsFor.none : `${filtered.length} ${filtered.length > 1 ? wordsFor.many : wordsFor.one}`}</p>
+      <p id={countId} className="console-picker-count" data-empty={filtered.length === 0 || undefined} role="status" aria-live="polite" aria-atomic="true">{filtered.length === 0 ? wordsFor.none : `${filtered.length} ${filtered.length > 1 ? wordsFor.many : wordsFor.one}`}</p>
       {filtered.length > 0 ? <div className="console-picker-options" aria-describedby={countId}>
         {filtered.map(option => <label key={option.value} className={`console-picker-option${value === option.value ? ' is-selected' : ''}`}>
           <input type="radio" name={`${id}-console`} value={option.value} checked={value === option.value}
