@@ -287,3 +287,6 @@
 }
 @media(max-width:340px){.rp-sticky-repair{padding:0 13px;font-size:12px;gap:6px}}
 @media(prefers-reduced-motion:reduce){.rp-sticky-repair{transition:none}}
+/* Footer credit: the author's name links to their LinkedIn profile. */
+.reparapid-site .rp-site-author{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.reparapid-site .rp-site-author:hover{color:#fff}
