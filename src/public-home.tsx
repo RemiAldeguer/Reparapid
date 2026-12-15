@@ -144,6 +144,24 @@ const homeConsoleModels = [
 // Beside tablets, a family named after its brand alone would not say which device it is.
 const homePhoneFamilies = PHONE_FAMILIES.map(item => ({id: item.id, brand: item.brand, model: item.label === item.brand ? `Téléphone ${item.label}` : item.label, family: 'Téléphone', deviceType: 'smartphone' as const, illustration: 'gameboy' as const, modelIds: phoneFamilyModels(item.id).map(model => model.id)}));
 const homeMobileChoices = byBrand([...homePhoneFamilies, ...INTAKE_MODEL_GROUPS.filter(item => intakeDeviceType(item) === 'tablet')]);
+// Phones only (see the CSS): once the picker has scrolled away, keep the way
+// into the request one tap away. Hidden again near the closing call to action
+// and the footer, which carry their own links.
+function HomeStickyRepair() {
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    if (!('IntersectionObserver' in window)) return;
+    const visible = new Set<Element>();
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {if (entry.isIntersecting) visible.add(entry.target); else visible.delete(entry.target);}
+      setShown(visible.size === 0);
+    });
+    for (const element of document.querySelectorAll('.rp-home-picker,.rp-final-cta,.rp-footer')) observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  return <a className="rp-sticky-repair" data-shown={shown || undefined} href="#/demande-reparation" tabIndex={shown ? undefined : -1} aria-hidden={shown ? undefined : true}>Réparer ma console<Icon name="arrow" size={16}/></a>;
+}
+
 function HomeConsolePicker({interactive = true}: {interactive?: boolean}) {
   const [deviceType, setDeviceType] = useState<IntakeDeviceTab>('console');
   const [modelId, setModelId] = useState('');
@@ -223,5 +241,5 @@ export function PublicHome({interactive = true}: {interactive?: boolean} = {}) {
     <MaxxiSocial/>
     <StoreContact shop={shop} interactive={interactive}/>
     <section className="rp-final-cta"><div className="rp-shell"><div><span className="rp-eyebrow">LA PARTIE N’EST PAS FINIE.</span><h2>On regarde votre panne ?</h2></div><a className="rp-button rp-light" href="#/demande-reparation">Réparer ma console<Icon name="arrow" size={19}/></a></div></section>
-  </main></StorefrontShell>;
+  </main><HomeStickyRepair/></StorefrontShell>;
 }

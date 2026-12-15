@@ -262,3 +262,28 @@
  .reparapid-site :is(.rp-button,.rp-device-card),.rp-home-picker :is(.console-picker-option,.console-picker-search-field,.console-picker-clear,.console-picker-selection){animation:none;transition:none}
  .reparapid-site .rp-button:is(:hover,:active):not(:disabled),.reparapid-site .rp-device-card:hover,.rp-home-picker .console-picker-option:is(:hover,:active){transform:none}
 }
+
+/* Phones: the device picker comes right under the title, before the secondary
+   links. The HTML order is unchanged (links first), only the display order. */
+@media(max-width:680px){
+ .rp-header{padding:14px 0;row-gap:12px}
+ .rp-header>nav{width:100%;margin:0;justify-content:space-between;gap:6px 10px}
+ .rp-hero{display:flex;flex-direction:column;gap:0;padding:22px 0 43px}
+ .rp-hero-copy{display:contents}
+ .rp-hero-operator{order:1;align-self:flex-start;padding:9px 13px;gap:6px}
+ .rp-hero h1{order:2;margin:16px 0 20px}
+ .rp-hero>.rp-home-picker{order:3;align-self:center;width:100%;margin-bottom:26px}
+ .rp-hero-postal{order:4}
+ .rp-hero-copy>p:not(.rp-hero-note){order:5}
+ .rp-hero-actions{order:6}
+ .rp-hero-copy>.rp-hero-note{order:7}
+}
+/* Phones: the request stays one tap away once the picker is out of view. */
+.rp-sticky-repair{display:none}
+@media(max-width:680px){
+ .rp-sticky-repair{position:fixed;right:14px;bottom:14px;z-index:900;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:30px;background:#b21414;color:#fff;font:700 13px/1 'Oxanium',Arial,sans-serif;box-shadow:0 6px 22px #2a0a0a45;transform:translateY(80px);opacity:0;visibility:hidden;transition:transform .22s ease,opacity .22s ease,visibility 0s .22s}
+ .rp-sticky-repair[data-shown]{transform:none;opacity:1;visibility:visible;transition:transform .22s ease,opacity .22s ease}
+ .rp-sticky-repair:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px #b21414}
+}
+@media(max-width:340px){.rp-sticky-repair{padding:0 13px;font-size:12px;gap:6px}}
+@media(prefers-reduced-motion:reduce){.rp-sticky-repair{transition:none}}
