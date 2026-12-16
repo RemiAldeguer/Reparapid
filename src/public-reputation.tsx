@@ -88,7 +88,7 @@ export function PublicReputation({source = 'reparapid'}: {source?: ReputationSou
       </div>
 
       <p className="rp-reputation-selection">{profile.selection}</p>
-      <div className="rp-reputation-grid">{profile.excerpts.map(review => <figure className="rp-reputation-card" key={review.author}>
+      <div className="rp-reputation-grid" role="group" aria-label="Extraits d’avis Google">{profile.excerpts.map(review => <figure className="rp-reputation-card" key={review.author}>
         <div className="rp-reputation-card-top"><ReviewStars/><span className="rp-reputation-google">Google</span></div>
         <blockquote cite={profile.googleUrl}>{review.text}</blockquote>
         <span className="rp-reputation-excerpt">Extrait de l’avis Google</span>

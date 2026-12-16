@@ -104,3 +104,31 @@
   .rp-reputation-directory { padding: 18px; }
   .rp-reputation-directories { margin-top: 26px; padding-top: 23px; }
 }
+
+/* Phones and narrow screens: the three excerpts sit side by side and are swiped
+   sideways instead of being stacked. The next card stays partly visible so the
+   row reads as scrollable; it works without JavaScript. */
+@media (max-width: 850px) {
+  .rp-reputation-grid {
+    display: flex;
+    gap: 14px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    /* The row bleeds to the screen edges; --rp-bleed is the page's side margin
+       (a length, because percentages in scroll-padding use the row's own width). */
+    --rp-bleed: 28px;
+    scroll-padding-inline: var(--rp-bleed);
+    scrollbar-width: thin;
+    margin-inline: calc(-1 * var(--rp-bleed));
+    padding: 2px var(--rp-bleed) 12px;
+  }
+  .rp-reputation-card { flex: 0 0 min(84%, 420px); scroll-snap-align: start; }
+  .rp-reputation-card blockquote { font-size: 19px; }
+}
+@media (max-width: 680px) {
+  .rp-reputation-grid { --rp-bleed: 19px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rp-reputation-grid { scroll-behavior: smooth; }
+}
