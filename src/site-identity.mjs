@@ -20,7 +20,7 @@ export const REPARAPID_GOOGLE_MAPS_URL = 'https://maps.google.com/?cid=174873911
 export const MAXXI_GAMES_GOOGLE_MAPS_URL = 'https://g.page/MaxxiGamesKB';
 
 export const homePageMetadata = Object.freeze({
-  title: 'Réparation de consoles par envoi postal en France | RépaRapid',
+  title: 'RépaRapid · Réparation de consoles par envoi postal en France',
   description: 'RépaRapid, l’atelier de Maxxi Games au Kremlin-Bicêtre, répare vos consoles par colis partout en France. Demande en ligne, devis après diagnostic et suivi.',
   image: '/maxxi-games-devanture.jpg',
   lastmod: repairByMailPage.lastmod,
