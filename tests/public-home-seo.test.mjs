@@ -64,6 +64,7 @@ test('homepage metadata and entity graph describe the visible workshop with cano
   assert.deepEqual(business.openingHoursSpecification.dayOfWeek, ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map(day => 'https://schema.org/' + day));
   for (const url of business.sameAs) assert.ok(html.includes(`href="${url}"`), 'each social profile is also visible');
   assert.equal(graph.find(item => item['@type'] === 'WebSite').publisher['@id'], business['@id']);
+  assert.deepEqual(graph.find(item => item['@type'] === 'WebSite').alternateName, ['Réparapid', 'RépaRapid Le Kremlin-Bicêtre'], 'the site name variants help Google pick the brand as site name');
   assert.equal(graph.find(item => item['@type'] === 'WebPage').about['@id'], business['@id']);
   const service = graph.find(item => item['@type'] === 'Service');
   assert.equal(service.provider['@id'], business['@id']);

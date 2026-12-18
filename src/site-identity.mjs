@@ -60,6 +60,7 @@ export function publicWorkshopEntity() {
 export function publicWebsiteEntity() {
   return {
     '@type': 'WebSite', '@id': PUBLIC_SITE_ORIGIN + '/#site', url: PUBLIC_SITE_ORIGIN + '/', name: 'RépaRapid',
+    alternateName: ['Réparapid', 'RépaRapid Le Kremlin-Bicêtre'],
     inLanguage: 'fr-FR', publisher: {'@id': PUBLIC_SITE_ORIGIN + '/#atelier'},
   };
 }
