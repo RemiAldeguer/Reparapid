@@ -4,6 +4,7 @@ import path from 'node:path';
 import {guideCatalog, guideCollections, guideManifest, GUIDE_ORIGIN} from '../src/repair-guides-manifest.mjs';
 import {repairByMailPage, repairServiceDocuments, servicePages} from '../src/repair-services-manifest.mjs';
 import {legacyPages} from '../src/legacy-site-manifest.mjs';
+import {blogArticles} from '../src/blog-manifest.mjs';
 import {resolvePublicSiteOrigin} from '../src/public-site-origin.mjs';
 
 import {discoveryServices as services} from '../src/geo-discovery-manifest.mjs';
@@ -34,6 +35,8 @@ export async function generateGeoDiscovery(root, {origin = GUIDE_ORIGIN} = {}) {
     link(repairByMailPage.pathname, repairByMailPage.title, 'Préparation du colis, diagnostic et devis en ligne, puis retrait ou expédition incluse après réparation.'),
     ...services.map(([pathname, label, description]) => link(pathname, label, description)),
     ...servicePages.map(page=>link(page.pathname,page.title,page.description)), '',
+    '## Conseils du blog', '',
+    ...blogArticles.map(page => link(page.pathname, page.title, page.description)), '',
     '## Catalogues de tutoriels', '',
     link(guideCatalog.pathname, 'Tous les tutoriels', 'Vérifications, exemples de pannes et précautions avant une intervention.'),
     ...guideCollections.map(page => link(page.pathname, page.collection === 'consoles' ? 'Tutoriels consoles' : 'Tutoriels smartphones')), '',

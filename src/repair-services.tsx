@@ -3,6 +3,8 @@ import {PublicPageShell} from './legacy-site-pages';
 import {ShopConsoleArt} from './shop-console-art';
 import {repairByMailPage, repairByMailSummary, servicePages, type ServiceDocument, type ServicePage} from './repair-services-manifest.mjs';
 import {RepairByMailContent} from './repair-by-mail';
+import {BlogArticleContent, validateBlogContent} from './blog-articles';
+import {blogArticles, BLOG_INDEX_PATH, type BlogArticle} from './blog-manifest.mjs';
 import {PriceGridContent} from './price-grid-page';
 import {priceGridPage, validatePriceGrid} from './price-grid-manifest.mjs';
 import {INTAKE_MODELS} from './repair-intake-catalog';
@@ -61,9 +63,25 @@ function ServicePageBody({page}:{page:ServicePage}){
 
 type BreadcrumbItem = {name: string; pathname: string};
 
-function structuredData(page: ServiceDocument, modelPage: ServicePage | undefined, trail: BreadcrumbItem[]) {
+function structuredData(page: ServiceDocument, modelPage: ServicePage | undefined, trail: BreadcrumbItem[], article?: BlogArticle) {
   const workshop = publicWorkshopEntity();
   const website = publicWebsiteEntity();
+  if (article) {
+    const url = GUIDE_ORIGIN + article.pathname;
+    return {
+      '@context': 'https://schema.org',
+      '@graph': [
+        workshop, website,
+        {'@type': 'BreadcrumbList', itemListElement: trail.map(({name, pathname}, index) => ({'@type': 'ListItem', position: index + 1, name, item: GUIDE_ORIGIN + pathname}))},
+        {
+          '@type': 'BlogPosting', '@id': url + '#article', url, headline: article.title, description: article.description,
+          inLanguage: 'fr-FR', datePublished: article.publishedAt, dateModified: article.lastmod,
+          author: {'@id': workshop['@id']}, publisher: {'@id': workshop['@id']},
+          mainEntityOfPage: url, isPartOf: {'@id': website['@id']},
+        },
+      ],
+    };
+  }
   const service = publicConsoleRepairService(modelPage);
   const url = GUIDE_ORIGIN + page.pathname;
   return {
@@ -88,14 +106,15 @@ function structuredData(page: ServiceDocument, modelPage: ServicePage | undefine
 export function renderServiceDocument({pathname, stylesheets}: {pathname: string; stylesheets: string[]}) {
   const modelPage = servicePages.find(page => page.pathname === pathname);
   const isPriceGrid = pathname === priceGridPage.pathname;
-  const page = pathname === repairByMailPage.pathname ? repairByMailPage : isPriceGrid ? priceGridPage : modelPage;
+  const article = blogArticles.find(item => item.pathname === pathname);
+  const page = article || (pathname === repairByMailPage.pathname ? repairByMailPage : isPriceGrid ? priceGridPage : modelPage);
   if (!page) throw Error('Page de service inconnue.');
   const title = page.title + ' – RépaRapid';
   const canonical = GUIDE_ORIGIN + pathname;
-  const trail: BreadcrumbItem[] = isPriceGrid ? [{name: 'Accueil', pathname: '/'}] : [{name: 'Accueil', pathname: '/'}, {name: 'Consoles', pathname: '/consoles/'}];
+  const trail: BreadcrumbItem[] = article ? [{name: 'Accueil', pathname: '/'}, {name: 'Blog', pathname: BLOG_INDEX_PATH}] : isPriceGrid ? [{name: 'Accueil', pathname: '/'}] : [{name: 'Accueil', pathname: '/'}, {name: 'Consoles', pathname: '/consoles/'}];
   if (modelPage) trail.push({name: modelPage.family, pathname: modelPage.parent});
-  trail.push({name: modelPage?.model || (isPriceGrid ? 'Grille tarifaire' : 'Envoi postal'), pathname});
-  const jsonLd = JSON.stringify(structuredData(page, modelPage, trail)).replaceAll('<', '\\u003c');
+  trail.push({name: article?.shortTitle || modelPage?.model || (isPriceGrid ? 'Grille tarifaire' : 'Envoi postal'), pathname});
+  const jsonLd = JSON.stringify(structuredData(page, modelPage, trail, article)).replaceAll('<', '\\u003c');
   return '<!doctype html>\n' + renderToStaticMarkup(<html lang="fr">
     <head>
       <meta charSet="utf-8"/>
@@ -105,7 +124,7 @@ export function renderServiceDocument({pathname, stylesheets}: {pathname: string
       <meta name="description" content={page.description}/>
       <meta name="robots" content="index,follow,max-image-preview:large"/>
       <link rel="canonical" href={canonical}/>
-      <meta property="og:type" content="website"/>
+      <meta property="og:type" content={article ? 'article' : 'website'}/>
       <meta property="og:title" content={title}/>
       <meta property="og:description" content={page.description}/>
       <meta property="og:url" content={canonical}/>
@@ -126,7 +145,7 @@ export function renderServiceDocument({pathname, stylesheets}: {pathname: string
               </li>)}
             </ol>
           </nav>
-          {modelPage ? <ServicePageBody page={modelPage}/> : isPriceGrid ? <PriceGridContent/> : <RepairByMailContent/>}
+          {article ? <BlogArticleContent article={article}/> : modelPage ? <ServicePageBody page={modelPage}/> : isPriceGrid ? <PriceGridContent/> : <RepairByMailContent/>}
         </main>
       </PublicPageShell>
     </body>
@@ -134,6 +153,7 @@ export function renderServiceDocument({pathname, stylesheets}: {pathname: string
 }
 export function validateServiceContent(){
  validatePriceGrid(INTAKE_MODELS.map(model=>model.id));
+ validateBlogContent();
  if(Object.keys(serviceContents).length!==servicePages.length)throw Error('Le contenu des services doit correspondre au manifeste.');
  for(const page of servicePages){const c=serviceContents[page.modelId];if(!c||c.modelId!==page.modelId||!c.introduction||!c.identification||c.failures.length<3||c.faq.length<4||c.preparation.length<3||!c.sources.length)throw Error('Page de service incomplète.');
   if(page.guideSlugs.some(slug=>!guideManifest.some(guide=>guide.slug===slug)))throw Error('Tutoriel de service inconnu.');

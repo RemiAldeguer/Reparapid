@@ -1,4 +1,5 @@
 import {priceGridPage} from './price-grid-manifest.mjs';
+import {blogArticles} from './blog-manifest.mjs';
 
 // Canonical service destinations. Article bodies stay out of the public app bundle.
 export const SERVICE_PUBLISHED_DATE = '2026-12-04';
@@ -37,7 +38,8 @@ export const servicePages = Object.freeze(models.map(([modelId, model, brand, fa
   });
 }));
 
-export const repairServiceDocuments = Object.freeze([...servicePages, repairByMailPage, priceGridPage]);
+// Blog articles are generated, packaged and listed in the sitemap like the other static documents.
+export const repairServiceDocuments = Object.freeze([...servicePages, repairByMailPage, priceGridPage, ...blogArticles]);
 
 export function serviceForGuide(guide){
  if(!['Nintendo','PlayStation','Xbox'].includes(guide.family))return undefined;
