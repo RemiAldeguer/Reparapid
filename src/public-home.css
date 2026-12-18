@@ -299,3 +299,38 @@
  .rp-home-picker-help{position:static;width:auto;height:auto;margin:15px 0 18px;overflow:visible;clip-path:none;white-space:normal}
  .rp-home-picker-help+.rp-home-picker-fields{margin-top:0}
 }
+
+/* Light motion. Blocks below the fold rise into place as they scroll into view: CSS only, tied to the
+   scroll position, so nothing is hidden where the feature is missing (no JavaScript involved) and blocks
+   already on screen at load never blink. The keyframes move `translate`, which leaves `transform` free
+   for hover and press feedback. The last blocks of the page (final call to action, footer) are left out:
+   they could not always scroll far enough to finish. */
+@media screen and (prefers-reduced-motion:no-preference){
+ @supports (animation-timeline:view()){
+  :is(.rp-how .rp-how-intro,
+      .rp-how-video,
+      .rp-how-step,
+      .rp-commitments .rp-section-heading,
+      .rp-commitment-grid>article,
+      .rp-shop-photo,
+      .rp-shop-copy,
+      .rp-home-guides .rp-section-heading,
+      .rp-home-guide-card,
+      .rp-contact .rp-section-heading,
+      .rp-contact-details,
+      .rp-contact-form){animation:rp-rise linear both;animation-timeline:view();animation-range:entry 0px entry 150px}
+ }
+}
+@keyframes rp-rise{from{opacity:0;translate:0 16px}to{opacity:1;translate:none}}
+@media(prefers-reduced-motion:no-preference){
+ .reparapid-site a{transition:color .16s ease}
+ .rp-home-guide-card{transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+ .reparapid-site :is(.rp-button,.rp-text-link)>svg{transition:transform .18s ease}
+ /* The list fades in when the visitor changes tab, never on page load. */
+ .rp-home-picker-fields[data-switched]>.console-picker-search{animation:rp-tab-in .24s ease-out}
+ @media(hover:hover) and (pointer:fine){
+  .rp-home-guide-card:hover{transform:translateY(-2px)}
+  .reparapid-site :is(.rp-button,.rp-text-link):hover>svg{transform:translateX(3px)}
+ }
+}
+@keyframes rp-tab-in{from{opacity:0;translate:0 6px}to{opacity:1;translate:none}}

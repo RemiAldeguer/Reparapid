@@ -71,3 +71,4 @@
    shown when a search finds nothing. */
 .console-picker-count:not([data-empty]){position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .console-picker-group>legend{padding-bottom:9px}
+.console-picker-group:first-child{margin-top:0}

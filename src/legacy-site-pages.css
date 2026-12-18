@@ -183,3 +183,17 @@
 @media (max-width: 600px) {
   .rs-mail-steps {grid-template-columns: 1fr}
 }
+
+/* Light motion: blocks rise into place as they scroll into view. CSS only, tied to the scroll position. */
+@media screen and (prefers-reduced-motion:no-preference){
+ @supports (animation-timeline:view()){
+  :is(.rl-section-heading,
+      .rl-category-card,
+      .rl-guide-link,
+      .rl-info-grid>*,
+      .rl-photo-grid>*,
+      .rl-postal-summary,
+      .pg-group){animation:rp-rise linear both;animation-timeline:view();animation-range:entry 0px entry 150px}
+ }
+}
+@keyframes rp-rise{from{opacity:0;translate:0 16px}to{opacity:1;translate:none}}

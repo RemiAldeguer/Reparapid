@@ -21,7 +21,7 @@ export function ConsoleBrandLogo({brand}: {brand: string}) {
 
 export type HomeConsoleChoice = {value: string; label: string; searchLabel?: string; visual: ReactNode};
 type Props = {
-  label?: string; placeholder?: string; deviceType?: IntakeDeviceTab; value: string; options: HomeConsoleChoice[];
+  label?: string; placeholder?: string; deviceType?: IntakeDeviceTab; searchable?: boolean; value: string; options: HomeConsoleChoice[];
   onChange: (value: string) => void; inputRef: RefObject<HTMLInputElement | null>;
   onConfirm?: (value: string) => void;
   disabled?: boolean; descriptionId?: string;
@@ -31,8 +31,9 @@ function normalizeSearch(value: string) {
   return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('fr').replace(/[^a-z0-9]+/g, ' ').trim();
 }
 
-/** A visible, searchable group of native radios; typing never chooses a console. */
-export function ConsolePickerSearch({label = 'Votre console', placeholder = 'PS5, Switch, Xbox…', deviceType = 'console', value, options, onChange, onConfirm, inputRef, disabled = false, descriptionId}: Props) {
+/** A visible, searchable group of native radios; typing never chooses a console.
+ *  With `searchable` off, a short list is shown whole, without the search field. */
+export function ConsolePickerSearch({label = 'Votre console', placeholder = 'PS5, Switch, Xbox…', deviceType = 'console', searchable = true, value, options, onChange, onConfirm, inputRef, disabled = false, descriptionId}: Props) {
   const wordsFor = {console:{search:'Rechercher une console',none:'Aucune console trouvée',one:'console proposée',many:'consoles proposées',all:'Voir toutes les consoles',selected:'Console sélectionnée',change:'Changer de console'},mobile:{search:'Rechercher un téléphone ou une tablette',none:'Aucun appareil trouvé',one:'appareil proposé',many:'appareils proposés',all:'Voir tous les appareils',selected:'Appareil sélectionné',change:'Changer d’appareil'},accessory:{search:'Rechercher un accessoire',none:'Aucun accessoire trouvé',one:'accessoire proposé',many:'accessoires proposés',all:'Voir tous les accessoires',selected:'Accessoire sélectionné',change:'Changer d’accessoire'}}[deviceType];
   const id = useId(), groupRef = useRef<HTMLFieldSetElement>(null);
   const browsingWithArrows = useRef(false);
@@ -59,7 +60,7 @@ export function ConsolePickerSearch({label = 'Votre console', placeholder = 'PS5
     if (event.key === 'Escape' && query) {event.preventDefault(); clearSearch();}
   }
   return <div className="console-picker-search" data-device-type={deviceType}>
-    <label className="console-picker-search-label" htmlFor={searchId}>{wordsFor.search}</label>
+    {searchable && <><label className="console-picker-search-label" htmlFor={searchId}>{wordsFor.search}</label>
     <div className="console-picker-search-field">
       <Icon name="search" size={21}/>
       <input ref={inputRef} id={searchId} type="search" value={query} maxLength={80}
@@ -67,7 +68,7 @@ export function ConsolePickerSearch({label = 'Votre console', placeholder = 'PS5
         aria-describedby={descriptionId}
         onChange={event => setQuery(event.target.value)} onKeyDown={searchKeyDown}/>
       {query && <button type="button" className="console-picker-clear" onClick={clearSearch} disabled={disabled} aria-label="Effacer la recherche"><Icon name="close" size={18}/></button>}
-    </div>
+    </div></>}
     <fieldset ref={groupRef} className="console-picker-group" disabled={disabled} aria-describedby={descriptionId}>
       <legend>{label}</legend>
       <p id={countId} className="console-picker-count" data-empty={filtered.length === 0 || undefined} role="status" aria-live="polite" aria-atomic="true">{filtered.length === 0 ? wordsFor.none : `${filtered.length} ${filtered.length > 1 ? wordsFor.many : wordsFor.one}`}</p>

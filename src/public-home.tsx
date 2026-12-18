@@ -165,6 +165,8 @@ function HomeStickyRepair() {
 function HomeConsolePicker({interactive = true}: {interactive?: boolean}) {
   const [deviceType, setDeviceType] = useState<IntakeDeviceTab>('console');
   const [modelId, setModelId] = useState('');
+  // Set on the first tab change, so the list only fades in when the visitor switches tabs, never on page load.
+  const [switched, setSwitched] = useState(false);
   const modelRef = useRef<HTMLInputElement>(null), helpId = useId();
   const copy = intakeTabCopy[deviceType];
   const models = deviceType === 'console' ? homeConsoleModels : deviceType === 'mobile' ? homeMobileChoices : INTAKE_MODEL_GROUPS.filter(item => intakeDeviceType(item) === deviceType);
@@ -175,14 +177,14 @@ function HomeConsolePicker({interactive = true}: {interactive?: boolean}) {
     const item = models.find(item => item.id === value);
     if (item) window.location.hash = `/demande-reparation?${isPhoneFamily(item) ? 'telephone' : 'modele'}=${encodeURIComponent(value)}`;
   }
-  function changeCategory(value: IntakeDeviceTab) {setDeviceType(value); setModelId('');}
+  function changeCategory(value: IntakeDeviceTab) {setDeviceType(value); setModelId(''); setSwitched(true);}
   const modelLabel = (item: typeof INTAKE_MODEL_GROUPS[number]) => item.id === 'psp' ? 'PlayStation Portable (PSP)' : item.id === 'ps-vita' ? 'PlayStation Vita (PS Vita)' : ['Nintendo', 'Sega'].includes(item.brand) && !item.model.toLocaleLowerCase('fr').includes(item.brand.toLocaleLowerCase('fr')) ? `${item.brand} ${item.model}` : item.model;
   return <section className="rp-home-picker" aria-labelledby="rp-home-picker-title">
     <div className="rp-home-picker-heading"><span aria-hidden="true">01</span><div><span>ON COMMENCE ICI</span><h2 id="rp-home-picker-title">{copy.heading}</h2></div></div>
     <IntakeDeviceCategory value={deviceType} onChange={changeCategory} disabled={!interactive}/>
     <p id={helpId} className="rp-home-picker-help">{interactive ? `Choisissez votre ${copy.singular} pour décrire sa panne.` : `Activez JavaScript pour choisir votre ${copy.singular}, ou appelez l’atelier pour préparer votre demande.`}</p>
-    <div className="rp-home-picker-fields">
-      <ConsolePickerSearch key={deviceType} deviceType={deviceType} label={`Votre ${copy.singular}`} placeholder={copy.placeholder} value={modelId} inputRef={modelRef} descriptionId={helpId} disabled={!interactive} options={models.map(item => ({value:item.id,label:modelLabel(item),searchLabel:[item.brand, item.model, item.family, ...INTAKE_MODELS.filter(model => item.modelIds.includes(model.id)).flatMap(model => [model.model, model.id, model.id.replace(/-/g, '')])].join(' '),visual:<ShopConsoleArt item={item} small/>}))} onChange={setModelId} onConfirm={openDevice}/>
+    <div className="rp-home-picker-fields" data-switched={switched || undefined}>
+      <ConsolePickerSearch key={deviceType} deviceType={deviceType} searchable={deviceType !== 'mobile'} label={`Votre ${copy.singular}`} placeholder={copy.placeholder} value={modelId} inputRef={modelRef} descriptionId={helpId} disabled={!interactive} options={models.map(item => ({value:item.id,label:modelLabel(item),searchLabel:[item.brand, item.model, item.family, ...INTAKE_MODELS.filter(model => item.modelIds.includes(model.id)).flatMap(model => [model.model, model.id, model.id.replace(/-/g, '')])].join(' '),visual:<ShopConsoleArt item={item} small/>}))} onChange={setModelId} onConfirm={openDevice}/>
     </div>
     <p className="rp-home-picker-note"><Icon name="info" size={14}/>{isPhoneFamily(model) ? 'Le modèle exact sera demandé à l’étape suivante.' : model && isCustomIntakeModel(model.id) ? 'Précisez votre modèle à l’étape suivante, puis décrivez sa panne.' : 'Retrouvez ensuite les pannes proposées pour votre modèle.'}</p>
   </section>;
