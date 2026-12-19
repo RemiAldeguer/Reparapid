@@ -239,7 +239,9 @@ test('a cookie policy update has its own consistent document and sitemap date', 
   const policyEntry = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].find(match => match[1].includes(GUIDE_ORIGIN + page.pathname))[1];
   assert.ok(policyEntry.includes(`<lastmod>${page.lastmod}</lastmod>`));
   // The blog index carries the date of its latest article (tests/blog.test.mjs).
-  for (const other of legacyPages.filter(item => item !== page && !['/maxxi-games/', '/accueil/blog/'].includes(item.pathname))) {
+  // The consoles hub carries the date of its réparation-console block (2026-12-19).
+  assert.equal(legacyPages.find(item => item.pathname === '/consoles/').lastmod, '2026-12-19');
+  for (const other of legacyPages.filter(item => item !== page && !['/maxxi-games/', '/accueil/blog/', '/consoles/'].includes(item.pathname))) {
     const updatedForPostalRepair = other.pathname.startsWith('/consoles/') || other.pathname === '/a-propos/';
     assert.equal(other.lastmod || LEGACY_PUBLISHED_DATE, updatedForPostalRepair ? repairByMailPage.lastmod : LEGACY_PUBLISHED_DATE);
   }

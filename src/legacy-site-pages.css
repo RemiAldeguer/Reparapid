@@ -237,3 +237,13 @@
 .rb-cards .rl-guide-link p{font-size:14px;line-height:1.7;color:#555;margin-bottom:22px}
 @media(max-width:800px){.rp-legacy .rb-header.rl-shell,.rp-legacy .rb-body.rl-shell{width:calc(100% - 48px)}.rb-lead{font-size:16px}}
 @media(max-width:600px){.rp-legacy .rb-header.rl-shell,.rp-legacy .rb-body.rl-shell{width:calc(100% - 36px)}.rb-body{font-size:15px}.rb-takeaways{padding:18px 18px 8px}.rb-body .rb-steps>li{padding-left:44px}.rb-steps>li::before{width:30px;height:30px;font-size:14px}}
+
+.rc-ways-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.rc-ways-grid article{border:1px solid var(--rl-line);border-radius:12px;padding:24px;background:#fff}
+.rc-ways-grid h3{font-size:20px;line-height:1.4;margin:0 0 12px}
+.rc-ways-grid p{font-size:15px;line-height:1.7;margin:0 0 12px}
+.rc-promises{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding:0;margin:24px 0 0}
+.rc-promises li{font-size:15px;line-height:1.6;padding:16px 18px;border-radius:10px;background:var(--rl-cream)}
+.rc-promises strong{display:block}
+.rc-prices .rb-table-wrap{background:#fff}
+@media(max-width:760px){.rc-ways-grid,.rc-promises{grid-template-columns:minmax(0,1fr)}}

@@ -35,6 +35,7 @@ export const legacyPages = Object.freeze(paths.map(pathname => Object.freeze({
   ...(pathname === '/maxxi-games/' ? {lastmod: '2026-12-08'} : {}),
   ...(pathname === BLOG_INDEX_PATH ? {lastmod: BLOG_UPDATED_DATE} : {}),
   ...(pathname.startsWith('/consoles/') || pathname === '/a-propos/' ? {lastmod: POSTAL_REPAIR_UPDATED_DATE} : {}),
+  ...(pathname === '/consoles/' ? {lastmod: '2026-12-19'} : {}),
 })));
 export const legacyRedirects = Object.freeze([
   ['/accueil/', '/'],
