@@ -68,10 +68,10 @@ export const sonyModernGuides: RepairGuide[] = [
   }),
   article({
     slug: 'ps5-cache-base-donnees-menus-lents',
-    title: 'PS5 : vider le cache ou reconstruire la base de données pour des menus défaillants',
-    description: 'Choisir la bonne opération non destructive devant des icônes persistantes, une interface lente ou un classement incohérent.',
+    title: 'Vider le cache PS5 et reconstruire la base de données',
+    description: 'Comment vider le cache de la PS5 ou reconstruire sa base de données en mode sans échec : les étapes, la différence entre les deux et ce qui arrive à vos jeux.',
     model: 'PS5, PS5 Slim et PS5 Pro', difficulty: 'Débutant · menu de récupération',
-    introduction: `Une icône vide, un élément supprimé encore affiché et un jeu qui plante en partie ne désignent pas nécessairement la même cause. Ce guide concerne surtout l’interface et l’inventaire des contenus. Le mode sans échec propose deux actions différentes : effacer le cache logiciel et reconstruire la base de données. Leur intérêt dépend du symptôme que vous avez réellement constaté.`,
+    introduction: `Pour vider le cache de la PS5, éteignez complètement la console, maintenez le bouton Power jusqu’au deuxième bip, reliez la manette en USB, puis ouvrez « Vider le cache et reconstruire la base de données » dans le mode sans échec. Une icône vide, un élément supprimé encore affiché et un jeu qui plante en partie ne désignent pas nécessairement la même cause. Ce guide concerne surtout l’interface et l’inventaire des contenus. Le mode sans échec propose deux actions différentes : effacer le cache logiciel et reconstruire la base de données. Leur intérêt dépend du symptôme que vous avez réellement constaté.`,
     symptoms: ['Navigation inhabituellement lente ou fonctions système mal chargées.', 'Icône d’un contenu supprimé qui reste visible.', 'Présentation de la bibliothèque incohérente après redémarrage.'],
     tools: ['DualSense et câble USB de données.', 'Écran affichant correctement le mode sans échec.', 'Sauvegarde à jour et alimentation stable.', 'Liste de deux ou trois anomalies à vérifier.'],
     steps: [

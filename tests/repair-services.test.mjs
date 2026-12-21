@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {repairByMailPage, repairByMailSummary, servicePages, serviceForGuide} from '../src/repair-services-manifest.mjs';
+import {repairByMailPage, repairByMailSummary, servicePages, serviceForGuide, servicePriceDevices} from '../src/repair-services-manifest.mjs';
+import {priceGridLinePrice} from '../src/price-grid-manifest.mjs';
 import {GUIDE_ORIGIN} from '../src/repair-guides-manifest.mjs';
 import {loadServiceRenderer} from '../scripts/generate-repair-guides.mjs';
 import {publicConsoleRepairService} from '../src/site-identity.mjs';
@@ -28,7 +29,13 @@ test('each service is a substantive visible page with canonical, exact-model CTA
   assert.ok(html.includes('href="'+repairByMailPage.pathname+'"'));
   const graph=graphFrom(html);
   const service=graph.find(e=>e['@type']==='Service');
-  assert.deepEqual(service,publicConsoleRepairService(page));
+  const {hasOfferCatalog,...identity}=service;
+  assert.deepEqual(identity,publicConsoleRepairService(page));
+  // Every price on the page comes from the shop price grid, in the visible table and in the structured data.
+  const lines=servicePriceDevices(page.modelId).flatMap(device=>device.lines),priced=lines.filter(line=>line.mode==='fixed'||line.mode==='from');
+  for(const line of lines)assert.ok(html.includes('<td>'+priceGridLinePrice(line)+'</td>'),page.modelId+' '+line.label);
+  assert.equal(hasOfferCatalog?.itemListElement.length||0,priced.length);
+  assert.ok(page.description.length<=165,page.description);assert.ok(html.includes('7 jours sur 7'));
   assert.equal(service.provider['@id'],GUIDE_ORIGIN+'/#atelier');
   const document=graph.find(e=>e['@type']==='WebPage');
   assert.equal(document.datePublished,'2026-12-04');

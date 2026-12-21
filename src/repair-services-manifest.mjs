@@ -1,9 +1,11 @@
-import {priceGridPage} from './price-grid-manifest.mjs';
+import {priceGridAmount, priceGridGroups, priceGridPage} from './price-grid-manifest.mjs';
 import {blogArticles} from './blog-manifest.mjs';
 
 // Canonical service destinations. Article bodies stay out of the public app bundle.
 export const SERVICE_PUBLISHED_DATE = '2026-12-04';
 export const POSTAL_REPAIR_UPDATED_DATE = '2026-12-06';
+// Prix, dépôt au magasin et titres revus sur les pages par console, par marque et par téléphone.
+export const LOCAL_REPAIR_UPDATED_DATE = '2026-12-21';
 export const repairByMailSummary = 'RépaRapid répare vos consoles de jeux vidéo avec un service de prise en charge par envoi postal accessible partout en France. Envoyez votre console depuis chez vous, sans avoir besoin de vous déplacer au Kremlin-Bicêtre.';
 
 const postalPath = '/reparation-console-envoi-postal/';
@@ -24,17 +26,36 @@ const models=[
  ['switch','Nintendo Switch','Nintendo','Nintendo','/consoles/nintendo/','switch','charge, image et lecture des jeux','switch-ne-sallume-plus','switch-oled-pas-image-tv','switch-carte-jeu-non-reconnue'],
  ['xbox-one','Xbox One','Microsoft','Xbox','/consoles/microsoft/','xbox-one','alimentation, HDMI et lecture','xbox-one-alimentation-demarrage','xbox-one-s-ejecter-disque-manuellement'],
 ];
+// Appareils de la grille tarifaire présentés sur chaque page de console.
+const priceDevices = {
+  ps5: ['ps5', 'dualsense', 'dualsense-edge'], 'switch-2': ['switch-2', 'joy-con-2'],
+  'xbox-series': ['xbox-series-x', 'xbox-series-s', 'xbox-series-controller'], ps4: ['ps4', 'dualshock-4'],
+  switch: ['switch', 'switch-lite', 'switch-oled', 'joy-con'], 'xbox-one': ['xbox-one', 'xbox-one-controller'],
+};
+export function servicePriceDevices(modelId) {
+  const devices = priceGridGroups.flatMap(group => group.devices);
+  return priceDevices[modelId].map(id => {
+    const device = devices.find(item => item.id === id);
+    if (!device) throw Error('Appareil absent de la grille tarifaire : ' + id);
+    return device;
+  });
+}
+function servicePriceSummary(modelId) {
+  const line = servicePriceDevices(modelId)[0].lines.find(item => item.mode === 'fixed');
+  return line ? `${line.label} à ${priceGridAmount(line.price)}, garantie 1 an.` : 'Devis avant toute intervention, garantie 1 an.';
+}
+
 export const servicePages = Object.freeze(models.map(([modelId, model, brand, family, parent, slug, topics, ...guides]) => {
   const pathname = parent + slug + '/';
   const shortName = model.replace(/^PlayStation (\d)$/, 'PS$1');
   return Object.freeze({
     modelId, model, brand, family, parent, topics, pathname,
     filename: pathname.slice(1) + 'index.html',
-    title: `Réparation ${shortName} par envoi postal`,
-    description: `Envoyez votre ${model} à RépaRapid depuis toute la France. Pannes fréquentes (${topics}), préparation du colis et devis après diagnostic.`,
+    title: `Réparation ${shortName} au Kremlin-Bicêtre ou par envoi postal`,
+    description: `Réparation ${shortName} au magasin ou par colis, partout en France. ${servicePriceSummary(modelId)} Aucuns frais de diagnostic.`,
     guideSlugs: Object.freeze(guides),
     publishedAt: SERVICE_PUBLISHED_DATE,
-    lastmod: POSTAL_REPAIR_UPDATED_DATE,
+    lastmod: LOCAL_REPAIR_UPDATED_DATE,
   });
 }));
 

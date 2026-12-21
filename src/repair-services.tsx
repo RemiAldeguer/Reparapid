@@ -1,12 +1,12 @@
 import {renderToStaticMarkup} from 'react-dom/server';
 import {PublicPageShell} from './legacy-site-pages';
 import {ShopConsoleArt} from './shop-console-art';
-import {repairByMailPage, repairByMailSummary, servicePages, type ServiceDocument, type ServicePage} from './repair-services-manifest.mjs';
+import {repairByMailPage, repairByMailSummary, servicePages, servicePriceDevices, type ServiceDocument, type ServicePage} from './repair-services-manifest.mjs';
 import {RepairByMailContent} from './repair-by-mail';
 import {BlogArticleContent, validateBlogContent} from './blog-articles';
 import {blogArticles, BLOG_INDEX_PATH, type BlogArticle} from './blog-manifest.mjs';
 import {PriceGridContent} from './price-grid-page';
-import {priceGridPage, validatePriceGrid} from './price-grid-manifest.mjs';
+import {priceGridLinePrice, priceGridPage, validatePriceGrid, PRICE_GRID_GUARANTEE} from './price-grid-manifest.mjs';
 import {INTAKE_MODELS} from './repair-intake-catalog';
 export {renderPriceGridScreen} from './price-grid-page';
 import {serviceContents} from './repair-services-content';
@@ -15,6 +15,32 @@ import {guideManifest,GUIDE_ORIGIN} from './repair-guides-manifest.mjs';
 import {publicConsoleRepairService, publicWorkshopEntity, publicWebsiteEntity, publishedWorkshopContact as contact} from './site-identity.mjs';
 
 const request=(page:ServicePage)=>'/#/demande-reparation?modele='+page.modelId;
+const pricedLines = (page: ServicePage) => servicePriceDevices(page.modelId).flatMap(device => device.lines.map(line => ({device, line})));
+function ServicePrices({page}: {page: ServicePage}) {
+  return <section className="rl-section rl-shell rc-prices" id="prix" aria-labelledby="service-prices">
+    <div className="rl-section-heading"><div><span className="rl-eyebrow">PRIX TTC</span><h2 id="service-prices">Prix d’une réparation {page.model}</h2></div><p>Prix de la réparation, hors frais d’envoi. Devis avant toute intervention, aucuns frais de diagnostic. {PRICE_GRID_GUARANTEE}</p></div>
+    <div className="rb-table-wrap"><table className="rb-table">
+      <caption>Prix des réparations {page.model}</caption>
+      <thead><tr><th scope="col">Appareil</th><th scope="col">Intervention</th><th scope="col">Prix TTC</th></tr></thead>
+      <tbody>{pricedLines(page).map(({device, line}) => <tr key={device.id + line.label}><th scope="row">{device.name}</th><td>{line.label}{'unit' in line && line.unit ? ` (${line.unit})` : ''}</td><td>{priceGridLinePrice(line)}</td></tr>)}</tbody>
+    </table></div>
+    <a className="rl-text-link" href={priceGridPage.pathname}>Voir toute la grille tarifaire <span aria-hidden="true">→</span></a>
+  </section>;
+}
+function serviceOffers(page: ServicePage) {
+  const priced = pricedLines(page).filter(({line}) => line.mode === 'fixed' || line.mode === 'from');
+  if (!priced.length) return {};
+  return {hasOfferCatalog: {
+    '@type': 'OfferCatalog', name: `Prix des réparations ${page.model}`,
+    itemListElement: priced.map(({device, line}) => ({
+      '@type': 'Offer', priceCurrency: 'EUR', url: GUIDE_ORIGIN + page.pathname + '#prix',
+      itemOffered: {'@type': 'Service', name: `${device.name} · ${line.label}${'unit' in line && line.unit ? ` (${line.unit})` : ''}`},
+      ...(line.mode === 'from'
+        ? {priceSpecification: {'@type': 'PriceSpecification', minPrice: line.price, priceCurrency: 'EUR'}}
+        : {price: (line.price as number).toFixed(2)}),
+    })),
+  }};
+}
 const editorialDate = new Intl.DateTimeFormat('fr-FR', {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'});
 function ServicePageBody({page}:{page:ServicePage}){
  const content=serviceContents[page.modelId];
@@ -27,7 +53,7 @@ function ServicePageBody({page}:{page:ServicePage}){
       <p className="rl-postal-summary">{repairByMailSummary}</p>
       <div className="rl-actions">
         <a className="rl-button rl-primary" href={request(page)}>Décrire la panne de ma console <span aria-hidden="true">→</span></a>
-        <a className="rl-text-link" href="#pannes">Comprendre les symptômes <span aria-hidden="true">↓</span></a>
+        <a className="rl-text-link" href="#prix">Voir les prix <span aria-hidden="true">↓</span></a>
       </div>
     </div>
     <div className="rl-hero-art">
@@ -35,6 +61,7 @@ function ServicePageBody({page}:{page:ServicePage}){
       <span className="rl-art-caption">Un diagnostic, un devis, votre décision.</span>
     </div>
   </section>
+  <ServicePrices page={page}/>
   <section className="rl-information" id="pannes"><div className="rl-shell"><div className="rl-section-heading"><div><span className="rl-eyebrow">LES SIGNES UTILES AU DIAGNOSTIC</span><h2>Quelle panne constatez-vous sur votre {page.model} ?</h2></div></div><div className="rl-info-grid">{content.failures.map((failure,index)=><article key={failure.title}><span className="rl-info-number" aria-hidden="true">{String(index+1).padStart(2,'0')}</span><h3>{failure.title}</h3><p>{failure.description}</p><ul>{failure.checks.map(check=><li key={check}>{check}</li>)}</ul><p><strong>À l’atelier.</strong> {failure.diagnostic}</p></article>)}</div></div></section>
   <section className="rl-section rl-shell rs-preparation">
     <div>
@@ -51,6 +78,7 @@ function ServicePageBody({page}:{page:ServicePage}){
         <li>Après diagnostic, consultez le devis et communiquez votre décision dans votre espace client.</li>
       </ol>
       <p>Après réparation, vous pouvez choisir l’expédition incluse à votre adresse.</p>
+      <p><strong>Vous êtes près de Paris ?</strong> Déposez votre {page.model} chez Maxxi Games, {contact.address}, au Kremlin-Bicêtre : 7 jours sur 7, de 10 h à 20 h, hors fermetures exceptionnelles.</p>
       <a className="rl-text-link" href={repairByMailPage.pathname}>Voir la procédure complète d’envoi postal <span aria-hidden="true">→</span></a>
     </aside>
   </section>
@@ -82,7 +110,7 @@ function structuredData(page: ServiceDocument, modelPage: ServicePage | undefine
       ],
     };
   }
-  const service = publicConsoleRepairService(modelPage);
+  const service = {...publicConsoleRepairService(modelPage), ...(modelPage ? serviceOffers(modelPage) : {})};
   const url = GUIDE_ORIGIN + page.pathname;
   return {
     '@context': 'https://schema.org',
@@ -109,7 +137,8 @@ export function renderServiceDocument({pathname, stylesheets}: {pathname: string
   const article = blogArticles.find(item => item.pathname === pathname);
   const page = article || (pathname === repairByMailPage.pathname ? repairByMailPage : isPriceGrid ? priceGridPage : modelPage);
   if (!page) throw Error('Page de service inconnue.');
-  const title = page.title + ' – RépaRapid';
+  // La marque est omise quand elle serait de toute façon coupée dans les résultats de recherche.
+  const title = modelPage && page.title.length > 55 ? page.title : page.title + ' – RépaRapid';
   const canonical = GUIDE_ORIGIN + pathname;
   const trail: BreadcrumbItem[] = article ? [{name: 'Accueil', pathname: '/'}, {name: 'Blog', pathname: BLOG_INDEX_PATH}] : isPriceGrid ? [{name: 'Accueil', pathname: '/'}] : [{name: 'Accueil', pathname: '/'}, {name: 'Consoles', pathname: '/consoles/'}];
   if (modelPage) trail.push({name: modelPage.family, pathname: modelPage.parent});

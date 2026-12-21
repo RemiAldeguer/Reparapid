@@ -7,6 +7,8 @@ export type ServicePage = ServiceDocument & Readonly<{
 }>;
 export const SERVICE_PUBLISHED_DATE: string;
 export const POSTAL_REPAIR_UPDATED_DATE: string;
+export const LOCAL_REPAIR_UPDATED_DATE: string;
+export function servicePriceDevices(modelId: string): readonly import('./price-grid-manifest.mjs').PriceGridDevice[];
 export const repairByMailSummary: string;
 export const repairByMailPage: ServiceDocument;
 export const servicePages: readonly ServicePage[];

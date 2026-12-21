@@ -1,5 +1,5 @@
 import {PUBLIC_SITE_ORIGIN} from './public-site-origin.mjs';
-import {repairByMailPage, repairByMailSummary} from './repair-services-manifest.mjs';
+import {LOCAL_REPAIR_UPDATED_DATE, repairByMailPage, repairByMailSummary} from './repair-services-manifest.mjs';
 
 // Published workshop facts, also displayed on the homepage. No account data or
 // server settings belong in this module: it is part of the public browser build.
@@ -20,10 +20,10 @@ export const REPARAPID_GOOGLE_MAPS_URL = 'https://maps.google.com/?cid=174873911
 export const MAXXI_GAMES_GOOGLE_MAPS_URL = 'https://g.page/MaxxiGamesKB';
 
 export const homePageMetadata = Object.freeze({
-  title: 'RépaRapid · Réparation de consoles par envoi postal en France',
-  description: 'RépaRapid, l’atelier de Maxxi Games au Kremlin-Bicêtre, répare vos consoles par colis partout en France. Demande en ligne, devis après diagnostic et suivi.',
+  title: 'RépaRapid · Réparation de consoles au Kremlin-Bicêtre et par colis',
+  description: 'RépaRapid, l’atelier de Maxxi Games au Kremlin-Bicêtre, répare vos consoles au magasin ou par colis partout en France. Prix affichés, garantie 1 an.',
   image: '/maxxi-games-devanture.jpg',
-  lastmod: repairByMailPage.lastmod,
+  lastmod: LOCAL_REPAIR_UPDATED_DATE,
 });
 
 export function publicWorkshopEntity() {
@@ -73,7 +73,7 @@ export function publicConsoleRepairService(modelPage) {
     '@type': 'Service', '@id': modelPage ? url + '#service' : origin + '/#reparation-consoles',
     name: modelPage?.title || repairByMailPage.title,
     description: modelPage?.description || repairByMailSummary,
-    serviceType: 'Réparation de consoles de jeux par envoi postal',
+    serviceType: modelPage ? 'Réparation de consoles de jeux' : 'Réparation de consoles de jeux par envoi postal',
     url, provider: {'@id': origin + '/#atelier'},
     areaServed: {'@type': 'Country', name: 'France'},
     availableChannel: {'@type': 'ServiceChannel', name: 'Envoi postal', serviceUrl: postalUrl},

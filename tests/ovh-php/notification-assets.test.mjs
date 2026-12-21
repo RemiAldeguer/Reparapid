@@ -15,6 +15,8 @@ test('OVH public assets use exact manifest, canonical aliases, hashes, MIME and 
  try{
   assert.equal(call('/').status,200);assert.equal(call('/?q=synthetic').status,200);assert.equal(call('/guides').status,308);assert.equal(call('/guides').headers.Location,'/guides/');assert.equal(call('/guides/').status,200);
   const asset=call('/assets/site-abcd1234.js');assert.equal(asset.headers['Content-Type'],'text/javascript; charset=utf-8');assert.equal(Buffer.from(asset.body,'base64').toString(),files['assets/site-abcd1234.js'][0]);assert.match(asset.headers['Content-Security-Policy'],/default-src 'self'/);
+  assert.equal(asset.headers['Cache-Control'],'public, max-age=31536000, immutable','fingerprinted files stay in the browser');assert.equal(asset.headers.Vary,'Accept-Encoding');
+  assert.equal(call('/').headers['Cache-Control'],'no-store','pages are always fetched again');
   assert.equal(call('/','POST').status,405);assert.equal(call('/assets/site-abcd1234.js','HEAD').status,200);
   await writeFile(path.join(publicRoot,'.env'),'PRIVATE');await writeFile(path.join(publicRoot,'dump.json'),'PRIVATE');await writeFile(path.join(publicRoot,'index.php'),'<?php PRIVATE');
   for(const target of ['/.env','/dump.json','/index.php','/server/application.mjs','/api/store','/unknown','/../index.html','/%2e%2e/index.html','/%252eenv','/guides/unknown/'])assert.equal(call(target).status,404,target);

@@ -247,3 +247,4 @@
 .rc-promises strong{display:block}
 .rc-prices .rb-table-wrap{background:#fff}
 @media(max-width:760px){.rc-ways-grid,.rc-promises{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.rc-prices .rb-table{min-width:0}.rc-prices .rb-table th,.rc-prices .rb-table td{padding-inline:9px}}

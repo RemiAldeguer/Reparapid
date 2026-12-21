@@ -242,8 +242,9 @@ test('a cookie policy update has its own consistent document and sitemap date', 
   // The consoles hub carries the date of its réparation-console block (2026-12-19).
   assert.equal(legacyPages.find(item => item.pathname === '/consoles/').lastmod, '2026-12-19');
   for (const other of legacyPages.filter(item => item !== page && !['/maxxi-games/', '/accueil/blog/', '/consoles/'].includes(item.pathname))) {
-    const updatedForPostalRepair = other.pathname.startsWith('/consoles/') || other.pathname === '/a-propos/';
-    assert.equal(other.lastmod || LEGACY_PUBLISHED_DATE, updatedForPostalRepair ? repairByMailPage.lastmod : LEGACY_PUBLISHED_DATE);
+    // Brand and phone pages carry the date of their « réparation … » titles (2026-12-21).
+    const updatedForLocalRepair = /^\/(?:consoles|accueil\/smartphones|tablettes)\//.test(other.pathname);
+    assert.equal(other.lastmod || LEGACY_PUBLISHED_DATE, updatedForLocalRepair ? '2026-12-21' : other.pathname === '/a-propos/' ? repairByMailPage.lastmod : LEGACY_PUBLISHED_DATE);
   }
   assert.equal(legacyPages.find(item => item.pathname === '/maxxi-games/').lastmod, '2026-12-08');
   const {loadLegacyRenderer} = await import('../scripts/generate-repair-guides.mjs');

@@ -34,7 +34,7 @@ final class PublicAssets {
         $size=filesize($resolved);if($size===false||$size>128*1024*1024||isset($entry['size'])&&$entry['size']!==$size)throw new HttpError(503,'Le fichier public n’est pas vérifié.');
         $body=file_get_contents($resolved);if($body===false||!hash_equals($expected,hash('sha256',$body)))throw new HttpError(503,'Le fichier public n’est pas vérifié.');
         $headers=Response::security($secure,$type==='text/html; charset=utf-8')+['Content-Type'=>$type];
-        if($type!=='video/mp4')return new Response(200,$body,$headers);
+        if($type!=='video/mp4')return new Response(200,$body,self::cacheable($path,$type)+$headers);
         // Safari ne lit une vidéo qu’avec des réponses partielles (RFC 9110, une seule plage).
         $headers['Accept-Ranges']='bytes';
         $range=self::byteRange($request->headers['range']??null,strlen($body));
@@ -42,6 +42,16 @@ final class PublicAssets {
         if($range===false)return new Response(416,'',$headers+['Content-Range'=>'bytes */'.strlen($body)]);
         [$start,$end]=$range;
         return new Response(206,substr($body,$start,$end-$start+1),$headers+['Content-Range'=>"bytes $start-$end/".strlen($body)]);
+    }
+    /**
+     * Les scripts et styles portent l’empreinte de leur contenu dans leur nom : le navigateur peut les garder.
+     * Images et polices : un jour, car leur nom ne change pas. Pages, textes et vidéo restent en no-store.
+     */
+    private static function cacheable(string $path,string $type): array {
+        if(preg_match('~\A/assets/[A-Za-z0-9_-]+-[A-Za-z0-9_-]{8}\.(?:js|css)\z~D',$path)===1)$control='public, max-age=31536000, immutable';
+        elseif(str_starts_with($type,'image/')||$type==='font/ttf')$control='public, max-age=86400';
+        else return [];
+        return ['Cache-Control'=>$control,'Pragma'=>'public','Expires'=>gmdate('D, d M Y H:i:s',time()+($control==='public, max-age=86400'?86400:31536000)).' GMT','Vary'=>'Accept-Encoding'];
     }
     /** null : en-tête absent ou ignoré (réponse complète) ; false : plage hors du fichier (416). */
     public static function byteRange(mixed $header,int $size): array|false|null {
