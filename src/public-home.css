@@ -18,7 +18,7 @@
 .rp-header>nav>a:not(.rp-button):hover{color:#f3bab7}
 .rp-header>nav{letter-spacing:.1px;font-weight:600}
 .rp-hero{position:relative;isolation:isolate;color:#fff}
-.rp-hero:before{content:'';position:absolute;inset:0 calc((100% - 100vw)/2);z-index:-1;background-color:#a32720;background-image:linear-gradient(90deg,#741a16e8 0%,#8c211cd1 52%,#8c211cc9 100%),url('/maxxi-games-devanture.jpg');background-size:cover;background-position:center 43%;background-repeat:no-repeat}
+.rp-hero:before{content:'';position:absolute;inset:0 calc((100% - 100vw)/2);z-index:-1;background-color:#a32720;background-image:linear-gradient(90deg,#7a1712f2 0%,#7a1712cc 34%,#4d0f0c9e 70%,#2b0a08b8 100%),url('/atelier-reparation.jpg');background-size:cover;background-position:center 40%;background-repeat:no-repeat}
 .rp-hero h1{font-weight:700;letter-spacing:-2.3px;line-height:1.1}
 .rp-hero h1 em{color:#fff}
 .rp-hero h1 em:after{background:#df6a62;height:3px}
@@ -208,8 +208,6 @@
 @media(max-width:420px){.rp-home-picker{padding:19px}.rp-home-picker-fields{grid-template-columns:minmax(0,1fr)}.rp-home-picker-heading h2{font-size:20px}.rp-home-picker-heading>span{width:35px;height:35px}.rp-home-picker-fields select{padding:0 10px}}
 
 /* Maxxi Games is the shop and team behind the public repair service. */
-.rp-hero-photo-credit{position:absolute;left:0;bottom:14px;color:#f8dfdc;font-size:9px;line-height:1.5;text-underline-offset:3px}
-.rp-hero-photo-credit:hover{text-decoration:underline;color:#fff}
 .rp-hero-operator{display:inline-flex;flex-direction:column;align-items:flex-start;gap:11px;padding:16px 19px;background:#1b0809b8;border:1px solid #ffffff25;border-radius:9px}
 .rp-hero-operator>span{font-size:9px;font-weight:700;letter-spacing:1.6px;color:#f8dfdc}
 .rp-hero-operator>img{display:block;width:218px;height:22px;max-width:100%;object-fit:cover;object-position:50% 50.5%}
@@ -244,7 +242,7 @@
 .rp-shop-services h3{font-family:'Oxanium',Arial,sans-serif;font-size:17px;line-height:1.45;font-weight:650}
 .rp-shop-services p{font-size:12px;line-height:1.9;color:#6c6260;margin-top:10px}
 @media(max-width:1000px){.rp-hero-operator>img{width:196px;height:20px}.rp-shop-photo{min-height:430px}.rp-shop-services{margin-top:-10px;gap:22px}.rp-shop-services h3{font-size:16px}}
-@media(max-width:680px){.rp-hero:before{background-image:linear-gradient(180deg,#741a16e0,#8b211ce6 620px,#8b211c 780px),url('/maxxi-games-devanture.jpg');background-position:0 0,42% 0;background-size:100% 100%,auto 780px;background-color:#8b211c}.rp-hero-operator{padding:13px 15px;gap:9px}.rp-hero-operator>span{font-size:8px;letter-spacing:1.25px}.rp-hero-operator>img{width:196px;height:20px}.rp-shop-photo{min-height:0;aspect-ratio:4/3}.rp-shop-photo>figcaption{inset:auto 22px 22px}.rp-shop-photo figcaption>strong{font-size:24px;max-width:240px}.rp-shop-services{grid-template-columns:1fr;margin-top:0;padding-top:24px;gap:24px}.rp-shop-services>article{display:grid;grid-template-columns:43px minmax(0,1fr);column-gap:16px}.rp-shop-service-icon{grid-row:1/3;margin-bottom:0}.rp-shop-services h3{font-size:17px}.rp-shop-services p{margin-top:7px}}
+@media(max-width:680px){.rp-hero:before{background-image:linear-gradient(180deg,#5c120ecc,#7a1712d9 330px,#8b211c 620px),url('/atelier-reparation.jpg');background-position:0 0,38% 0;background-size:100% 100%,auto 620px;background-color:#8b211c}.rp-hero-operator{padding:13px 15px;gap:9px}.rp-hero-operator>span{font-size:8px;letter-spacing:1.25px}.rp-hero-operator>img{width:196px;height:20px}.rp-shop-photo{min-height:0;aspect-ratio:4/3}.rp-shop-photo>figcaption{inset:auto 22px 22px}.rp-shop-photo figcaption>strong{font-size:24px;max-width:240px}.rp-shop-services{grid-template-columns:1fr;margin-top:0;padding-top:24px;gap:24px}.rp-shop-services>article{display:grid;grid-template-columns:43px minmax(0,1fr);column-gap:16px}.rp-shop-service-icon{grid-row:1/3;margin-bottom:0}.rp-shop-services h3{font-size:17px}.rp-shop-services p{margin-top:7px}}
 
 .rp-footer .rp-footer-legal{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding-top:22px;border-top:1px solid #ffffff2b;font-size:11px;color:#d9cdca}.rp-footer-legal>span{flex:1;min-width:210px}.rp-footer .rp-footer-legal>a{min-height:44px;display:inline-flex;align-items:center;color:#e5dcda;text-decoration:underline;text-underline-offset:4px}@media(max-width:680px){.rp-footer .rp-footer-legal{gap:4px 19px}.rp-footer-legal>span{flex-basis:100%;margin-bottom:10px}}
 
@@ -341,3 +339,87 @@
  }
 }
 @keyframes rp-tab-in{from{opacity:0;translate:0 6px}to{opacity:1;translate:none}}
+
+/* Workshop photos: one large view and four details, each named in place. */
+.rp-bench{padding:72px 0 0;background:#181818;color:#fff}
+.rp-bench .rp-section-heading h2{margin-top:0}
+.rp-bench .rp-section-heading>p{color:#c9c4c2}
+.rp-bench-grid{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:repeat(2,minmax(0,1fr));gap:14px;aspect-ratio:1200/448}
+.rp-bench-grid>figure{position:relative;min-width:0;min-height:0;margin:0;overflow:hidden;border-radius:10px;background:#262322}
+.rp-bench-grid>figure:first-child{grid-row:1/3}
+.rp-bench-grid img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rp-bench-grid figcaption{position:absolute;inset:auto 0 0;padding:44px 16px 13px;background:linear-gradient(transparent,#0f0605d9);font-size:14px;font-weight:600;line-height:1.4}
+.rp-bench-grid>figure:first-child>figcaption{padding:60px 22px 19px;font-family:'Oxanium',Arial,sans-serif;font-size:22px}
+@media(max-width:1000px){.rp-bench-grid{grid-template-columns:1fr 1fr;grid-template-rows:none;aspect-ratio:auto}.rp-bench-grid>figure{aspect-ratio:4/3}.rp-bench-grid>figure:first-child{grid-row:auto;grid-column:1/-1;aspect-ratio:16/10}}
+@media(max-width:680px){.rp-bench{padding-top:46px}.rp-bench-grid{gap:9px}.rp-bench-grid figcaption{padding:34px 11px 10px;font-size:13px}.rp-bench-grid>figure:first-child>figcaption{padding:50px 16px 14px;font-size:19px}}
+/* The commitments follow on the same ground, as open columns rather than boxes. */
+.rp-commitments{padding-top:58px}
+.rp-commitment-grid>article{padding:24px 0 0;border:0;border-top:1px solid #ffffff2e;border-radius:0;background:none}
+.rp-commitment-icon{margin-bottom:18px}
+@media(max-width:680px){.rp-commitments{padding-top:44px}.rp-commitment-grid{gap:30px}.rp-commitment-grid>article{padding:20px 0 0}}
+
+/* The black half of the R needs a light ground to be seen on the dark header and footer. */
+.reparapid-site :is(.rp-header,.rp-footer) .rp-brand-image{padding:4px;border-radius:10px;background:#fff}
+
+/* Homepage title on two lines beside the picker. */
+@media(min-width:1001px){.rp-hero{padding:56px 0 60px}.rp-hero h1{font-size:clamp(46px,4.7vw,60px);letter-spacing:-1.8px;margin:26px 0 30px}}
+
+/* Readable sizes: running text from 14 to 16px, labels no smaller than 12px. */
+.reparapid-site .rp-eyebrow{font-size:12px;letter-spacing:.9px}
+.reparapid-site .rp-header>nav{font-size:13.5px}
+.reparapid-site .rp-topline{font-size:12.5px}
+.reparapid-site .rp-topline-phone{font-size:14px}
+.reparapid-site :is(.rp-button,.rp-text-link,.rp-social-account-action,.rp-home-guide-copy strong,.rp-reputation-directory-link){font-size:14px}
+.reparapid-site .rp-section-heading>p{font-size:15px;line-height:1.7}
+.reparapid-site .rp-hero-copy>p{font-size:16px}
+.reparapid-site .rp-hero .rp-home-full-form{font-size:14px}
+.reparapid-site .rp-hero-operator>span{font-size:11px;letter-spacing:1.1px}
+.reparapid-site .rp-home-picker-heading>div>span{font-size:11.5px;letter-spacing:.9px}
+.reparapid-site .rp-home-picker-note{font-size:12.5px;line-height:1.6}
+.reparapid-site .console-picker-option-label{font-size:13px}
+.reparapid-site :is(.rp-how-step-copy>p:not(.rp-how-step-tags),.rp-commitment-grid p,.rp-shop-services p,.rp-home-guide-copy p){font-size:14.5px;line-height:1.7}
+.reparapid-site .rp-how-step-tags>span{font-size:12px}
+.reparapid-site .rp-shop-copy>p{font-size:15.5px;line-height:1.75}
+.reparapid-site .rp-shop address{font-size:14px;line-height:1.8}
+.reparapid-site .rp-shop-photo figcaption>span{font-size:11.5px;letter-spacing:1px}
+.reparapid-site .rp-commitment-grid p{max-width:370px}
+.reparapid-site :is(.rp-commitment-kicker,.rp-home-guide-copy>span){font-size:12px;letter-spacing:.8px}
+.reparapid-site :is(.rp-commitment-footnote,.rp-social-note,.rp-contact-mail-note,.rp-contact-hours p){font-size:12.5px}
+.reparapid-site :is(.rp-reputation-selection,.rp-reputation-count,.rp-reputation-google,.rp-reputation-author>span:last-child>span,.rp-social-store,.rp-social-handle,.rp-reputation-shop-link>span>span){font-size:13px}
+.reparapid-site .rp-reputation-excerpt{font-size:12px}
+.reparapid-site .rp-reputation-scope p{font-size:15px}
+.reparapid-site .rp-reputation-scope p+p{font-size:13px}
+.reparapid-site .rp-reputation-author strong{font-size:14px}
+.reparapid-site .rp-reputation-stars{color:#d98a00}
+.reparapid-site .rp-contact-row :is(h3,a,address,p){font-size:15px}
+.reparapid-site .rp-contact-row .rp-contact-directions{font-size:14px}
+.reparapid-site .rp-contact-hours strong{font-size:14.5px}
+.reparapid-site .rp-contact-fields>label>span{font-size:13px}
+.reparapid-site .rp-contact-fields :is(input,textarea){font-size:16px}
+.reparapid-site .rp-contact-fields :is(input,textarea)::placeholder{font-size:14px}
+
+/* Footer: brand, useful links on two columns, consoles, then the legal lines across the full width. */
+.reparapid-site .rp-footer{padding:52px 0 26px}
+.reparapid-site .rp-footer nav{font-size:14px;gap:10px}
+.reparapid-site .rp-footer .rp-footer-services a{font-size:14px;line-height:1.65}
+.reparapid-site .rp-footer-inner>div>p{font-size:14px}
+.reparapid-site .rp-legal-note{font-size:12.5px;line-height:1.7;max-width:none}
+.reparapid-site .rp-footer .rp-footer-legal{flex-direction:row;font-size:13px}
+.reparapid-site .rp-footer .rp-footer-services{padding:0;border:0}
+@media(min-width:681px){
+ .reparapid-site .rp-footer-inner{display:grid;grid-template-columns:minmax(200px,1fr) minmax(0,2fr);gap:34px 48px}
+ .reparapid-site .rp-footer-inner:has(.rp-footer-services){grid-template-columns:minmax(190px,1fr) minmax(0,1.7fr) minmax(0,1fr)}
+ .reparapid-site .rp-footer-inner>nav:nth-of-type(1){display:block;columns:2;column-gap:32px}
+ .reparapid-site .rp-footer-inner>nav:nth-of-type(1)>a{display:block;margin-bottom:10px;break-inside:avoid}
+ .reparapid-site .rp-footer-inner>.rp-legal-note{grid-column:1/-1;margin:0}
+}
+@media(max-width:680px){
+ .reparapid-site .rp-header>nav{font-size:12.5px;gap:6px 8px}
+ .reparapid-site .rp-header>nav>a:not(.rp-button){gap:4px}
+ /* The bottom space keeps the last links clear of the round cookie button. */
+ .reparapid-site .rp-footer{padding:36px 0 74px}
+ .reparapid-site .rp-footer-inner>nav:not(.rp-footer-legal){display:block;width:100%;flex-basis:100%;columns:2;column-gap:20px}
+ .reparapid-site .rp-footer-inner>nav:not(.rp-footer-legal)>a{display:block;padding-block:6px;margin:0;break-inside:avoid}
+}
+/* The dark ground of the header covers its own border, so no pale line shows above the photo. */
+.rp-header:before{bottom:-1px}

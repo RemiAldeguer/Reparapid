@@ -287,3 +287,15 @@
  .rl-footer-main>div>p,.rl-footer nav>a{font-size:13px}
  .rl-footer-bottom,.rl-footer-bottom nav>a,.rl-independence{font-size:12px}
 }
+
+/* Same reading sizes and logo ground as the homepage. */
+.rp-legacy .rl-brand>img{padding:4px;border-radius:10px;background:#fff}
+.rp-legacy .rl-eyebrow{font-size:12px;letter-spacing:.9px}
+.rp-legacy .rl-header nav{font-size:13.5px}
+.rp-legacy .rl-topline{font-size:12.5px}
+.rp-legacy .rl-topline a{font-size:14px}
+.rp-legacy :is(.rl-button,.rl-text-link,.rl-section-heading>p,.rl-info-grid p,.rl-info-grid li,.rl-info-grid strong,.rl-footer-main nav>a,.rl-footer-main>div>p){font-size:14px}
+.rp-legacy :is(.rl-breadcrumb,.rl-breadcrumb a,.rl-breadcrumb span,.rl-account,.rl-guide-link span,.rl-art-caption,.rl-footer-bottom,.rl-footer-bottom nav>a,.rl-independence){font-size:12.5px}
+.rp-legacy .rb-table th{font-size:12.5px}
+.rp-legacy .rl-brand small{font-size:12px}
+@media(max-width:750px){.rp-legacy .rl-footer{padding-bottom:74px}}

@@ -11,6 +11,13 @@ const fixedAssets = new Map([
   ['/maxxi-games-logo-original.png', 'image/png'],
   ['/maxxi-games-devanture.jpg', 'image/jpeg'],
   ['/maxxi-games-atelier.jpg', 'image/jpeg'],
+  // Photos prises à l’atelier : fond de l’accueil et section « Au cœur de l’atelier ».
+  ['/atelier-reparation.jpg', 'image/jpeg'],
+  ['/etabli-micro-soudure.jpg', 'image/jpeg'],
+  ['/etabli-game-gear.jpg', 'image/jpeg'],
+  ['/etabli-port-hdmi.jpg', 'image/jpeg'],
+  ['/etabli-smartphone.jpg', 'image/jpeg'],
+  ['/etabli-processeur.jpg', 'image/jpeg'],
   ['/favicon-reparapid.png', 'image/png'],
   ['/favicon.png', 'image/png'],
   // Adresses classiques des icônes : même image PNG, déclarée avec son vrai type.
