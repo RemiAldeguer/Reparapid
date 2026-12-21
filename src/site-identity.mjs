@@ -9,6 +9,7 @@ export const publishedWorkshopContact = Object.freeze({
   postalCode: '94270',
   city: 'Le Kremlin-Bicêtre',
   phone: '01 58 46 82 51',
+  phoneUrl: 'tel:+33158468251',
   email: 'contact@reparapid.fr',
   addressConfirmed: true,
 });

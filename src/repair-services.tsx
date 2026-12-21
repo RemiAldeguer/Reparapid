@@ -1,5 +1,5 @@
 import {renderToStaticMarkup} from 'react-dom/server';
-import {PublicPageShell} from './legacy-site-pages';
+import {PublicPageShell, RepairPromises, StickyRequest} from './legacy-site-pages';
 import {ShopConsoleArt} from './shop-console-art';
 import {repairByMailPage, repairByMailSummary, servicePages, servicePriceDevices, type ServiceDocument, type ServicePage} from './repair-services-manifest.mjs';
 import {RepairByMailContent} from './repair-by-mail';
@@ -50,17 +50,19 @@ function ServicePageBody({page}:{page:ServicePage}){
       <span className="rl-eyebrow">RÉPARAPID · L’ATELIER DE MAXXI GAMES</span>
       <h1>{page.title}</h1>
       <p>{content.introduction}</p>
-      <p className="rl-postal-summary">{repairByMailSummary}</p>
       <div className="rl-actions">
         <a className="rl-button rl-primary" href={request(page)}>Décrire la panne de ma console <span aria-hidden="true">→</span></a>
         <a className="rl-text-link" href="#prix">Voir les prix <span aria-hidden="true">↓</span></a>
       </div>
+      <RepairPromises/>
+      <p className="rl-postal-summary">{repairByMailSummary}</p>
     </div>
     <div className="rl-hero-art">
       <ShopConsoleArt item={{brand: page.brand, model: page.modelId === 'xbox-series' ? 'Xbox Series X' : page.model}}/>
       <span className="rl-art-caption">Un diagnostic, un devis, votre décision.</span>
     </div>
   </section>
+  <div className="rl-sticky-scope">
   <ServicePrices page={page}/>
   <section className="rl-information" id="pannes"><div className="rl-shell"><div className="rl-section-heading"><div><span className="rl-eyebrow">LES SIGNES UTILES AU DIAGNOSTIC</span><h2>Quelle panne constatez-vous sur votre {page.model} ?</h2></div></div><div className="rl-info-grid">{content.failures.map((failure,index)=><article key={failure.title}><span className="rl-info-number" aria-hidden="true">{String(index+1).padStart(2,'0')}</span><h3>{failure.title}</h3><p>{failure.description}</p><ul>{failure.checks.map(check=><li key={check}>{check}</li>)}</ul><p><strong>À l’atelier.</strong> {failure.diagnostic}</p></article>)}</div></div></section>
   <section className="rl-section rl-shell rs-preparation">
@@ -85,6 +87,8 @@ function ServicePageBody({page}:{page:ServicePage}){
   <section className="rl-section rl-shell rs-faq" aria-labelledby="service-faq"><span className="rl-eyebrow">VOS QUESTIONS AVANT L’ATELIER</span><h2 id="service-faq">Questions fréquentes</h2>{content.faq.map(item=><details key={item.question}><summary>{item.question}</summary><p>{item.answer}</p></details>)}</section>
   {!!page.guideSlugs.length&&<section className="rl-section rl-shell"><div className="rl-section-heading"><div><span className="rl-eyebrow">POUR ALLER PLUS LOIN</span><h2>Les tutoriels utiles pour ce modèle</h2></div><p>Vérifiez la version exacte avant une intervention. Les étapes d’un autre modèle ne sont pas interchangeables.</p></div><div className="rl-guide-grid">{page.guideSlugs.map(slug=><a className="rl-guide-link" href={'/guides/'+slug+'/'} key={slug}><h3>{repairGuides.find(guide=>guide.slug===slug)?.title||slug.replaceAll('-',' ')}</h3><span>Consulter le tutoriel ↗</span></a>)}</div></section>}
   <section className="rl-section rl-shell rs-sources"><h2>Sources constructeur et responsabilité éditoriale</h2><p>Ces repères accompagnent la préparation du dossier ; ils ne constituent pas le diagnostic de votre appareil. Les instructions et les accessoires compatibles dépendent de sa référence exacte.</p><ul>{content.sources.map(source=><li key={source.url}><a href={source.url} target="_blank" rel="noopener noreferrer">{source.title} ↗</a></li>)}</ul><p>Service présenté par <a href="/a-propos/">Réparapid · Maxxi Games</a>, exploité par VESTY GAMES 3 au Kremlin-Bicêtre. Page mise à jour le <time dateTime={page.lastmod}>{editorialDate.format(new Date(page.lastmod))}</time>.</p></section>
+  <StickyRequest href={request(page)}/>
+  </div>
   <section className="rl-contact"><div className="rl-shell"><div><span className="rl-eyebrow">UNE QUESTION SUR VOTRE CONSOLE ?</span><h2>Parlons de votre {page.model}.</h2><p>Le magasin vous précise les possibilités de prise en charge. Votre espace client regroupe ensuite la fiche d’envoi, le devis et le suivi.</p><a className="rl-button rl-light" href={request(page)}>Préparer mon dossier →</a></div><address><strong>{contact.shopName}</strong><span>{contact.address}<br/>{contact.postalCode} {contact.city}</span><a href="tel:+33158468251">{contact.phone}</a><a href={'mailto:'+contact.email}>{contact.email}</a></address></div></section>
  </>;
 }

@@ -15,7 +15,7 @@ import { d1NotificationRepository } from '../server/notification-storage.mjs';
 import { notificationAdminRequest, NotificationError } from '../server/notification-admin.mjs';
 import {MarketingSummaryError,readMarketingSummary,MARKETING_HTML_MAX_BYTES} from '../server/marketing-summary.mjs';
 import { responseSecurityHeaders } from '../server/response-security.mjs';
-import { publicAsset, publicPageRedirect } from '../server/public-assets.mjs';
+import { NOT_FOUND_PAGE, publicAsset, publicPageRedirect, wantsNotFoundPage } from '../server/public-assets.mjs';
 
 import {REGISTRATION_BODY_LIMIT, RegistrationError, validateRegistrationRequest, submitRegistrationRequest, listRegistrationRequests, reviewRegistrationRequest} from '../server/registration-requests.mjs';
 import {scopedDatabase, provisioningStatements, workshopId as validateWorkshopId} from '../server/workshop-scope.mjs';
@@ -129,7 +129,11 @@ async function handle(request, env, headers, url, secure, configured, context) {
     let permitted, redirect;
     try { redirect = publicPageRedirect(request.url); permitted = publicAsset(request.url); } catch { throw new HttpError(400, 'Chemin invalide.'); }
     if (redirect) return new Response(null, {status: 308, headers: responseSecurityHeaders(secure, {Location: redirect})});
-    if (!permitted) throw new HttpError(404, 'Fichier introuvable.');
+    if (!permitted) {
+      const page = env.ASSETS && wantsNotFoundPage(request.headers.get('Accept')) ? await env.ASSETS.fetch(new Request(new URL(NOT_FOUND_PAGE, url))) : null;
+      if (page?.status !== 200) throw new HttpError(404, 'Fichier introuvable.');
+      return new Response(request.method === 'HEAD' ? null : page.body, {status: 404, headers: responseSecurityHeaders(secure, {'Content-Type': 'text/html; charset=utf-8'})});
+    }
     if (!env.ASSETS) throw new HttpError(404, 'Interface indisponible.');
     // Assets HTML handling is disabled. The shared manifest chooses the exact
     // filename, so canonical clean URLs never depend on provider redirects.
@@ -139,7 +143,7 @@ async function handle(request, env, headers, url, secure, configured, context) {
     const assetHeaders = responseSecurityHeaders(secure, asset.headers,{siteTracking:asset.status===200&&permitted.contentType==='text/html; charset=utf-8'});
     if (asset.status === 200) assetHeaders.set('Content-Type', permitted.contentType);
     return new Response(request.method === 'HEAD' ? null : asset.body, {
-      status: asset.status, statusText: asset.statusText, headers: assetHeaders,
+      status: permitted.pathname === NOT_FOUND_PAGE && asset.status === 200 ? 404 : asset.status, headers: assetHeaders,
     });
   }
 

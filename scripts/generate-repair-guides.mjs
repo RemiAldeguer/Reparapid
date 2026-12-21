@@ -142,6 +142,7 @@ export async function generateRepairGuides(distPath = path.join(projectRoot, 'di
     await mkdir(path.dirname(filename), {recursive: true});
     await writeFile(filename, serviceRenderer.renderPriceGridScreen({pathname: screen.pathname, stylesheets}), 'utf8');
   }
+  await writeFile(path.join(root, '404.html'), legacyRenderer.renderNotFoundDocument({stylesheets}), 'utf8');
   await writeFile(path.join(root, 'sitemap.xml'), guideSitemap(), 'utf8');
   await writeFile(path.join(root, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${GUIDE_ORIGIN}/sitemap.xml\n`, 'utf8');
   const discovery = await generateGeoDiscovery(root, {origin: GUIDE_ORIGIN});

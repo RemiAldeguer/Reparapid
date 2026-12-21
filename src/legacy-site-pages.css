@@ -248,3 +248,42 @@
 .rc-prices .rb-table-wrap{background:#fff}
 @media(max-width:760px){.rc-ways-grid,.rc-promises{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){.rc-prices .rb-table{min-width:0}.rc-prices .rb-table th,.rc-prices .rb-table td{padding-inline:9px}}
+
+/* The phone number in the top line, and the three promises under the main button. */
+.rl-topline a{font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap}
+.rl-topline a:hover{text-decoration:underline;text-underline-offset:3px}
+.rl-promises{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0;padding:0}
+.rl-promises>li{font-size:13px;line-height:1.4;padding:7px 12px;border:1px solid var(--rl-line);border-radius:30px;background:var(--rl-cream);color:var(--rl-ink)}
+.rl-promises a{color:inherit;text-decoration:none}
+.rl-promises a:hover{text-decoration:underline;text-underline-offset:3px}
+.rl-promises strong{color:var(--rl-red)}
+/* Phones: call or start the request at any point of a console page. */
+.rl-sticky{display:none}
+@media(max-width:680px){
+ .rl-sticky{position:sticky;bottom:14px;z-index:900;display:flex;justify-content:flex-end;gap:8px;width:max-content;margin:0 14px 14px auto}
+ .rp-legacy .rl-sticky>a{min-height:48px;border-radius:30px;box-shadow:0 6px 22px #2a0a0a45}
+ .rl-sticky-call{display:grid;place-items:center;width:48px;background:#fff;color:var(--rl-red);border:1px solid var(--rl-line)}
+}
+.rl-notfound{padding-block:60px 90px;max-width:760px}
+.rl-notfound h1{font-size:clamp(34px,5vw,54px);line-height:1.15;letter-spacing:-1px;margin-block:16px 18px}
+.rl-notfound>p{font-size:15px;line-height:1.8;color:var(--rl-muted)}
+.rl-notfound>p a{color:var(--rl-red);font-weight:700;white-space:nowrap}
+.rl-notfound-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-block:38px 30px}
+.rl-notfound-links a{padding:15px 17px;border:1px solid var(--rl-line);border-radius:10px;color:var(--rl-ink);font-size:14px;font-weight:700;text-decoration:none}
+.rl-notfound-links a:hover{border-color:var(--rl-red)}
+/* Phones: comfortable reading sizes (the first layout went down to 9 px). */
+@media(max-width:600px){
+ .rl-topline{font-size:11px}
+ .rl-topline a{font-size:12.5px;padding-block:3px}
+ .rl-header nav{font-size:13px;gap:4px 20px}
+ .rl-account{font-size:12px}
+ .rl-breadcrumb{font-size:12px;padding-block:14px}
+ .rl-eyebrow{font-size:11px}
+ .rl-hero h1{font-size:clamp(31px,8.4vw,44px);margin-block:12px 16px}
+ .rl-hero-copy>p{font-size:15px;line-height:1.65}
+ .rl-button,.rl-text-link{font-size:14px}
+ .rl-section-heading>p,.rl-info-grid p,.rl-info-grid ul,.rl-contact p,.rl-contact address{font-size:14.5px;line-height:1.7}
+ .rl-models>span,.rl-category-copy p,.rl-card-link,.rl-guide-link>span:last-child,.rl-photo-grid figcaption>span,.rl-retro-link>span,.rl-retro-link>div>span,.rl-phone-grid .rl-category-copy p,.rl-phone-grid .rl-card-link{font-size:13px}
+ .rl-footer-main>div>p,.rl-footer nav>a{font-size:13px}
+ .rl-footer-bottom,.rl-footer-bottom nav>a,.rl-independence{font-size:12px}
+}

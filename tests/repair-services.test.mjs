@@ -26,6 +26,10 @@ test('each service is a substantive visible page with canonical, exact-model CTA
   assert.ok(html.includes('Le Kremlin-Bicêtre'));assert.ok(html.includes('Sources constructeur'));assert.ok(html.includes('Questions fréquentes'));
   assert.ok(html.includes('<h1>' + page.title + '</h1>'));
   assert.ok(html.split('</head>')[1].includes(repairByMailSummary));
+  const hero=html.slice(html.indexOf('<h1>'),html.indexOf('id="prix"'));
+  for(const text of ['avis Google','Aucuns frais de diagnostic','garantie 1 an'])assert.ok(hero.includes(text),text);
+  assert.ok(hero.indexOf('rl-primary')<hero.indexOf('rl-postal-summary'),'the request button comes before the postal explanation');
+  assert.ok(html.includes('class="rl-sticky-call" href="tel:+33158468251"'));
   assert.ok(html.includes('href="'+repairByMailPage.pathname+'"'));
   const graph=graphFrom(html);
   const service=graph.find(e=>e['@type']==='Service');

@@ -6,7 +6,19 @@ namespace Reparapid\Ovh;
 final class PublicAssets {
     private const TYPES=['text/html; charset=utf-8','text/javascript; charset=utf-8','text/css; charset=utf-8',
         'text/plain; charset=utf-8','application/xml; charset=utf-8','image/png','image/jpeg','image/webp','image/svg+xml','image/gif','image/avif','font/ttf','video/mp4','text/vtt; charset=utf-8'];
+    private const NOT_FOUND='/404.html';
+    /** Adresse inconnue : un navigateur reçoit la page 404 du site, les autres clients l’erreur JSON. */
     public static function response(Request $request,string $publicPath,string|array $manifest,bool $secure=true): Response {
+        try{
+            $response=self::asset($request,$publicPath,$manifest,$secure);
+            return $request->path===self::NOT_FOUND&&$response->status===200?new Response(404,$response->body,$response->headers):$response;
+        }catch(HttpError $error){
+            if($error->status!==404||!str_contains($request->headers['accept']??'','text/html'))throw $error;
+            try{$page=self::asset(new Request('GET',self::NOT_FOUND,[],'',$request->ip),$publicPath,$manifest,$secure);}catch(\Throwable){throw $error;}
+            return new Response(404,$page->body,$page->headers);
+        }
+    }
+    private static function asset(Request $request,string $publicPath,string|array $manifest,bool $secure): Response {
         if(!in_array($request->method,['GET','HEAD'],true))throw new HttpError(405,'Méthode non autorisée.');
         $path=$request->path;$decoded=rawurldecode($path);
         if(preg_match('//u',$decoded)!==1)throw new HttpError(400,'Chemin invalide.');

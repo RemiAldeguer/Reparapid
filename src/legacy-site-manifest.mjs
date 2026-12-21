@@ -49,6 +49,10 @@ export const legacyRedirects = Object.freeze([
   ['/category/non-classe/', '/accueil/blog/'],
   ['/2023/02/17/', '/accueil/blog/'],
   ['/2023/05/31/', '/accueil/blog/'],
+  // Adresses que l’on tape de mémoire.
+  ['/contact/', '/#/accueil?section=rp-contact'],
+  ['/tarifs/', '/grille-tarifaire/'],
+  ['/blog/', '/accueil/blog/'],
   ['/sitemap_index.xml', '/sitemap.xml'],
   ['/page-sitemap.xml', '/sitemap.xml'],
   ['/post-sitemap.xml', '/sitemap.xml'],

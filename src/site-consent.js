@@ -51,7 +51,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkBoun
 function mount(){
   const host=document.createElement('div');host.className='rp-consent';host.setAttribute('data-clarity-mask','true');
   host.innerHTML=`
-    <button class="rpc-reopen" type="button" aria-haspopup="dialog"><span aria-hidden="true">◒</span> Cookies</button>
+    <button class="rpc-reopen" type="button" aria-haspopup="dialog"><span aria-hidden="true">◒</span> <b>Cookies</b></button>
     <section class="rpc-banner" aria-labelledby="rpc-banner-title" hidden>
       <div class="rpc-mark" aria-hidden="true"><svg width="26" height="30" viewBox="0 0 26 30" fill="none"><path d="M13 2 24 6v8c0 6-4 10-11 14C6 24 2 20 2 14V6Z" stroke="currentColor" stroke-width="1.7"/><path d="m8 14 3 3 7-7" stroke="currentColor" stroke-width="1.7"/></svg></div>
       <div class="rpc-copy"><p class="rpc-eyebrow">VOTRE NAVIGATION, VOTRE CHOIX</p><h2 id="rpc-banner-title">On prend soin de vos préférences.</h2><p>Avec votre accord, Google Analytics mesure les visites et Microsoft Clarity nous aide à comprendre les clics et déplacements sur le site. Vous pouvez tout refuser : le site reste accessible.</p><a href="/politique-de-cookies-ue/">Notre politique de cookies <span aria-hidden="true">↗</span></a></div>

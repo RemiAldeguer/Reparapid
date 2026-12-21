@@ -18,7 +18,7 @@ import { nodeNotificationRepository, notificationBatches, insertNotificationsSQL
 import { notificationAdminRequest, NotificationError } from './notification-admin.mjs';
 import {MarketingSummaryError,readMarketingSummary,MARKETING_HTML_MAX_BYTES} from './marketing-summary.mjs';
 import { responseSecurityHeaders } from './response-security.mjs';
-import { byteRange, publicAsset, publicPageRedirect } from './public-assets.mjs';
+import { byteRange, NOT_FOUND_PAGE, publicAsset, publicPageRedirect, wantsNotFoundPage } from './public-assets.mjs';
 import {REGISTRATION_BODY_LIMIT, RegistrationError, validateRegistrationRequest, submitRegistrationRequest, listRegistrationRequests, reviewRegistrationRequest} from './registration-requests.mjs';
 import {scopedDatabase, provisioningStatements, workshopId as validateWorkshopId} from './workshop-scope.mjs';
 import {StaffAdminError,staffSessionSQL,isPrincipal,workshopKey,staffAdminRequest} from './staff-admins.mjs';
@@ -200,7 +200,7 @@ export function createApplication({ databasePath, origin, distPath, production =
             return res.end(req.method === 'HEAD' ? undefined : part);
           }
         }
-        res.writeHead(200, { 'Content-Type': asset.contentType, 'Content-Length': body.length });
+        res.writeHead(asset.pathname === NOT_FOUND_PAGE ? 404 : 200, { 'Content-Type': asset.contentType, 'Content-Length': body.length });
         return res.end(req.method === 'HEAD' ? undefined : body);
       }
       if (pathname === '/api/public/registrations' && req.method === 'POST' && allowWorkshopRegistration !== true && !isMigrationReadOnly()) {
@@ -724,6 +724,10 @@ export function createApplication({ databasePath, origin, distPath, production =
     } catch (error) {
       const status = error instanceof MarketingSummaryError || error instanceof StaffAdminError || error instanceof HttpError || error instanceof NotificationError || error instanceof RegistrationError || error instanceof ClientPartAvailabilityError || error instanceof RepairIntakeError || error instanceof RepairProposalError ? error.status : 500;
       if (status === 500) console.error('Erreur interne de l’API', error.code || error.name); // Never log request bodies, passwords or cookies.
+      if (status === 404 && distPath && !res.headersSent && !res.destroyed && ['GET', 'HEAD'].includes(req.method) && !(req.url || '/').startsWith('/api/') && wantsNotFoundPage(req.headers.accept)) {
+        const page = await readFile(path.join(distPath, NOT_FOUND_PAGE)).catch(() => null);
+        if (page) { res.writeHead(404, {'Content-Type': 'text/html; charset=utf-8', 'Content-Length': page.length}); return res.end(req.method === 'HEAD' ? undefined : page); }
+      }
       if (!res.headersSent && !res.destroyed) json(res, status, { error: status === 500 ? 'Erreur interne du serveur.' : error.message });
     }
   };

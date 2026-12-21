@@ -171,7 +171,7 @@ async function staticFixture(t, platform) {
       const filename = pathname.slice(1);
       return new Response(request.method === 'HEAD' ? null : files.get(filename) ?? 'SYNTHETIC_PRIVATE_EXPORT', {status: files.has(filename) ? 200 : 404, headers: {'Content-Type': publicAsset(pathname)?.contentType ?? 'text/plain'}});
     }}};
-    return {calls, request: (route, method = 'GET') => worker.fetch(new Request('https://fixture.invalid' + route, {method}), env)};
+    return {calls, request: (route, method = 'GET', headers = {}) => worker.fetch(new Request('https://fixture.invalid' + route, {method, headers}), env)};
   }
   const root = await directory(t);
   for (const [filename, body] of files) await populate(root, filename, body);
@@ -179,7 +179,7 @@ async function staticFixture(t, platform) {
   const app = createApplication({databasePath: ':memory:', origin: 'http://127.0.0.1', distPath: root, notificationPollingMs: 0});
   app.server.listen(0, '127.0.0.1'); await once(app.server, 'listening');
   t.after(() => new Promise(resolve => {app.server.closeAllConnections(); app.server.close(resolve);}));
-  return {root, request: (route, method = 'GET') => fetch(`http://127.0.0.1:${app.server.address().port}${route}`, {method, redirect: 'manual'})};
+  return {root, request: (route, method = 'GET', headers = {}) => fetch(`http://127.0.0.1:${app.server.address().port}${route}`, {method, headers, redirect: 'manual'})};
 }
 
 for (const platform of ['node', 'worker']) {
@@ -206,6 +206,22 @@ for (const platform of ['node', 'worker']) {
       assert.ok(f.calls.some(call => call.pathname === '/index.html'));
       assert.ok(f.calls.every(call => !call.pathname.endsWith('/')));
     }
+  });
+  test(`public guide ${platform}: a browser gets the 404 page, always with status 404; other clients keep the JSON error`, async t => {
+    const f = await staticFixture(t, platform), browser = {Accept: 'text/html,application/xhtml+xml,*/*;q=0.8'};
+    for (const pathname of ['/page-inconnue/', '/consoles/inconnue/', '/404.html']) for (const method of ['GET', 'HEAD']) {
+      const response = await f.request(pathname, method, browser);
+      assert.equal(response.status, 404, pathname);
+      assert.equal(response.headers.get('content-type'), 'text/html; charset=utf-8');
+      assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
+      assert.equal(await response.text(), method === 'HEAD' ? '' : 'SYNTHETIC:404.html');
+    }
+    for (const [pathname, accept] of [['/page-inconnue/', '*/*'], ['/image-inconnue.png', 'image/avif,image/webp,*/*;q=0.8'], ['/api/inconnue', browser.Accept]]) {
+      const response = await f.request(pathname, 'GET', {Accept: accept});
+      assert.ok(response.status >= 400, pathname);
+      assert.match(response.headers.get('content-type'), /application\/json/, pathname);
+    }
+    assert.equal((await f.request('/page-inconnue/', 'POST', browser)).status, 405);
   });
   test(`public guide ${platform}: only known aliases redirect; unknown paths never reach assets`, async t => {
     const f = await staticFixture(t, platform);
@@ -437,4 +453,14 @@ test('console and smartphone catalogs contain the right articles and distinct ca
     assert.equal(json['@graph'].find(item => item['@type'] === 'CollectionPage').mainEntity.itemListElement.length, wanted.length);
     assert.ok(html.includes('data-guide-search-form="true" hidden=""'));
   }
+});
+
+test('the 404 page keeps the visitor on the site and stays out of search engines and statistics', async () => {
+  const {renderNotFoundDocument} = await loadLegacyRenderer();
+  const html = renderNotFoundDocument({stylesheets: ['/assets/index-abcd1234.css']});
+  assert.match(html, /<meta name="robots" content="noindex,follow"\/>/);
+  assert.equal((html.match(/<h1\b/g) || []).length, 1);
+  assert.ok(!/<script|rel="canonical"/.test(html));
+  for (const href of ['/', '/consoles/', '/grille-tarifaire/', '/#/demande-reparation', 'tel:+33158468251']) assert.ok(html.includes(`href="${href}"`), href);
+  assert.ok(!guideSitemap().includes('404'));
 });

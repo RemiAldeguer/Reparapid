@@ -28,6 +28,8 @@ const bundledAsset = /^\/assets\/[A-Za-z0-9][A-Za-z0-9_-]*-[A-Za-z0-9_-]{8}\.(js
 const publicPages = [guideCatalog, ...guideCollections, ...guideManifest, ...legacyPages, ...repairServiceDocuments, ...priceGridScreens];
 const generatedAssets = new Map([
   ['/llms.txt', 'text/plain; charset=utf-8'],
+  // Réponse aux adresses inconnues ; toujours servie avec le statut 404.
+  ['/404.html', 'text/html; charset=utf-8'],
   ['/robots.txt', 'text/plain; charset=utf-8'],
   ['/sitemap.xml', 'application/xml; charset=utf-8'],
   ...publicPages.map(page => ['/' + page.filename, 'text/html; charset=utf-8']),
@@ -76,6 +78,10 @@ export function publicPageRedirect(requestTarget) {
   const pathname = publicPathname(requestTarget);
   return pathname === null ? null : pageAliases.get(pathname) ?? null;
 }
+
+export const NOT_FOUND_PAGE = '/404.html';
+// Only a browser asking for a page gets the page; scripts, images and tools keep the short JSON error.
+export const wantsNotFoundPage = accept => typeof accept === 'string' && accept.includes('text/html');
 
 // Safari only plays a video through partial responses (RFC 9110, single range).
 // null: header absent or ignored, full response; false: unsatisfiable (416).

@@ -46,6 +46,9 @@ const profiles: Record<ReputationSource, Profile> = {
   },
 };
 
+/** Note de la fiche Google RépaRapid, reprise telle quelle en tête des pages console. */
+export const reparapidRating = Object.freeze({score: profiles.reparapid.score, count: profiles.reparapid.count, checkedLabel: profiles.reparapid.checkedLabel});
+
 const directories = [
   {
     name: 'Gamepedia',

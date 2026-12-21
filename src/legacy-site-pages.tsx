@@ -3,7 +3,8 @@ import type {ReactNode} from 'react';
 import {ShopConsoleArt} from './shop-console-art';
 import {legacyPages, LEGACY_PUBLISHED_DATE} from './legacy-site-manifest.mjs';
 import {guideManifest, GUIDE_ORIGIN} from './repair-guides-manifest.mjs';
-import {publicConsoleRepairService, publicWorkshopEntity, publicWebsiteEntity} from './site-identity.mjs';
+import {publicConsoleRepairService, publicWorkshopEntity, publicWebsiteEntity, publishedWorkshopContact as contact} from './site-identity.mjs';
+import {reparapidRating} from './public-reputation';
 import {repairByMailPage, repairByMailSummary, servicePages} from './repair-services-manifest.mjs';
 import {MaxxiGamesPage} from './maxxi-games-page';
 import {ConsoleRepairOverview, consoleRepairStructuredData} from './console-repair-overview';
@@ -197,7 +198,7 @@ function Brand({footer = false}: {footer?: boolean}) {
 }
 export function PublicPageShell({page, children}: {page: Pick<LegacyContent,'pathname'>; children: ReactNode}) {
   const nav = [{href: '/', label: 'Accueil'}, {href: '/consoles/', label: 'Consoles'}, {href: repairByMailPage.pathname, label: 'Envoi postal'}, {href: '/grille-tarifaire/', label: 'Tarifs'}, {href: '/accueil/smartphones/', label: 'Smartphones'}, {href: '/guides/', label: 'Guides'}, {href: '/maxxi-games/', label: 'Maxxi Games'}, {href: CONTACT, label: 'Contact'}];
-  return <div className="reparapid-site rp-legacy"><a className="rl-skip" href="#rl-main">Aller au contenu</a><div className="rl-topline"><div className="rl-shell"><span>Réparation · Le Kremlin-Bicêtre</span></div></div><header className="rl-header"><div className="rl-shell"><Brand/><nav aria-label="Navigation du site">{nav.map(item => <a href={item.href} key={item.href} aria-current={item.href === page.pathname ? 'page' : undefined}>{item.label}</a>)}</nav><a className="rl-account" href="/#/espace-client">Mon espace client <span aria-hidden="true">↗</span></a></div></header>{children}<footer className="rl-footer"><div className="rl-shell"><div className="rl-footer-main"><div><Brand footer/><p>RépaRapid est exploité par VESTY GAMES 3,<br/>sous l’enseigne Maxxi Games.</p><img className="rl-maxxi-logo" src="/maxxi-games-logo-original.png" width="500" height="500" loading="lazy" alt="Maxxi Games"/></div><nav aria-label="L’atelier"><strong>L’atelier</strong><a href="/a-propos/">À propos de RépaRapid</a><a href="/grille-tarifaire/">Grille tarifaire</a><a href="/maxxi-games/">Maxxi Games et ses avis</a><a href="/petit-apercu/">Un aperçu du magasin</a><a href={CONTACT}>Nous contacter</a><a href="/accueil/blog/">Conseils et tutoriels</a></nav><nav aria-label="Les appareils"><strong>Votre appareil</strong><a href="/consoles/">Consoles</a><a href="/accueil/smartphones/">Smartphones</a><a href="/tablettes/">Tablettes</a><a href="/#/espace-client">Suivre ma réparation</a></nav></div><div className="rl-footer-bottom"><span>© {LEGACY_PUBLISHED_DATE.slice(0, 4)} Maxxi Games · VESTY GAMES 3 · Site créé par <a className="rp-site-author" href="https://www.linkedin.com/in/r%C3%A9mi-aldeguer-b6a506136/" target="_blank" rel="noopener noreferrer">Rémi Aldeguer</a></span><nav aria-label="Informations légales"><a href="/#/cgu">CGU</a><a href="/#/cgv">CGV</a><a href="/#/mentions-legales">Mentions légales</a><a href="/politique-de-cookies-ue/">Politique de cookies</a><a href="/#/connexion">Connexion magasin</a></nav></div><p className="rl-independence">Les marques et modèles identifient les appareils. RépaRapid est un service indépendant des fabricants.</p></div></footer></div>;
+  return <div className="reparapid-site rp-legacy"><a className="rl-skip" href="#rl-main">Aller au contenu</a><div className="rl-topline"><div className="rl-shell"><span>Réparation · Le Kremlin-Bicêtre</span><a href={contact.phoneUrl} aria-label={`Appeler l’atelier au ${contact.phone}`}>{contact.phone}</a></div></div><header className="rl-header"><div className="rl-shell"><Brand/><nav aria-label="Navigation du site">{nav.map(item => <a href={item.href} key={item.href} aria-current={item.href === page.pathname ? 'page' : undefined}>{item.label}</a>)}</nav><a className="rl-account" href="/#/espace-client">Mon espace client <span aria-hidden="true">↗</span></a></div></header>{children}<footer className="rl-footer"><div className="rl-shell"><div className="rl-footer-main"><div><Brand footer/><p>RépaRapid est exploité par VESTY GAMES 3,<br/>sous l’enseigne Maxxi Games.</p><img className="rl-maxxi-logo" src="/maxxi-games-logo-original.png" width="500" height="500" loading="lazy" alt="Maxxi Games"/></div><nav aria-label="L’atelier"><strong>L’atelier</strong><a href="/a-propos/">À propos de RépaRapid</a><a href="/grille-tarifaire/">Grille tarifaire</a><a href="/maxxi-games/">Maxxi Games et ses avis</a><a href="/petit-apercu/">Un aperçu du magasin</a><a href={CONTACT}>Nous contacter</a><a href="/accueil/blog/">Conseils et tutoriels</a></nav><nav aria-label="Les appareils"><strong>Votre appareil</strong><a href="/consoles/">Consoles</a><a href="/accueil/smartphones/">Smartphones</a><a href="/tablettes/">Tablettes</a><a href="/#/espace-client">Suivre ma réparation</a></nav></div><div className="rl-footer-bottom"><span>© {LEGACY_PUBLISHED_DATE.slice(0, 4)} Maxxi Games · VESTY GAMES 3 · Site créé par <a className="rp-site-author" href="https://www.linkedin.com/in/r%C3%A9mi-aldeguer-b6a506136/" target="_blank" rel="noopener noreferrer">Rémi Aldeguer</a></span><nav aria-label="Informations légales"><a href="/#/cgu">CGU</a><a href="/#/cgv">CGV</a><a href="/#/mentions-legales">Mentions légales</a><a href="/politique-de-cookies-ue/">Politique de cookies</a><a href="/#/connexion">Connexion magasin</a></nav></div><p className="rl-independence">Les marques et modèles identifient les appareils. RépaRapid est un service indépendant des fabricants.</p></div></footer></div>;
 }
 function parentFor(page: LegacyContent) {
   if (page.type === 'console-brand' || page.type === 'retro') return {href: '/consoles/', label: 'Consoles'};
@@ -235,18 +236,31 @@ function Hero({page}: {page: LegacyContent}) {
         <span className="rl-eyebrow">{page.eyebrow}</span>
         <h1>{page.heading}</h1>
         <p>{page.introduction}</p>
-        {postal && <p className="rl-postal-summary">{repairByMailSummary}</p>}
         {!isCookies && <div className="rl-actions">
           <a className="rl-button rl-primary" href={request}>{isConsole ? 'Demander une réparation' : 'Contacter le magasin'} <span aria-hidden="true">→</span></a>
           {postal
             ? <a className="rl-text-link" href={repairByMailPage.pathname}>Comment envoyer ma console <span aria-hidden="true">→</span></a>
             : <a className="rl-text-link" href={guidePath}>Consulter les guides <span aria-hidden="true">↗</span></a>}
         </div>}
+        {isConsole && <RepairPromises/>}
+        {postal && <p className="rl-postal-summary">{repairByMailSummary}</p>}
         {['smartphones', 'phone-brand', 'tablets'].includes(page.type) && <p className="rl-hero-note">La prise en charge de cet appareil se prépare directement avec le magasin.</p>}
       </div>
       <HeroArt page={page}/>
     </section>
   </>;
+}
+/** Les trois points qui décident un client, juste sous le bouton des pages console. */
+export function RepairPromises() {
+  return <ul className="rl-promises" aria-label="Nos engagements">
+    <li><a href="/#/accueil?section=rp-google-reviews" title={`Note relevée sur Google le ${reparapidRating.checkedLabel}`}><strong><span aria-hidden="true">★ </span>{reparapidRating.score}/5</strong> · {reparapidRating.count} avis Google</a></li>
+    <li>Aucuns frais de diagnostic</li>
+    <li>Réparation garantie 1 an</li>
+  </ul>;
+}
+/** Téléphones seulement : reste en bas de l’écran tant que le bloc qui le contient est visible. Sans JavaScript. */
+export function StickyRequest({href}: {href: string}) {
+  return <div className="rl-sticky"><a className="rl-sticky-call" href={contact.phoneUrl} aria-label={`Appeler l’atelier au ${contact.phone}`}><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.8 2z"/></svg></a><a className="rl-button rl-primary" href={href}>Réparer ma console <span aria-hidden="true">→</span></a></div>;
 }
 function SectionHeading({eyebrow, title, children}: {eyebrow: string; title: string; children?: ReactNode}) {
   return <div className="rl-section-heading"><div><span className="rl-eyebrow">{eyebrow}</span><h2>{title}</h2></div>{children && <p>{children}</p>}</div>;
@@ -309,6 +323,21 @@ export function renderLegacyDocument({pathname, stylesheets}: {pathname: string;
   const body = renderToStaticMarkup(page.type === 'maxxi' ? <MaxxiGamesPage/> : <Page page={page}/>);
   const json = JSON.stringify(structuredData(page)).replaceAll('<', '\\u003c');
   return `<!doctype html>\n<html lang="fr"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="theme-color" content="#a32720"/><title>${escapeAttribute(title)}</title><meta name="description" content="${escapeAttribute(page.description)}"/><meta name="robots" content="index,follow"/><link rel="canonical" href="${escapeAttribute(canonical)}"/><meta property="og:type" content="website"/><meta property="og:title" content="${escapeAttribute(title)}"/><meta property="og:description" content="${escapeAttribute(page.description)}"/><meta property="og:url" content="${escapeAttribute(canonical)}"/><meta property="og:image" content="${escapeAttribute(GUIDE_ORIGIN + '/maxxi-games-devanture.jpg')}"/><meta property="og:locale" content="fr_FR"/><meta property="og:site_name" content="RépaRapid"/><link rel="icon" type="image/png" sizes="192x192" href="/favicon.png"/><link rel="apple-touch-icon" sizes="192x192" href="/apple-touch-icon.png"/>${stylesheets.map(href => `<link rel="stylesheet" href="${escapeAttribute(href)}"/>`).join('')}<script type="application/ld+json">${json}</script></head><body>${body}</body></html>\n`;
+}
+
+/** Page servie avec le statut 404 : ni indexée, ni mesurée, car l’adresse demandée peut contenir n’importe quoi. */
+export function renderNotFoundDocument({stylesheets}: {stylesheets: string[]}) {
+  const body = renderToStaticMarkup(<PublicPageShell page={{pathname: ''}}><main id="rl-main" tabIndex={-1}>
+    <section className="rl-notfound rl-shell">
+      <span className="rl-eyebrow">ERREUR 404</span>
+      <h1>Cette page n’existe pas.</h1>
+      <p>L’adresse a peut-être changé ou contient une faute de frappe. Voici de quoi retrouver votre chemin.</p>
+      <div className="rl-actions"><a className="rl-button rl-primary" href={REQUEST}>Demander une réparation <span aria-hidden="true">→</span></a><a className="rl-text-link" href="/">Retour à l’accueil <span aria-hidden="true">→</span></a></div>
+      <div className="rl-notfound-links"><a href="/consoles/">Réparation de consoles</a><a href="/grille-tarifaire/">Grille tarifaire</a><a href="/reparation-console-envoi-postal/">Envoyer sa console</a><a href="/guides/">Tutoriels</a><a href="/#/espace-client">Suivre ma réparation</a><a href={CONTACT}>Contact</a></div>
+      <p>Besoin d’aide ? Appelez l’atelier au <a href={contact.phoneUrl}>{contact.phone}</a>.</p>
+    </section>
+  </main></PublicPageShell>);
+  return `<!doctype html>\n<html lang="fr"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="theme-color" content="#a32720"/><title>Page introuvable | RépaRapid</title><meta name="robots" content="noindex,follow"/><link rel="icon" type="image/png" sizes="192x192" href="/favicon.png"/>${stylesheets.map(href => `<link rel="stylesheet" href="${escapeAttribute(href)}"/>`).join('')}</head><body>${body}</body></html>\n`;
 }
 
 export function validateLegacyContent() {
