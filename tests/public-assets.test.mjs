@@ -19,6 +19,7 @@ const publicFiles = [
   ['maxxi-games-logo-original.png', 'image/png'],
   ['maxxi-games-devanture.jpg', 'image/jpeg'],
   ['maxxi-games-atelier.jpg', 'image/jpeg'],
+  ['seconde-vie-etabli.webp', 'image/webp'],
   ['maxxi-games-devanture-large.jpg', 'image/jpeg'],
   ['maxxi-video-ps5-hdmi.jpg', 'image/jpeg'],
   ['maxxi-video-dualsense-hall.jpg', 'image/jpeg'],

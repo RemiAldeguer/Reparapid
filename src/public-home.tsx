@@ -3,6 +3,7 @@ import {PublicReputation} from './public-reputation';
 import {useEffect, useId, useRef, useState, type MouseEvent, type ReactNode, type FormEvent} from 'react';
 import {Icon} from './ui';
 import {ShopConsoleArt} from './shop-console-art';
+import {ReuseInvitation} from './reuse-campaign';
 import {repairByMailPage, repairByMailSummary, servicePages} from './repair-services-manifest.mjs';
 export {ShopConsoleArt} from './shop-console-art';
 import {clientApi, type IntakeShop} from './client-api';
@@ -228,6 +229,7 @@ export function PublicHome({interactive = true}: {interactive?: boolean} = {}) {
         <a className="rp-button rp-outline" href="#/accueil?section=rp-contact" onClick={contactSectionLink}>Échanger avec Maxxi Games<Icon name="arrow" size={18}/></a>
       </div>
     </section>
+    <ReuseInvitation directionsUrl={googleDirectionsUrl}/>
     <MaxxiSocial/>
     <StoreContact shop={shop} interactive={interactive}/>
     <section className="rp-final-cta"><div className="rp-shell"><div><span className="rp-eyebrow">LA PARTIE N’EST PAS FINIE.</span><h2>On regarde votre panne ?</h2></div><a className="rp-button rp-light" href="#/demande-reparation">Réparer ma console<Icon name="arrow" size={19}/></a></div></section>
