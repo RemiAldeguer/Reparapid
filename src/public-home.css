@@ -198,7 +198,6 @@
 .rp-home-picker-fields select:disabled{background:#f3f0ef;color:#8c8280;cursor:default}
 .rp-home-picker-fields select:focus-visible{outline:2px solid #b21414;outline-offset:3px;border-color:#b21414}
 
-
 .rp-hero .rp-home-picker button:focus-visible{outline-color:#b21414}
 .rp-home-picker-note{display:flex;align-items:flex-start;gap:7px;font-size:9px;line-height:1.8;color:#796b68;margin-top:11px}
 .rp-home-picker-note>svg{flex-shrink:0;margin-top:2px;color:#a32720}
@@ -236,13 +235,8 @@
 .rp-shop-photo figcaption>span{display:block;margin-bottom:9px;font-size:9px;font-weight:700;letter-spacing:1.6px;color:#f8d8d2}
 .rp-shop-photo figcaption>strong{display:block;max-width:300px;font-family:'Oxanium',Arial,sans-serif;font-size:27px;line-height:1.25;font-weight:600}
 .rp-shop-copy>p>strong{color:#292323}
-.rp-shop-services{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px;grid-column:1/-1;padding-top:30px;border-top:1px solid #e7dfdc;margin-top:-35px}
-.rp-shop-services>article{min-width:0}
-.rp-shop-service-icon{display:grid;place-items:center;width:43px;height:43px;background:#f7e8e5;border-radius:9px;color:#a32720;margin-bottom:17px}
-.rp-shop-services h3{font-family:'Oxanium',Arial,sans-serif;font-size:17px;line-height:1.45;font-weight:650}
-.rp-shop-services p{font-size:12px;line-height:1.9;color:#6c6260;margin-top:10px}
-@media(max-width:1000px){.rp-hero-operator>img{width:196px;height:20px}.rp-shop-photo{min-height:430px}.rp-shop-services{margin-top:-10px;gap:22px}.rp-shop-services h3{font-size:16px}}
-@media(max-width:680px){.rp-hero:before{background-image:linear-gradient(180deg,#5c120eb8,#7a1712d1 330px,#8b211c 560px),url('/maxxi-games-devanture-large.jpg');background-position:0 0,30% 0;background-size:100% 100%,auto 560px;background-color:#8b211c}.rp-hero-operator{padding:13px 15px;gap:9px}.rp-hero-operator>span{font-size:8px;letter-spacing:1.25px}.rp-hero-operator>img{width:196px;height:20px}.rp-shop-photo{min-height:0;aspect-ratio:4/3}.rp-shop-photo>figcaption{inset:auto 22px 22px}.rp-shop-photo figcaption>strong{font-size:24px;max-width:240px}.rp-shop-services{grid-template-columns:1fr;margin-top:0;padding-top:24px;gap:24px}.rp-shop-services>article{display:grid;grid-template-columns:43px minmax(0,1fr);column-gap:16px}.rp-shop-service-icon{grid-row:1/3;margin-bottom:0}.rp-shop-services h3{font-size:17px}.rp-shop-services p{margin-top:7px}}
+@media(max-width:1000px){.rp-hero-operator>img{width:196px;height:20px}.rp-shop-photo{min-height:430px}}
+@media(max-width:680px){.rp-hero:before{background-image:linear-gradient(180deg,#5c120eb8,#7a1712d1 330px,#8b211c 560px),url('/maxxi-games-devanture-large.jpg');background-position:0 0,30% 0;background-size:100% 100%,auto 560px;background-color:#8b211c}.rp-hero-operator{padding:13px 15px;gap:9px}.rp-hero-operator>span{font-size:8px;letter-spacing:1.25px}.rp-hero-operator>img{width:196px;height:20px}.rp-shop-photo{min-height:0;aspect-ratio:4/3}.rp-shop-photo>figcaption{inset:auto 22px 22px}.rp-shop-photo figcaption>strong{font-size:24px;max-width:240px}}
 
 .rp-footer .rp-footer-legal{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding-top:22px;border-top:1px solid #ffffff2b;font-size:11px;color:#d9cdca}.rp-footer-legal>span{flex:1;min-width:210px}.rp-footer .rp-footer-legal>a{min-height:44px;display:inline-flex;align-items:center;color:#e5dcda;text-decoration:underline;text-underline-offset:4px}@media(max-width:680px){.rp-footer .rp-footer-legal{gap:4px 19px}.rp-footer-legal>span{flex-basis:100%;margin-bottom:10px}}
 
@@ -373,7 +367,7 @@
 .reparapid-site .rp-home-picker-heading>div>span{font-size:11.5px;letter-spacing:.9px}
 .reparapid-site .rp-home-picker-note{font-size:12.5px;line-height:1.6}
 .reparapid-site .console-picker-option-label{font-size:13px}
-.reparapid-site :is(.rp-how-step-copy>p:not(.rp-how-step-tags),.rp-commitment-grid p,.rp-shop-services p){font-size:14.5px;line-height:1.7}
+.reparapid-site :is(.rp-how-step-copy>p:not(.rp-how-step-tags),.rp-commitment-grid p){font-size:14.5px;line-height:1.7}
 .reparapid-site .rp-how-step-tags>span{font-size:12px}
 .reparapid-site .rp-shop-copy>p{font-size:15.5px;line-height:1.75}
 .reparapid-site .rp-shop address{font-size:14px;line-height:1.8}

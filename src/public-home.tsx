@@ -240,11 +240,6 @@ export function PublicHome({interactive = true}: {interactive?: boolean} = {}) {
         {shop?.addressConfirmed ? <address><strong>{shop.shopName}</strong>{shop.address}<br/>{shop.postalCode} {shop.city}</address> : <p className="rp-contact-note"><Icon name="info" size={17}/>L’adresse d’expédition sera confirmée par l’atelier avant votre envoi.</p>}
         <a className="rp-button rp-outline" href="#/accueil?section=rp-contact" onClick={contactSectionLink}>Échanger avec Maxxi Games<Icon name="arrow" size={18}/></a>
       </div>
-      <div className="rp-shop-services">
-        <article><span className="rp-shop-service-icon"><Icon name="location" size={23}/></span><h3>Un diagnostic expliqué.</h3><p>Charge, affichage, commandes ou lecture des jeux : un professionnel formé en maintenance électronique examine les symptômes et précise l’intervention adaptée à votre console.</p></article>
-        <article><span className="rp-shop-service-icon"><Icon name="wrench" size={23}/></span><h3>Un devis que vous validez.</h3><p>Le diagnostic et le montant sont détaillés dans votre dossier. Vous acceptez ou refusez la proposition avant que l’atelier engage la réparation.</p></article>
-        <article><span className="rp-shop-service-icon"><Icon name="user" size={23}/></span><h3>Des contrôles avant la remise.</h3><p>Après l’intervention, l’atelier contrôle le fonctionnement. Suivez chaque étape dans votre compte, puis choisissez le retrait ou l’envoi de votre console réparée.</p></article>
-      </div>
     </section>
     <MaxxiSocial/>
     <StoreContact shop={shop} interactive={interactive}/>
