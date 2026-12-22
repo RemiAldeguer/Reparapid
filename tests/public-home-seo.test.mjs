@@ -25,7 +25,8 @@ test('homepage HTML contains the real visible service and workshop without JavaS
   assert.ok(html.split('</head>')[1].includes(repairByMailSummary));
   assert.ok(html.indexOf('class="rp-hero-postal"') < html.indexOf('class="rp-home-picker"'));
   for (const text of ['Maxxi Games', 'Réparation de consoles', '30 bis, avenue de Fontainebleau', '94270', 'Le Kremlin-Bicêtre', '01 58 46 82 51', 'contact@reparapid.fr', 'Comment ça marche ?', 'Nos engagements.', '7 jours sur 7']) assert.ok(html.includes(text), text);
-  for (const href of ['/guides/', '/consoles/', '/accueil/smartphones/', '/a-propos/', '/guides/ps5-bruit-ventilateur-nettoyage/']) assert.ok(html.includes(`href="${href}"`), href);
+  for (const href of ['/guides/', '/consoles/', '/accueil/smartphones/', '/a-propos/']) assert.ok(html.includes(`href="${href}"`), href);
+  assert.ok(!html.includes('rp-home-guide'), 'tutorials stay in the menu and footer, not in a homepage section');
   assert.match(html, /type="search"/);
   assert.match(html, /value="ps5"/);
   for (const label of ['Console','Accessoire','Téléphone / Tablette']) assert.ok(html.includes(`>${label}</span>`));

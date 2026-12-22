@@ -3,10 +3,7 @@ import {PublicReputation} from './public-reputation';
 import {useEffect, useId, useRef, useState, type MouseEvent, type ReactNode, type FormEvent} from 'react';
 import {Icon} from './ui';
 import {ShopConsoleArt} from './shop-console-art';
-import {GuideDeviceArt} from './guide-device-art';
 import {repairByMailPage, repairByMailSummary, servicePages} from './repair-services-manifest.mjs';
-import {guideManifest} from './repair-guides-manifest.mjs';
-import type {RepairGuideFamily} from './repair-guides-types';
 export {ShopConsoleArt} from './shop-console-art';
 import {clientApi, type IntakeShop} from './client-api';
 import {INTAKE_MODELS, INTAKE_MODEL_GROUPS, intakeDeviceType, isCustomIntakeModel, type IntakeDeviceType} from './repair-intake-catalog';
@@ -142,14 +139,6 @@ function StoreContact({shop, interactive = true}: {shop: IntakeShop | null; inte
     </div>
   </section>;
 }
-const featuredGuides = [
-  {slug: 'switch-ne-sallume-plus', brand: 'Nintendo', model: 'Nintendo Switch', title: 'Ma Switch ne s’allume plus', note: 'Blocage ou batterie vide ? Les premiers contrôles, sans démontage.'},
-  {slug: 'ps5-bruit-ventilateur-nettoyage', brand: 'Sony', model: 'PlayStation 5', title: 'Ma PS5 fait du bruit', note: 'Aérations, poussière et installation : vérifier avant d’ouvrir.'},
-  {slug: 'iphone-16-charge-usb-c', brand: 'Apple', family: 'iPhone', model: 'iPhone 16', title: 'Mon iPhone ne charge plus', note: 'Câble, alimentation et port : les contrôles avant de remplacer une pièce.'},
-];
-function HomeRepairGuides() {
-  return <section className="rp-home-guides rp-shell" aria-labelledby="rp-home-guides-title"><div className="rp-section-heading"><div><span className="rp-eyebrow">LES BONS GESTES, AVANT L’ATELIER</span><h2 id="rp-home-guides-title">Comprendre la panne.<br/>Essayer, pas à pas.</h2></div><p>{guideManifest.length} tutoriels pour les consoles et smartphones.<br/>Des contrôles simples aux démontages expliqués.</p></div><div className="rp-home-guide-grid">{featuredGuides.map(guide => <a className="rp-home-guide-card" href={`/guides/${guide.slug}/`} key={guide.slug}><div className="rp-home-guide-art"><GuideDeviceArt device={{family: (guide.family || (guide.brand === 'Sony' ? 'PlayStation' : 'Nintendo')) as RepairGuideFamily, model: guide.model}}/></div><div className="rp-home-guide-copy"><span>{guide.model}</span><h3>{guide.title}</h3><p>{guide.note}</p><strong>Lire le tutoriel<Icon name="arrow" size={16}/></strong></div></a>)}</div><a className="rp-button rp-outline" href="/guides/">Tous les tutoriels de réparation<Icon name="arrow" size={17}/></a></section>;
-}
 const homeConsolePriority = ['ps5', 'switch-2', 'xbox-series', 'switch'];
 const homeConsoleModels = [
   ...homeConsolePriority.flatMap(id => INTAKE_MODEL_GROUPS.filter(model => model.id === id)),
@@ -257,7 +246,6 @@ export function PublicHome({interactive = true}: {interactive?: boolean} = {}) {
         <article><span className="rp-shop-service-icon"><Icon name="user" size={23}/></span><h3>Des contrôles avant la remise.</h3><p>Après l’intervention, l’atelier contrôle le fonctionnement. Suivez chaque étape dans votre compte, puis choisissez le retrait ou l’envoi de votre console réparée.</p></article>
       </div>
     </section>
-    <HomeRepairGuides/>
     <MaxxiSocial/>
     <StoreContact shop={shop} interactive={interactive}/>
     <section className="rp-final-cta"><div className="rp-shell"><div><span className="rp-eyebrow">LA PARTIE N’EST PAS FINIE.</span><h2>On regarde votre panne ?</h2></div><a className="rp-button rp-light" href="#/demande-reparation">Réparer ma console<Icon name="arrow" size={19}/></a></div></section>

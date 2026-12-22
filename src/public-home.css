@@ -4,7 +4,7 @@
 @media(max-width:360px){.rp-header{gap:13px}.rp-header>nav{margin-left:48px;margin-top:-3px}.rp-hero-actions{gap:10px}.rp-device-copy{padding:13px;gap:5px}.rp-device-copy strong{font-size:17px}.rp-device-copy small{font-size:9px}.rp-circle-arrow{width:24px;height:24px}.rp-steps{gap:25px 16px}}
 @media(prefers-reduced-motion:reduce){.rp-device-card,.rp-button{transition:none}}
 /* Merchant identity: original RépaRapid red, black and local Oxanium headings. */
-.rp-home-guides{padding:70px 0}.rp-home-guide-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-bottom:27px}.rp-home-guide-card{display:flex;flex-direction:column;border:1px solid #dedede;border-radius:10px;overflow:hidden;background:#fff}.rp-home-guide-card:hover{border-color:#b21414;box-shadow:0 8px 25px #22222208}.rp-home-guide-art{height:190px;background:#f4f0ef;display:flex;align-items:center;justify-content:center;min-width:0;padding:18px;overflow:hidden}.rp-home-guide-art>svg{max-width:100%;width:100%;height:100%;max-height:154px;min-height:0;min-width:0;overflow:hidden}.rp-home-guide-copy{padding:22px;display:flex;flex-direction:column;flex:1}.rp-home-guide-copy>span{color:#b21414;font-size:10px;font-weight:700;letter-spacing:.7px}.rp-home-guide-copy h3{font-size:19px;line-height:1.4;margin:9px 0}.rp-home-guide-copy p{color:#666;font-size:12px;line-height:1.8;margin-bottom:18px}.rp-home-guide-copy strong{display:flex;align-items:center;gap:10px;color:#b21414;font-size:11px;margin-top:auto}.rp-home-guide-copy strong svg{flex-shrink:0}@media(max-width:1100px){.rp-header{flex-wrap:wrap;padding:18px 0;row-gap:14px}.rp-header>nav{margin-left:auto}}@media(max-width:680px){.rp-home-guides{padding:43px 0}.rp-home-guide-grid{grid-template-columns:1fr;gap:16px}.rp-home-guide-card{display:grid;grid-template-columns:35% minmax(0,1fr)}.rp-home-guide-art{height:100%;min-height:190px;padding:10px}.rp-home-guide-copy{padding:16px}.rp-home-guide-copy h3{font-size:17px}.rp-home-guide-copy p{font-size:11px}.rp-home-guides>.rp-button{white-space:normal;text-align:left;max-width:100%}}
+@media(max-width:1100px){.rp-header{flex-wrap:wrap;padding:18px 0;row-gap:14px}.rp-header>nav{margin-left:auto}}
 .reparapid-site h1,.reparapid-site h2,.reparapid-site h3,.reparapid-site .rp-header>nav,.reparapid-site .rp-eyebrow,.reparapid-site .rp-button,.reparapid-site .rp-device-copy strong{font-family:'Oxanium',Arial,sans-serif}
 .rp-topline{background:#080808;color:#d9d9d9;border-bottom:1px solid #ffffff12}
 .rp-topline>a:hover{color:#fff}
@@ -319,8 +319,6 @@
       .rp-commitment-grid>article,
       .rp-shop-photo,
       .rp-shop-copy,
-      .rp-home-guides .rp-section-heading,
-      .rp-home-guide-card,
       .rp-contact .rp-section-heading,
       .rp-contact-details,
       .rp-contact-form){animation:rp-rise linear both;animation-timeline:view();animation-range:entry 0px entry 150px}
@@ -329,12 +327,10 @@
 @keyframes rp-rise{from{opacity:0;translate:0 16px}to{opacity:1;translate:none}}
 @media(prefers-reduced-motion:no-preference){
  .reparapid-site a{transition:color .16s ease}
- .rp-home-guide-card{transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease}
  .reparapid-site :is(.rp-button,.rp-text-link)>svg{transition:transform .18s ease}
  /* The list fades in when the visitor changes tab, never on page load. */
  .rp-home-picker-fields[data-switched]>.console-picker-search{animation:rp-tab-in .24s ease-out}
  @media(hover:hover) and (pointer:fine){
-  .rp-home-guide-card:hover{transform:translateY(-2px)}
   .reparapid-site :is(.rp-button,.rp-text-link):hover>svg{transform:translateX(3px)}
  }
 }
@@ -369,7 +365,7 @@
 .reparapid-site .rp-header>nav{font-size:13.5px}
 .reparapid-site .rp-topline{font-size:12.5px}
 .reparapid-site .rp-topline-phone{font-size:14px}
-.reparapid-site :is(.rp-button,.rp-text-link,.rp-social-account-action,.rp-home-guide-copy strong,.rp-reputation-directory-link){font-size:14px}
+.reparapid-site :is(.rp-button,.rp-text-link,.rp-social-account-action,.rp-reputation-directory-link){font-size:14px}
 .reparapid-site .rp-section-heading>p{font-size:15px;line-height:1.7}
 .reparapid-site .rp-hero-copy>p{font-size:16px}
 .reparapid-site .rp-hero .rp-home-full-form{font-size:14px}
@@ -377,13 +373,13 @@
 .reparapid-site .rp-home-picker-heading>div>span{font-size:11.5px;letter-spacing:.9px}
 .reparapid-site .rp-home-picker-note{font-size:12.5px;line-height:1.6}
 .reparapid-site .console-picker-option-label{font-size:13px}
-.reparapid-site :is(.rp-how-step-copy>p:not(.rp-how-step-tags),.rp-commitment-grid p,.rp-shop-services p,.rp-home-guide-copy p){font-size:14.5px;line-height:1.7}
+.reparapid-site :is(.rp-how-step-copy>p:not(.rp-how-step-tags),.rp-commitment-grid p,.rp-shop-services p){font-size:14.5px;line-height:1.7}
 .reparapid-site .rp-how-step-tags>span{font-size:12px}
 .reparapid-site .rp-shop-copy>p{font-size:15.5px;line-height:1.75}
 .reparapid-site .rp-shop address{font-size:14px;line-height:1.8}
 .reparapid-site .rp-shop-photo figcaption>span{font-size:11.5px;letter-spacing:1px}
 .reparapid-site .rp-commitment-grid p{max-width:370px}
-.reparapid-site :is(.rp-commitment-kicker,.rp-home-guide-copy>span){font-size:12px;letter-spacing:.8px}
+.reparapid-site .rp-commitment-kicker{font-size:12px;letter-spacing:.8px}
 .reparapid-site :is(.rp-commitment-footnote,.rp-social-note,.rp-contact-mail-note,.rp-contact-hours p){font-size:12.5px}
 .reparapid-site :is(.rp-reputation-selection,.rp-reputation-count,.rp-reputation-google,.rp-reputation-author>span:last-child>span,.rp-social-count,.rp-social-handle,.rp-reputation-shop-link>span>span){font-size:13px}
 .reparapid-site .rp-reputation-excerpt{font-size:12px}
