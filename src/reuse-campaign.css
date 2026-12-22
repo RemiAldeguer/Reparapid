@@ -15,7 +15,7 @@
 .rv-home-shout {font-size: clamp(3.5rem, 7.6vw, 7.2rem); line-height: .86}
 .rv-home-shout span {white-space: nowrap}
 .rv-home-promise {margin-top: 1.2rem; font-size: clamp(1.6rem, 2.75vw, 2.5rem); line-height: 1.1; letter-spacing: -.03em; text-wrap: balance}
-.rv-home h2 .rv-home-promise em {color: #c6f39a; font-style: normal; white-space: nowrap}
+.rv-home h2 .rv-home-promise em {display: block; color: #c6f39a; font-style: normal}
 .rv-home-lead {max-width: 42ch; margin: 1.1rem 0 0; font-size: 1.0625rem; line-height: 1.6}
 .rv-home-actions {display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.5rem; margin-top: 1.6rem}
 .rv-button {display: inline-flex; align-items: center; justify-content: center; gap: .7rem; min-height: 3.35rem; padding: .85rem 1.5rem; border-radius: .45rem; font: 740 1.03rem/1.3 'Oxanium', Arial, sans-serif; transition: background-color .18s ease, transform .18s ease}
@@ -37,7 +37,7 @@
 
 .rv-after {position: relative; background: #f5f1e6; color: #211b18}
 .rv-after > div {padding-block: clamp(1.8rem, 3.2vw, 2.8rem) clamp(1.6rem, 2.6vw, 2.2rem)}
-.rv-after h3 {margin: 0; font: 800 clamp(1.5rem, 2.6vw, 2.3rem)/1.1 'Oxanium', Arial, sans-serif; letter-spacing: -.035em; text-wrap: balance}
+.rv-home .rv-after :is(h2, h3) {margin: 0; font: 800 clamp(1.5rem, 2.6vw, 2.3rem)/1.1 'Oxanium', Arial, sans-serif; letter-spacing: -.035em; text-wrap: balance}
 .rv-visit {display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr); gap: clamp(1.4rem, 2.4vw, 2rem) clamp(1.8rem, 5vw, 4.5rem); align-items: center}
 .rv-steps {counter-reset: rv; display: grid; gap: 1.35rem; margin: 1.6rem 0 0; padding: 0; list-style: none}
 .rv-steps li {counter-increment: rv; position: relative; min-height: 2.9rem; padding-left: 4.1rem}
@@ -54,6 +54,35 @@
 .rv-notes {grid-column: 1 / -1; margin: 0; padding-top: 1rem; border-top: 1px solid #d9d1bf; color: #4a403a; font-size: .9375rem; line-height: 1.6}
 .reparapid-site .rv-notes a {color: #8e0d0d; text-decoration: underline; text-underline-offset: .2rem; white-space: nowrap}
 
+.reparapid-site .rv-more {display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; margin: .9rem 0 0 4.1rem; color: #21683a; font: 740 1.05rem/1.3 'Oxanium', Arial, sans-serif; text-decoration: underline; text-underline-offset: .3rem}
+
+/* Donation page: same poster, then what happens to the console and the questions people ask. */
+.reparapid-site .rv-page .rv-home {margin: 0}
+.rv-crumbs {display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: 1.6rem; font-size: .9375rem}
+.reparapid-site .rv-crumbs a {color: #fff; text-decoration: underline; text-underline-offset: .2rem}
+.rv-home h1 {margin: 0; font: 800 clamp(2.7rem, 5.6vw, 5.2rem)/.96 'Oxanium', Arial, sans-serif; letter-spacing: -.045em; color: #fff; text-wrap: balance}
+.rv-home h1 em {display: block; color: #c6f39a; font-style: normal}
+.rv-next {display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(1.8rem, 5vw, 4.5rem); align-items: center; padding-block: clamp(2.8rem, 6vw, 5.5rem)}
+.rv-next figure {margin: 0; overflow: hidden; border-radius: .7rem}
+.rv-next img {display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover}
+.rv-next h2, .rv-questions h2 {margin: 0; font: 800 clamp(1.8rem, 3.2vw, 2.8rem)/1.08 'Oxanium', Arial, sans-serif; letter-spacing: -.035em; color: #211b18; text-wrap: balance}
+.rv-next ul {display: grid; gap: 1.1rem; margin: 1.6rem 0 0; padding: 0; list-style: none}
+.rv-next li {padding-top: .9rem; border-top: .3rem solid #2c7a43}
+.rv-next li:nth-child(2) {border-color: #7fae6c}
+.rv-next li:nth-child(3) {border-color: #c3cfae}
+.rv-next li strong {display: block; font: 760 1.25rem/1.25 'Oxanium', Arial, sans-serif; letter-spacing: -.02em}
+.rv-next li em {color: #21683a; font-style: normal}
+.rv-next li span {display: block; margin-top: .25rem; font-size: 1rem; line-height: 1.55; color: #4a403a}
+.rv-next p {margin: 1.4rem 0 0; font-size: 1rem; line-height: 1.6; color: #4a403a}
+.rv-questions {background: #f5f1e6; color: #211b18}
+.rv-questions > div {padding-block: clamp(2.6rem, 5vw, 4.6rem)}
+.rv-questions dl {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.8rem clamp(1.8rem, 5vw, 4.5rem); margin: 1.8rem 0 2.2rem}
+.rv-questions dt {font: 760 1.2rem/1.3 'Oxanium', Arial, sans-serif; letter-spacing: -.02em}
+.rv-questions dd {margin: .35rem 0 0; font-size: 1rem; line-height: 1.6; color: #4a403a}
+.reparapid-site .rv-questions dd a {color: #8e0d0d; text-decoration: underline; text-underline-offset: .2rem}
+.reparapid-site .rv-button-red {background: #b21414; color: #fff}
+.reparapid-site .rv-button-red:hover {background: #8e0d0d; color: #fff}
+
 @media (max-width: 860px) {
   .rv-home-top {grid-template-columns: minmax(0, 1fr); padding-top: 2.4rem}
   .rv-home-shout {font-size: clamp(3.6rem, 19vw, 7rem)}
@@ -61,6 +90,8 @@
   .rv-film {width: min(100%, 30rem); margin: 0 auto .6rem}
   .rv-visit {grid-template-columns: minmax(0, 1fr)}
   .rv-shop figcaption {grid-template-columns: minmax(0, 1fr)}
+  .rv-next, .rv-questions dl {grid-template-columns: minmax(0, 1fr)}
+  .rv-next figure {order: 2}
   .reparapid-site .rv-shop a {grid-area: auto}
 }
-@media (prefers-reduced-motion: reduce) {.rv-button {transition: none}}
+@media (prefers-reduced-motion: reduce) {.rv-button {transition: none} .rv-page .rv-film video {display: none}}

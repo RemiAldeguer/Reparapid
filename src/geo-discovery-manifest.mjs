@@ -2,6 +2,7 @@
 export const discoveryServices = Object.freeze([
   ['/a-propos/', 'L’atelier Maxxi Games', 'Présentation de l’atelier et coordonnées du magasin au Kremlin-Bicêtre.'],
   ['/maxxi-games/', 'Maxxi Games et ses avis', 'Le magasin Maxxi Games, sa note Google et des extraits d’avis clients.'],
+  ['/don-de-console/', 'Don de console hors service', 'Déposer une console en panne au magasin pour réparation, réemploi des pièces ou recyclage.'],
   ['/consoles/', 'Réparation de consoles', 'Familles de consoles et prise en charge.'],
   ['/accueil/smartphones/', 'Smartphones', 'Informations sur la prise en charge des smartphones.'],
   ['/tablettes/', 'Tablettes', 'Informations sur la prise en charge des tablettes.'],

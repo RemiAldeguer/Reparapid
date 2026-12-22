@@ -61,7 +61,7 @@ export function LegalPage({kind}: {kind: LegalKind}) {
   const version = legalDocumentVersion(kind);
   const headingRef = useLegalPage(document.title);
   const prefix = `rp-legal-${kind}`;
-  return <StorefrontShell compact><main className="rp-legal-page" id="rp-main" tabIndex={-1}>
+  return <StorefrontShell><main className="rp-legal-page" id="rp-main" tabIndex={-1}>
     <div className="rp-shell">
       <a className="rp-text-link rp-legal-back" href="#/accueil"><Icon name="back" size={16}/>Retour à l’accueil</a>
       <LegalNavigation active={kind}/>

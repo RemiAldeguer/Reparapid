@@ -5,7 +5,8 @@ import './reuse-campaign.css';
 
 // Donations are handed over at the shop. Parcels are arranged with the workshop
 // first: no prepaid label is offered on the site.
-const donationMail = `mailto:${contact.email}?subject=${encodeURIComponent('Don d’une console hors service')}`;
+export const DONATION_PAGE = '/don-de-console/';
+export const donationMail = `mailto:${contact.email}?subject=${encodeURIComponent('Don d’une console hors service')}`;
 
 /**
  * A broken console opens, gets repaired and lights up again, once, when the visitor reaches it.
@@ -41,6 +42,31 @@ function RevivalFilm() {
   </figure>;
 }
 
+/** How to hand a console over, and how to recognise the shop. Shared by the homepage and the donation page. */
+export function DonationVisit({directionsUrl, more = false}: {directionsUrl: string; more?: boolean}) {
+  const Title = more ? 'h3' : 'h2';
+  return <div className="rv-after"><div className="rp-shell rv-visit">
+    <div>
+      <Title>Un passage au magasin suffit.</Title>
+      <ol className="rv-steps">
+        <li><strong>Videz-la</strong><span>Gardez vos jeux et cartes mémoire. Si elle démarre encore, effacez vos données.</span></li>
+        <li><strong>Déposez-la</strong><span>Dites à l’équipe que c’est un don. Il est gratuit et définitif.</span></li>
+        <li><strong>On s’occupe du reste</strong><span>Réparer d’abord, sauver les pièces sinon, recycler en dernier.</span></li>
+      </ol>
+      {more && <a className="rv-more" href={DONATION_PAGE}>Ce que devient votre console<Icon name="arrow" size={17}/></a>}
+    </div>
+    <figure className="rv-shop">
+      <img src="/maxxi-games-devanture.jpg" width={1000} height={750} alt="La devanture bleue du magasin Maxxi Games, où déposer votre console." loading="lazy" decoding="async"/>
+      <figcaption>
+        <strong>Repérez la devanture Maxxi Games</strong>
+        <span>{contact.address}<br/>{contact.postalCode} {contact.city}</span>
+        <a href={directionsUrl} target="_blank" rel="noopener noreferrer">Voir l’itinéraire<Icon name="arrow" size={17}/></a>
+      </figcaption>
+    </figure>
+    <p className="rv-notes">Batterie gonflée ou qui fuit : ne la transportez pas, appelez-nous d’abord au <a href={contact.phoneUrl}>{contact.phone}</a>. Vous habitez loin ? <a href={donationMail}>Écrivez-nous</a> avant tout envoi.</p>
+  </div></div>;
+}
+
 export function ReuseInvitation({directionsUrl}: {directionsUrl: string}) {
   return <section className="rv-home" id="rp-don" tabIndex={-1} aria-labelledby="rv-home-title">
     <div className="rp-shell rv-home-top">
@@ -54,24 +80,6 @@ export function ReuseInvitation({directionsUrl}: {directionsUrl: string}) {
       </div>
       <RevivalFilm/>
     </div>
-    <div className="rv-after"><div className="rp-shell rv-visit">
-      <div>
-        <h3>Un passage au magasin suffit.</h3>
-        <ol className="rv-steps">
-          <li><strong>Videz-la</strong><span>Gardez vos jeux et cartes mémoire. Si elle démarre encore, effacez vos données.</span></li>
-          <li><strong>Déposez-la</strong><span>Dites à l’équipe que c’est un don. Il est gratuit et définitif.</span></li>
-          <li><strong>On s’occupe du reste</strong><span>Réparer d’abord, sauver les pièces sinon, recycler en dernier.</span></li>
-        </ol>
-      </div>
-      <figure className="rv-shop">
-        <img src="/maxxi-games-devanture.jpg" width={1000} height={750} alt="La devanture bleue du magasin Maxxi Games, où déposer votre console." loading="lazy" decoding="async"/>
-        <figcaption>
-          <strong>Repérez la devanture Maxxi Games</strong>
-          <span>{contact.address}, {contact.postalCode} {contact.city}</span>
-          <a href={directionsUrl} target="_blank" rel="noopener noreferrer">Voir l’itinéraire<Icon name="arrow" size={17}/></a>
-        </figcaption>
-      </figure>
-      <p className="rv-notes">Batterie gonflée ou qui fuit : ne la transportez pas, appelez-nous d’abord au <a href={contact.phoneUrl}>{contact.phone}</a>. Vous habitez loin ? <a href={donationMail}>Écrivez-nous</a> avant tout envoi.</p>
-    </div></div>
+    <DonationVisit directionsUrl={directionsUrl} more/>
   </section>;
 }

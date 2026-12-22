@@ -16,7 +16,7 @@ export function ClientPasswordReset({token, onDone, onCancel}: {token: string; o
     finally {working.current = false; setBusy(false);}
   }
   const field = (event: FormEvent<HTMLFormElement>, name: string) => String(new FormData(event.currentTarget).get(name) || '');
-  return <StorefrontShell compact><main className="rp-shell ri-login" id="rp-main" tabIndex={-1}>
+  return <StorefrontShell><main className="rp-shell ri-login" id="rp-main" tabIndex={-1}>
     <section className="ri-login-copy"><span className="rp-eyebrow">MON ESPACE CLIENT</span><h1>Un nouveau<br/>mot de passe.</h1><p>{link ? 'Choisissez-le, puis connectez-vous pour retrouver vos dossiers.' : 'Nous vous envoyons un lien par e-mail. Il fonctionne une seule fois, pendant 1 heure.'}</p></section>
     <section className="ri-form-card ri-login-card">
       {link ? <><h2>Choisissez votre mot de passe.</h2><form onSubmit={event => void send(event, '/api/public/repair-intake/reset-password', {token: link, password: field(event, 'password')}, onDone)}><fieldset disabled={busy}>
