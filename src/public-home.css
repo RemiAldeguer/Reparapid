@@ -330,23 +330,10 @@
 }
 @keyframes rp-tab-in{from{opacity:0;translate:0 6px}to{opacity:1;translate:none}}
 
-/* Workshop photos: one large view and four details, each named in place. */
-.rp-bench{padding:72px 0 0;background:#181818;color:#fff}
-.rp-bench .rp-section-heading h2{margin-top:0}
-.rp-bench .rp-section-heading>p{color:#c9c4c2}
-.rp-bench-grid{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:repeat(2,minmax(0,1fr));gap:14px;aspect-ratio:1200/448}
-.rp-bench-grid>figure{position:relative;min-width:0;min-height:0;margin:0;overflow:hidden;border-radius:10px;background:#262322}
-.rp-bench-grid>figure:first-child{grid-row:1/3}
-.rp-bench-grid img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.rp-bench-grid figcaption{position:absolute;inset:auto 0 0;padding:44px 16px 13px;background:linear-gradient(transparent,#0f0605d9);font-size:14px;font-weight:600;line-height:1.4}
-.rp-bench-grid>figure:first-child>figcaption{padding:60px 22px 19px;font-family:'Oxanium',Arial,sans-serif;font-size:22px}
-@media(max-width:1000px){.rp-bench-grid{grid-template-columns:1fr 1fr;grid-template-rows:none;aspect-ratio:auto}.rp-bench-grid>figure{aspect-ratio:4/3}.rp-bench-grid>figure:first-child{grid-row:auto;grid-column:1/-1;aspect-ratio:16/10}}
-@media(max-width:680px){.rp-bench{padding-top:46px}.rp-bench-grid{gap:9px}.rp-bench-grid figcaption{padding:34px 11px 10px;font-size:13px}.rp-bench-grid>figure:first-child>figcaption{padding:50px 16px 14px;font-size:19px}}
-/* The commitments follow on the same ground, as open columns rather than boxes. */
-.rp-commitments{padding-top:58px}
+/* The commitments are open columns rather than boxes. */
 .rp-commitment-grid>article{padding:24px 0 0;border:0;border-top:1px solid #ffffff2e;border-radius:0;background:none}
 .rp-commitment-icon{margin-bottom:18px}
-@media(max-width:680px){.rp-commitments{padding-top:44px}.rp-commitment-grid{gap:30px}.rp-commitment-grid>article{padding:20px 0 0}}
+@media(max-width:680px){.rp-commitment-grid{gap:30px}.rp-commitment-grid>article{padding:20px 0 0}}
 
 /* The black half of the R needs a light ground to be seen on the dark header and footer. */
 .reparapid-site :is(.rp-header,.rp-footer) .rp-brand-image{padding:4px;border-radius:10px;background:#fff}

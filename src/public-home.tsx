@@ -79,20 +79,6 @@ function HomeRepairJourney({interactive = true}: {interactive?: boolean}) {
   </section>;
 }
 
-// Photos prises dans l’atelier, publiées par le magasin. Aucune ne montre de client ni de donnée personnelle.
-const benchPhotos = [
-  {file: 'etabli-micro-soudure', width: 1200, height: 900, alt: 'Un microscope au-dessus d’une carte électronique, dont l’image agrandie s’affiche sur un écran.', caption: 'Micro-soudure au microscope'},
-  {file: 'etabli-port-hdmi', width: 900, height: 676, alt: 'Gros plan sur un port HDMI soudé à une carte électronique.', caption: 'Port HDMI'},
-  {file: 'etabli-game-gear', width: 900, height: 676, alt: 'Une Game Gear et ses condensateurs alignés sur le tapis de l’atelier.', caption: 'Condensateurs de Game Gear'},
-  {file: 'etabli-processeur', width: 900, height: 676, alt: 'Gros plan sur le processeur d’une console et sa carte mère.', caption: 'Processeur de console'},
-  {file: 'etabli-smartphone', width: 900, height: 676, alt: 'Un smartphone entièrement démonté, pièces rangées sur une table.', caption: 'Smartphone démonté'},
-];
-function WorkshopBench() {
-  return <section className="rp-bench" aria-labelledby="rp-bench-title"><div className="rp-shell">
-    <div className="rp-section-heading"><h2 id="rp-bench-title">Au cœur de l’atelier.</h2><p>De vraies réparations,<br/>photographiées sur place.</p></div>
-    <div className="rp-bench-grid">{benchPhotos.map(photo => <figure key={photo.file}><img src={`/${photo.file}.jpg`} width={photo.width} height={photo.height} alt={photo.alt} loading="lazy" decoding="async"/><figcaption>{photo.caption}</figcaption></figure>)}</div>
-  </div></section>;
-}
 function StoreCommitments() {
   return <section className="rp-commitments" id="rp-commitments" tabIndex={-1} aria-labelledby="rp-commitments-title"><div className="rp-shell"><div className="rp-section-heading"><div><span className="rp-eyebrow">LE SAVOIR-FAIRE DE MAXXI GAMES</span><h2 id="rp-commitments-title">Nos engagements.</h2></div><p>Un service soigné, du premier échange<br/>jusqu’à la remise de votre appareil.</p></div><div className="rp-commitment-grid"><article><span className="rp-commitment-icon"><Icon name="clock" size={27}/></span><span className="rp-commitment-kicker">RAPIDITÉ</span><h3>Les pannes courantes,<br/>prises en charge vite.</h3><p>Une intervention express en <strong>1 h</strong> pour les problèmes courants. Si une pièce doit être commandée, le délai annoncé est de <strong>24 à 48 h maximum*</strong>.</p></article><article><span className="rp-commitment-icon"><Icon name="tools" size={27}/></span><span className="rp-commitment-kicker">EXPERTISE</span><h3>Un appareil entre<br/>des mains expérimentées.</h3><p>Un professionnel formé, avec plusieurs années de pratique en maintenance électronique, prend soin de votre console et de ses composants.</p></article><article><span className="rp-commitment-icon"><Icon name="location" size={27}/></span><span className="rp-commitment-kicker">PROXIMITÉ</span><h3>Un atelier<br/>dans votre quartier.</h3><p>Un atelier ouvert depuis 2014. Le magasin vous accueille <strong>7 jours sur 7</strong>, de <strong>10 h à 20 h</strong>, hors fermetures exceptionnelles.</p></article></div><p className="rp-commitment-footnote">* Hors périodes de forte affluence. Les délais concernent les interventions à l’atelier ; l’acheminement de votre colis est distinct.</p></div></section>;
 }
@@ -230,7 +216,6 @@ export function PublicHome({interactive = true}: {interactive?: boolean} = {}) {
     </div><HomeConsolePicker interactive={interactive}/><a className="rp-hero-photo-credit" href="https://www.gamepedia.fr/magasins-de-jeux-video/94043-le-kremlin-bicetre/cjhccaffbcfhddjhbij.htm" target="_blank" rel="noopener noreferrer">Photo de la devanture : Google User Content</a></section>
     <HomeRepairJourney interactive={interactive}/>
     <PublicReputation source="reparapid"/>
-    <WorkshopBench/>
     <StoreCommitments/>
     <section className="rp-shop rp-shell" aria-labelledby="rp-shop-title">
       <figure className="rp-shop-photo"><img src="/maxxi-games-atelier.jpg" width="1536" height="1154" alt="Le comptoir et l’espace de réparation de Maxxi Games, avec l’affiche Atelier de réparation." loading="lazy" decoding="async"/><figcaption><span>RÉPARAPID, CHEZ MAXXI GAMES</span><strong>Votre atelier au Kremlin-Bicêtre.</strong></figcaption></figure>
