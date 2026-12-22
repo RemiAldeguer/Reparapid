@@ -1,0 +1,44 @@
+.origin-badge {display: inline-flex; align-items: center; gap: 5px; width: fit-content; padding: 4px 8px; border-radius: 5px; background: #3b3b3b; color: #fff; font-size: 11px; font-weight: 650; line-height: 1.35; white-space: nowrap}
+.origin-badge.reparapid {background: #b21414}
+.origin-badge svg {flex: 0 0 auto}
+.table-item .origin-badge {margin-top: 6px; color: #fff}
+.origin-tags {display: flex; flex-wrap: wrap; align-items: center; gap: 6px}
+
+.origin-filter {display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px}
+.origin-filter button {display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 8px 15px; border: 1px solid #d3d3d3; border-radius: 8px; background: #fff; color: #333; font: 650 14px/1.3 'Oxanium', Arial, sans-serif}
+.origin-filter button:hover {border-color: #8a8a8a}
+.origin-filter button > span {min-width: 24px; padding: 2px 7px; border-radius: 10px; background: #ededed; color: #444; font-size: 12px; text-align: center}
+.origin-filter button[aria-pressed=true] {border-color: #3b3b3b; background: #3b3b3b; color: #fff}
+.origin-filter button.reparapid[aria-pressed=true] {border-color: #b21414; background: #b21414}
+.origin-filter button[aria-pressed=true] > span {background: #fff; color: #292929}
+
+.rp-backoffice .repair-card.from-reparapid, .rp-backoffice .console-card.from-reparapid {border-top: 4px solid #b21414}
+.rp-backoffice .repair-card.from-workshop, .rp-backoffice .console-card.from-workshop {border-top: 4px solid #3b3b3b}
+.repair-card > .origin-badge {margin: 2px 0 8px}
+.console-card-body > .origin-tags {margin-bottom: 9px}
+
+.receive-console.btn {width: 100%; justify-content: center; margin: 10px 0; min-height: 40px; font-size: 13px}
+
+.origin-summary {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-bottom: 24px}
+.rp-backoffice .origin-summary .origin-panel {margin: 0; padding: 20px 22px; border-top: 4px solid #3b3b3b}
+.rp-backoffice .origin-summary .origin-panel.reparapid {border-top-color: #b21414}
+.origin-panel-head {display: flex; align-items: flex-start; gap: 12px; color: #3b3b3b}
+.origin-panel.reparapid .origin-panel-head > svg {color: #b21414}
+.origin-panel-head h2 {font-size: 18px; line-height: 1.3; color: #252525}
+.origin-panel-head p, .origin-received {font-size: 13px; line-height: 1.5; color: #5f5f5f}
+.origin-figures {display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 16px 0 14px}
+.origin-figures button {display: grid; gap: 3px; align-content: start; padding: 12px; border: 1px solid #e2e2e2; border-radius: 8px; background: #fafafa; text-align: left}
+.origin-figures button:hover {border-color: #8a8a8a; background: #fff}
+.origin-figures strong {font: 750 26px/1.1 'Oxanium', Arial, sans-serif; color: #252525}
+.origin-figures span {font-size: 13px; line-height: 1.35; color: #555}
+.origin-received strong {color: #252525}
+
+@media (max-width: 760px) {
+  .origin-summary {grid-template-columns: minmax(0, 1fr); gap: 14px}
+  .rp-backoffice .origin-summary .origin-panel {padding: 16px}
+  .origin-figures {gap: 7px}
+  .origin-figures button {padding: 10px 8px}
+  .origin-filter {display: grid; grid-template-columns: repeat(3, auto); gap: 6px}
+  .origin-filter button {justify-content: center; gap: 6px; padding: 8px 6px; font-size: 13px}
+  .origin-filter button > svg {display: none}
+}

@@ -6,6 +6,7 @@ import {NintendoModelPicker} from './nintendo-model-picker';
 import {ClientAccessPanel} from './client-access';
 import {ClientNotificationPanel} from './email-notifications';
 import {type Client, type ClientRepairInput, type Priority, PRIORITIES, active, createClient, updateClient, createClientRepairs, dateFmt, uid} from './domain';
+import {AwaitedBadge, OriginBadge} from './console-origin';
 import './clients.css';
 
 const plural = (count: number, singular: string, pluralForm = `${singular}s`) => `${count} ${count === 1 ? singular : pluralForm}`;
@@ -156,7 +157,7 @@ export function ClientDetail({id}: {id: string}) {
       {displayedRepairs.length ? <RepairRows repairs={displayedRepairs}/> : <Empty title={repairs.length ? 'Aucun dossier dans cette vue' : 'Aucune demande pour ce client'} icon="wrench" action={!repairs.length ? <button className="btn primary" onClick={() => setShowIntake(true)}>Nouvelle demande</button> : undefined}>{repairs.length ? 'Les autres dossiers restent accessibles dans les onglets ci-dessus.' : 'Ajoutez une ou plusieurs consoles à réparer pour ouvrir leurs dossiers.'}</Empty>}
     </Panel>
     <Panel title={`Les consoles de ${client.name}`} className="client-consoles-panel" aside={<span className="muted small-text">{plural(consoles.length, 'console')}</span>}>
-      {consoles.length ? <div className="client-console-grid">{consoles.map(console => <button className="client-console" key={console.id} onClick={() => go(`/inventory/${console.id}`)}><span className={`mini-visual art-${console.illustration}`}><ConsoleVisual item={console} small/></span><div><span className="mono client-code">{console.code}</span><strong>{console.brand} {console.model}</strong><small>{console.serial ? `N° ${console.serial}` : 'Numéro de série non renseigné'}</small><span className="client-console-state"><StateBadge state={console.state}/>{console.archived && <Badge dot={false}>Archivée</Badge>}</span></div><Icon name="right" size={17}/></button>)}</div> : <Empty title="Pas encore de console enregistrée" icon="gamepad">Les consoles ajoutées à une demande apparaîtront ici automatiquement.</Empty>}
+      {consoles.length ? <div className="client-console-grid">{consoles.map(console => <button className="client-console" key={console.id} onClick={() => go(`/inventory/${console.id}`)}><span className={`mini-visual art-${console.illustration}`}><ConsoleVisual item={console} small/></span><div><span className="mono client-code">{console.code}</span><strong>{console.brand} {console.model}</strong><span className="origin-tags"><OriginBadge consoleId={console.id}/><AwaitedBadge consoleId={console.id}/></span><small>{console.serial ? `N° ${console.serial}` : 'Numéro de série non renseigné'}</small><span className="client-console-state"><StateBadge state={console.state}/>{console.archived && <Badge dot={false}>Archivée</Badge>}</span></div><Icon name="right" size={17}/></button>)}</div> : <Empty title="Pas encore de console enregistrée" icon="gamepad">Les consoles ajoutées à une demande apparaîtront ici automatiquement.</Empty>}
     </Panel>
     {showForm && <ClientForm client={client} onClose={() => setShowForm(false)}/>}
     {showIntake && <ClientIntakeModal client={client} onClose={() => setShowIntake(false)}/>}
