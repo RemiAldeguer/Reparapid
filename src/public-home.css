@@ -18,7 +18,7 @@
 .rp-header>nav>a:not(.rp-button):hover{color:#f3bab7}
 .rp-header>nav{letter-spacing:.1px;font-weight:600}
 .rp-hero{position:relative;isolation:isolate;color:#fff}
-.rp-hero:before{content:'';position:absolute;inset:0 calc((100% - 100vw)/2);z-index:-1;background-color:#a32720;background-image:linear-gradient(90deg,#7a1712f2 0%,#7a1712cc 34%,#4d0f0c9e 70%,#2b0a08b8 100%),url('/atelier-reparation.jpg');background-size:cover;background-position:center 40%;background-repeat:no-repeat}
+.rp-hero:before{content:'';position:absolute;inset:0 calc((100% - 100vw)/2);z-index:-1;background-color:#a32720;background-image:linear-gradient(90deg,#741a16e0 0%,#7a1712c7 45%,#5c120e99 75%,#5c120ea6 100%),url('/maxxi-games-devanture-large.jpg');background-size:cover;background-position:center 45%;background-repeat:no-repeat}
 .rp-hero h1{font-weight:700;letter-spacing:-2.3px;line-height:1.1}
 .rp-hero h1 em{color:#fff}
 .rp-hero h1 em:after{background:#df6a62;height:3px}
@@ -242,7 +242,7 @@
 .rp-shop-services h3{font-family:'Oxanium',Arial,sans-serif;font-size:17px;line-height:1.45;font-weight:650}
 .rp-shop-services p{font-size:12px;line-height:1.9;color:#6c6260;margin-top:10px}
 @media(max-width:1000px){.rp-hero-operator>img{width:196px;height:20px}.rp-shop-photo{min-height:430px}.rp-shop-services{margin-top:-10px;gap:22px}.rp-shop-services h3{font-size:16px}}
-@media(max-width:680px){.rp-hero:before{background-image:linear-gradient(180deg,#5c120ecc,#7a1712d9 330px,#8b211c 620px),url('/atelier-reparation.jpg');background-position:0 0,38% 0;background-size:100% 100%,auto 620px;background-color:#8b211c}.rp-hero-operator{padding:13px 15px;gap:9px}.rp-hero-operator>span{font-size:8px;letter-spacing:1.25px}.rp-hero-operator>img{width:196px;height:20px}.rp-shop-photo{min-height:0;aspect-ratio:4/3}.rp-shop-photo>figcaption{inset:auto 22px 22px}.rp-shop-photo figcaption>strong{font-size:24px;max-width:240px}.rp-shop-services{grid-template-columns:1fr;margin-top:0;padding-top:24px;gap:24px}.rp-shop-services>article{display:grid;grid-template-columns:43px minmax(0,1fr);column-gap:16px}.rp-shop-service-icon{grid-row:1/3;margin-bottom:0}.rp-shop-services h3{font-size:17px}.rp-shop-services p{margin-top:7px}}
+@media(max-width:680px){.rp-hero:before{background-image:linear-gradient(180deg,#5c120eb8,#7a1712d1 330px,#8b211c 560px),url('/maxxi-games-devanture-large.jpg');background-position:0 0,30% 0;background-size:100% 100%,auto 560px;background-color:#8b211c}.rp-hero-operator{padding:13px 15px;gap:9px}.rp-hero-operator>span{font-size:8px;letter-spacing:1.25px}.rp-hero-operator>img{width:196px;height:20px}.rp-shop-photo{min-height:0;aspect-ratio:4/3}.rp-shop-photo>figcaption{inset:auto 22px 22px}.rp-shop-photo figcaption>strong{font-size:24px;max-width:240px}.rp-shop-services{grid-template-columns:1fr;margin-top:0;padding-top:24px;gap:24px}.rp-shop-services>article{display:grid;grid-template-columns:43px minmax(0,1fr);column-gap:16px}.rp-shop-service-icon{grid-row:1/3;margin-bottom:0}.rp-shop-services h3{font-size:17px}.rp-shop-services p{margin-top:7px}}
 
 .rp-footer .rp-footer-legal{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding-top:22px;border-top:1px solid #ffffff2b;font-size:11px;color:#d9cdca}.rp-footer-legal>span{flex:1;min-width:210px}.rp-footer .rp-footer-legal>a{min-height:44px;display:inline-flex;align-items:center;color:#e5dcda;text-decoration:underline;text-underline-offset:4px}@media(max-width:680px){.rp-footer .rp-footer-legal{gap:4px 19px}.rp-footer-legal>span{flex-basis:100%;margin-bottom:10px}}
 
@@ -423,3 +423,5 @@
 }
 /* The dark ground of the header covers its own border, so no pale line shows above the photo. */
 .rp-header:before{bottom:-1px}
+.rp-hero-photo-credit{position:absolute;left:0;bottom:12px;color:#f8dfdc;font-size:11px;line-height:1.5;text-underline-offset:3px}
+.rp-hero-photo-credit:hover{text-decoration:underline;color:#fff}

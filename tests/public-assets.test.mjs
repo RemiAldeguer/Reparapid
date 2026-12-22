@@ -19,7 +19,7 @@ const publicFiles = [
   ['maxxi-games-logo-original.png', 'image/png'],
   ['maxxi-games-devanture.jpg', 'image/jpeg'],
   ['maxxi-games-atelier.jpg', 'image/jpeg'],
-  ['atelier-reparation.jpg', 'image/jpeg'],
+  ['maxxi-games-devanture-large.jpg', 'image/jpeg'],
   ['etabli-micro-soudure.jpg', 'image/jpeg'],
   ['etabli-game-gear.jpg', 'image/jpeg'],
   ['etabli-port-hdmi.jpg', 'image/jpeg'],

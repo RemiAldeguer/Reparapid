@@ -11,8 +11,8 @@ const fixedAssets = new Map([
   ['/maxxi-games-logo-original.png', 'image/png'],
   ['/maxxi-games-devanture.jpg', 'image/jpeg'],
   ['/maxxi-games-atelier.jpg', 'image/jpeg'],
-  // Photos prises à l’atelier : fond de l’accueil et section « Au cœur de l’atelier ».
-  ['/atelier-reparation.jpg', 'image/jpeg'],
+  // Devanture agrandie pour le fond de l’accueil, puis photos de la section « Au cœur de l’atelier ».
+  ['/maxxi-games-devanture-large.jpg', 'image/jpeg'],
   ['/etabli-micro-soudure.jpg', 'image/jpeg'],
   ['/etabli-game-gear.jpg', 'image/jpeg'],
   ['/etabli-port-hdmi.jpg', 'image/jpeg'],

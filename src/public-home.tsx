@@ -238,7 +238,7 @@ export function PublicHome({interactive = true}: {interactive?: boolean} = {}) {
       </a>
       <p>L’atelier Maxxi Games reçoit votre colis au Kremlin-Bicêtre. Suivez votre dossier en ligne.</p>
       <div className="rp-hero-actions"><a className="rp-text-link" href="#rp-how" onClick={event => sectionLink(event, 'rp-how')}>Comment ça marche<Icon name="down" size={16}/></a><a className="rp-text-link rp-home-full-form" href="#/demande-reparation">Ouvrir le formulaire complet<Icon name="arrow" size={16}/></a></div>
-    </div><HomeConsolePicker interactive={interactive}/></section>
+    </div><HomeConsolePicker interactive={interactive}/><a className="rp-hero-photo-credit" href="https://www.gamepedia.fr/magasins-de-jeux-video/94043-le-kremlin-bicetre/cjhccaffbcfhddjhbij.htm" target="_blank" rel="noopener noreferrer">Photo de la devanture : Google User Content</a></section>
     <HomeRepairJourney interactive={interactive}/>
     <PublicReputation source="reparapid"/>
     <WorkshopBench/>
