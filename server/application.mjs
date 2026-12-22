@@ -6,6 +6,7 @@ import { token, digest, equal, email, checkPassword, hashPassword, verifyPasswor
 import { validateStore, normalizeRepairStages, emptyStore, repairTotalCost, markClientPartAvailable, createClient,
   publishRepairProposal, decideRepairProposal, declareRepairReturnTransfer, confirmRepairReturnPayment, dispatchRepairReturn, completeRepairBuyback, chooseRepairDelivery, completeRepairDelivery, validateRepairDeliveryInput, bankTransferInstructions } from '../tests/.compiled/domain.cjs';
 import {validateIntakeInput, createPublicRepair, publicIntakeSettings, publicRepairPackages} from '../tests/.compiled/repair-intake-domain.cjs';
+import {CLIENT_PASSWORD_MIN, forgotPasswordRequest, resetPasswordRequest, matchesResetToken, invalidResetLink, sendPasswordReset} from './password-reset.mjs';
 import {REPAIR_INTAKE_BODY_LIMIT, RepairIntakeError, registrationIntakeRequest, intakeRequest, repairIntakeId, repairIntakeSheet, assertIntakeMetadataPreserved} from './repair-intake.mjs';
 import { clientPortal, clientAccess, clientUser } from './client-portal.mjs';
 import {ClientPartAvailabilityError, availablePartRequest, assertAvailablePart} from './client-part-availability.mjs';
@@ -228,7 +229,7 @@ export function createApplication({ databasePath, origin, distPath, production =
           throttle('repair-signup-global', 30, HOUR, res);
           const input = registrationIntakeRequest(await readJSON(req, REPAIR_INTAKE_BODY_LIMIT), {validateIntakeInput, email, checkPassword});
           throttle('repair-signup-email:' + digest(input.customer.email), 3, HOUR, res);
-          const encoded = await withHash(() => hashPassword(input.password));
+          const encoded = await withHash(() => hashPassword(input.password, CLIENT_PASSWORD_MIN));
           let client, repair, value, csrf, expires;
           db.exec('BEGIN IMMEDIATE');
           try {
@@ -258,6 +259,38 @@ export function createApplication({ databasePath, origin, distPath, production =
           dispatchNotifications();
           res.setHeader('Set-Cookie', clientCookie(value, Math.floor(sessionMs / 1000)));
           return json(res, 201, {session: clientUser({email: input.customer.email, client_id: client.id, csrf, expires_at: expires}, client.name), repairId: repair.id, repairCode: repair.code});
+        }
+        if (pathname === '/api/public/repair-intake/forgot-password' && req.method === 'POST') {
+          throttle('client-reset-ip:' + digest(req.socket.remoteAddress || 'unknown'), 10, HOUR, res);
+          throttle('client-reset-global', 60, HOUR, res);
+          const address = forgotPasswordRequest(await readJSON(req, 4096), email);
+          throttle('client-reset-email:' + digest(address), 3, HOUR, res);
+          if (!mailConfig.configured) throw new HttpError(503, 'L’envoi d’e-mails est indisponible. Contactez l’atelier pour rétablir votre accès.');
+          // Same answer and same work before it, whether or not the account exists.
+          setImmediate(() => {
+            try {
+              const account = db.prepare('SELECT * FROM client_accounts WHERE email=? AND enabled=1').get(address);
+              if (account) sendPasswordReset({config: mailConfig, account, now: now(), fetch: notificationFetch}).catch(error => console.error('Envoi du lien de mot de passe interrompu.', error.name));
+            } catch (error) {console.error('Envoi du lien de mot de passe interrompu.', error.name);}
+          });
+          return json(res, 202, {accepted: true});
+        }
+        if (pathname === '/api/public/repair-intake/reset-password' && req.method === 'POST') {
+          throttle('client-reset-confirm-ip:' + digest(req.socket.remoteAddress || 'unknown'), 20, HOUR, res);
+          const {parsed, password} = resetPasswordRequest(await readJSON(req, 4096), {checkPassword, now: now()});
+          const accountFor = () => db.prepare('SELECT * FROM client_accounts WHERE client_id=?').get(parsed.clientId);
+          if (!mailConfig.configured || !matchesResetToken(mailConfig.apiKey, parsed, accountFor(), equal)) throw invalidResetLink();
+          const encoded = await withHash(() => hashPassword(password, CLIENT_PASSWORD_MIN));
+          db.exec('BEGIN IMMEDIATE');
+          try {
+            const account = accountFor();
+            if (!matchesResetToken(mailConfig.apiKey, parsed, account, equal)) throw invalidResetLink();
+            db.prepare('UPDATE client_accounts SET password_hash=?,updated_at=? WHERE client_id=?').run(encoded, now(), account.client_id);
+            db.prepare('DELETE FROM client_sessions WHERE client_id=?').run(account.client_id);
+            db.prepare('DELETE FROM limits WHERE key=?').run('client-email:' + digest(account.email));
+            db.exec('COMMIT');
+          } catch (error) {db.exec('ROLLBACK'); throw error;}
+          return json(res, 200, {ok: true});
         }
         throw new HttpError(404, 'Route introuvable.');
       }
@@ -629,8 +662,8 @@ export function createApplication({ databasePath, origin, distPath, production =
             throw new HttpError(400, 'L’adresse administrateur ne peut pas servir d’accès client.');
           }
           if(platformDB.prepare('SELECT 1 FROM staff_admins WHERE email=? AND workshop_id=?').get(address,workshopKey(workshopId)))throw new HttpError(400,'Adresse administrateur réservée.');
-          try { checkPassword(body.password); } catch (error) { throw new HttpError(400, error.message); }
-          const encoded = await withHash(() => hashPassword(body.password));
+          try { checkPassword(body.password, CLIENT_PASSWORD_MIN); } catch (error) { throw new HttpError(400, error.message); }
+          const encoded = await withHash(() => hashPassword(body.password, CLIENT_PASSWORD_MIN));
           db.exec('BEGIN IMMEDIATE');
           try {
             session(req, false);

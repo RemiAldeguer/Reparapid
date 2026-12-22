@@ -7,13 +7,15 @@ import {
   type PriceGridDevice, type PriceGridGroup, type PriceGridLine,
 } from './price-grid-manifest.mjs';
 import {publishedWorkshopContact as contact} from './site-identity.mjs';
+import {gridRequestHref} from './intake-prices';
 
-const request = (device: PriceGridDevice) => '/#/demande-reparation?modele=' + device.intakeModel;
 const hasMode = (group: PriceGridGroup, mode: PriceGridLine['mode']) => group.devices.some(device => device.lines.some(line => line.mode === mode));
 
-function PriceLine({line}: {line: PriceGridLine}) {
+// On the site, naming a repair opens the request with that repair already written.
+function PriceLine({line, device}: {line: PriceGridLine; device?: PriceGridDevice}) {
+  const generic = line.mode === 'quote' || line.label === 'Autre réparation' || line.label === 'Réparation';
   return <li className={'pg-line pg-' + line.mode}>
-    <span className="pg-line-label">{line.label}{line.detail && <small>{line.detail}</small>}</span>
+    <span className="pg-line-label">{device && !generic ? <a href={gridRequestHref(device, line)} title={`Demander : ${line.label}`}>{line.label}</a> : line.label}{line.detail && <small>{line.detail}</small>}</span>
     <strong className="pg-line-price">{priceGridLinePrice(line)}{line.unit && <small>{line.unit}</small>}</strong>
   </li>;
 }
@@ -24,8 +26,8 @@ function DeviceCard({device, screen = false}: {device: PriceGridDevice; screen?:
       <ShopConsoleArt item={device.art} small className="pg-device-art"/>
       <h3 id={'pg-device-' + device.id}>{device.name}</h3>
     </div>
-    <ul className="pg-lines">{device.lines.map(line => <PriceLine line={line} key={line.label}/>)}</ul>
-    {!screen && <a className="pg-device-request" href={request(device)}>Demander cette réparation <span aria-hidden="true">→</span></a>}
+    <ul className="pg-lines">{device.lines.map(line => <PriceLine line={line} device={screen ? undefined : device} key={line.label}/>)}</ul>
+    {!screen && <a className="pg-device-request" href={gridRequestHref(device)}>Demander cette réparation <span aria-hidden="true">→</span></a>}
   </article>;
 }
 
@@ -44,7 +46,7 @@ export function PriceGridContent() {
         <h1>Grille tarifaire</h1>
         <p>Les prix de nos réparations les plus courantes, pour vos consoles et vos manettes. Les mêmes tarifs au magasin du Kremlin-Bicêtre et pour les envois depuis toute la France.</p>
         <p className="pg-guarantee">{PRICE_GRID_GUARANTEE} <a href="/#/cgv">Voir les conditions (article 14 des CGV)</a></p>
-        <p className="pg-edition">Tarifs TTC · {PRICE_GRID_EDITION}</p>
+        <p className="pg-edition">Tarifs TTC · {PRICE_GRID_EDITION} · Touchez une réparation pour préparer votre demande.</p>
       </div>
       <nav className="pg-tabs" aria-label="Choisir un appareil">
         {priceGridGroups.map(group => <a href={'#' + group.id} key={group.id}>

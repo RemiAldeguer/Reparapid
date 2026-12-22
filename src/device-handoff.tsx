@@ -9,7 +9,7 @@ export const SHOP_OPENING_HOURS = 'Tous les jours, de 10 h à 20 h';
 export const SHOP_DIRECTIONS_URL = 'https://www.google.com/maps/dir/?api=1&destination=Reparapid%20Le%20Kremlin-Bicetre&destination_place_id=ChIJIxKphttx5kcRw7EU2fbERBg';
 export const SHIPPING_CARRIERS = 'La Poste (Colissimo), Mondial Relay, Chronopost…';
 
-export function DeviceHandoff({repairCode, deviceLabel, onPrint, printBusy = false, proximity = null}: {repairCode: string; deviceLabel: string; onPrint: () => void; printBusy?: boolean; proximity?: ShopProximity | null}) {
+export function DeviceHandoff({repairCode, deviceLabel, onPrint, printBusy = false, proximity = null, chosen = null}: {repairCode: string; deviceLabel: string; onPrint: () => void; printBusy?: boolean; proximity?: ShopProximity | null; chosen?: 'shop' | 'parcel' | null}) {
   return <section className="hd-handoff" aria-labelledby="hd-handoff-title">
     <header className="hd-heading">
       <span className="hd-eyebrow">ET MAINTENANT ?</span>
@@ -17,8 +17,8 @@ export function DeviceHandoff({repairCode, deviceLabel, onPrint, printBusy = fal
       <p>Votre dossier <strong className="hd-code">{repairCode}</strong> attend l’appareil. Le diagnostic commence après sa réception à l’atelier.</p>
     </header>
     <div className="hd-options">
-      <article className={proximity ? 'hd-option hd-option-recommended' : 'hd-option'} aria-labelledby="hd-shop-title">
-        <span className="hd-option-tag">{proximity === 'near' ? 'Recommandé · vous êtes tout près du magasin' : proximity === 'region' ? 'Recommandé · vous êtes en Île-de-France' : 'Option 1 · le plus simple si vous êtes en Île-de-France'}</span>
+      <article className={chosen === 'shop' || (!chosen && proximity) ? 'hd-option hd-option-recommended' : 'hd-option'} aria-labelledby="hd-shop-title">
+        <span className="hd-option-tag">{chosen === 'shop' ? 'Votre choix' : proximity === 'near' ? 'Recommandé · vous êtes tout près du magasin' : proximity === 'region' ? 'Recommandé · vous êtes en Île-de-France' : 'Option 1 · le plus simple si vous êtes en Île-de-France'}</span>
         <h3 id="hd-shop-title"><Icon name="location" size={22}/>Déposer en boutique</h3>
         <address className="hd-address"><strong>Maxxi Games</strong>{shop.address}<br/>{shop.postalCode} {shop.city}</address>
         <ul className="hd-facts">
@@ -29,8 +29,8 @@ export function DeviceHandoff({repairCode, deviceLabel, onPrint, printBusy = fal
         <p className="hd-plus">Pas de carton, pas de frais d’envoi.</p>
         <a className="btn secondary hd-action" href={SHOP_DIRECTIONS_URL} target="_blank" rel="noopener noreferrer">Itinéraire vers la boutique<Icon name="arrow" size={16}/></a>
       </article>
-      <article className="hd-option" aria-labelledby="hd-post-title">
-        <span className="hd-option-tag">Option 2 · depuis toute la France</span>
+      <article className={chosen === 'parcel' ? 'hd-option hd-option-recommended' : 'hd-option'} aria-labelledby="hd-post-title">
+        <span className="hd-option-tag">{chosen === 'parcel' ? 'Votre choix' : 'Option 2 · depuis toute la France'}</span>
         <h3 id="hd-post-title"><Icon name="package" size={22}/>Envoyer par colis</h3>
         <ol className="hd-steps">
           <li><strong>Emballez</strong> l’appareil dans un carton rigide, bien calé (papier, papier bulle), sans jeu ni carte mémoire. <span>Pas de carton&nbsp;? Les bureaux de poste et de nombreux points relais en vendent.</span></li>

@@ -8,8 +8,12 @@ export type {IntakeModel} from './repair-intake-catalog.ts';
 export interface IntakeInput {
   requestId: string; modelId: string; customModel: string; selectedFaults: string[];
   description: string; serial: string; accessories: string;
+  /** How the client plans to hand the device over; absent on older requests. */
+  handoff?: IntakeHandoff;
 }
-const INTAKE_FIELDS=new Set(['requestId','modelId','customModel','selectedFaults','description','serial','accessories']);
+export type IntakeHandoff = 'shop' | 'parcel';
+const HANDOFF_NOTES: Record<IntakeHandoff,string>={shop:'Le client prévoit de déposer l’appareil au magasin.',parcel:'Le client prévoit d’envoyer l’appareil par colis.'};
+const INTAKE_FIELDS=new Set(['requestId','modelId','customModel','selectedFaults','description','serial','accessories','handoff']);
 const REQUEST_UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 /** Canonical, bounded, explicit public input. Ownership, price and lifecycle come from the server. */
 export function validateIntakeInput(raw: unknown): IntakeInput {
@@ -37,7 +41,8 @@ export function validateIntakeInput(raw: unknown): IntakeInput {
   }))];
   const description=text('description','La description de la panne',3000);
   if(!selectedFaults.length&&!description)throw Error('Choisissez une panne ou décrivez le problème rencontré.');
-  return {requestId,modelId,customModel,selectedFaults,description,serial:text('serial','Le numéro de série',100),accessories:text('accessories','Les accessoires',2000)};
+  if(value.handoff!==undefined&&value.handoff!=='shop'&&value.handoff!=='parcel')throw Error('Choisissez le dépôt au magasin ou l’envoi par colis.');
+  return {requestId,modelId,customModel,selectedFaults,description,serial:text('serial','Le numéro de série',100),accessories:text('accessories','Les accessoires',2000),...(value.handoff?{handoff:value.handoff}:{})};
 }
 
 /** Exposes shipping information only; a missing street address never becomes a shipping destination. */
@@ -63,7 +68,7 @@ export function createPublicRepair(store: Store,clientId: string,rawInput: Intak
   if(existing)return {repair:existing,console:store.consoles.find(console=>console.id===existing.consoleId)!};
   const selected=INTAKE_MODELS.find(model=>model.id===input.modelId)!;
   const draft=structuredClone(store),createdAt=now();
-  const consoleItem:ConsoleItem={id:uid(),code:nextConsoleCode(draft),clientId,brand:selected.brand,model:isCustomIntakeModel(input.modelId)?input.customModel:selected.model,variant:'',serial:input.serial,state:'en-panne',condition:'',acquiredAt:'',purchasePrice:0,estimatedValue:0,source:'Demande de réparation en ligne',location:'En attente d’envoi',accessories:input.accessories,notes:'',illustration:selected.illustration,photos:[],archived:false,createdAt};
+  const consoleItem:ConsoleItem={id:uid(),code:nextConsoleCode(draft),clientId,brand:selected.brand,model:isCustomIntakeModel(input.modelId)?input.customModel:selected.model,variant:'',serial:input.serial,state:'en-panne',condition:'',acquiredAt:'',purchasePrice:0,estimatedValue:0,source:'Demande de réparation en ligne',location:'En attente d’envoi',accessories:input.accessories,notes:input.handoff?HANDOFF_NOTES[input.handoff]:'',illustration:selected.illustration,photos:[],archived:false,createdAt};
   draft.consoles.unshift(consoleItem);
   addEvent(draft,`Console ${consoleItem.code} déclarée en ligne par ${draft.clients.find(client=>client.id===clientId)!.name}.`,'created',{clientId,consoleId:consoleItem.id});
   const symptoms=[...input.selectedFaults,...(input.description?[input.description]:[])].join('\n');

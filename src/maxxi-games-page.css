@@ -28,6 +28,18 @@
 .mg-workshop h2{margin:0 0 18px;font-size:36px;line-height:1.15;letter-spacing:-1px;color:var(--rp-ink,#222)}
 .mg-workshop p{max-width:540px;margin:0 0 14px;color:#4a4a4f;font-size:14px;line-height:1.85}
 .mg-workshop .mg-actions{margin-top:24px}
+.mg-prices{padding:60px 0 12px}
+.mg-prices .rp-eyebrow{display:block;margin-bottom:12px;color:#96231d}
+.mg-prices h2{margin:0 0 10px;font-size:36px;line-height:1.15;letter-spacing:-1px;color:var(--rp-ink,#222)}
+.mg-prices-heading p{margin:0 0 24px;color:#4a4a4f;font-size:14px;line-height:1.7}
+.mg-prices ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 22px;padding:0;list-style:none}
+.mg-prices li a{display:flex;align-items:center;justify-content:space-between;gap:14px;height:100%;padding:16px 18px;border:1px solid #e3dfdb;border-radius:9px;color:var(--rp-ink,#222);font-size:14px;line-height:1.45;transition:border-color .16s ease}
+.mg-prices li a:hover{border-color:var(--rp-red,#b21414)}
+.mg-prices li small{display:block;color:#65646a;font-size:12px;font-weight:400}
+.mg-prices li strong{flex-shrink:0;text-align:right;color:var(--rp-red,#b21414);font-family:'Oxanium',Arial,sans-serif;font-size:17px}
+.mg-prices .rp-text-link{display:inline-flex;align-items:center;gap:7px}
+@media(max-width:1000px){.mg-prices ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.mg-prices{padding:38px 0 4px}.mg-prices h2{font-size:28px}.mg-prices ul{grid-template-columns:minmax(0,1fr);gap:8px}.mg-prices li a{padding:13px 15px}}
 @media(max-width:1000px){
   .mg-hero,.mg-workshop{gap:34px}
   .mg-hero h1{font-size:44px}

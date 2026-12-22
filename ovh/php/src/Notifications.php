@@ -470,6 +470,8 @@ final class NotificationService {
         $changed=$this->atomic(function()use($id,$guard){$this->authorize($guard);$state=$this->preferences(true);$row=$this->query("SELECT * FROM rp_repair_notifications WHERE workshop_id=? AND id=? AND status='failed'".$this->lockSuffix(),[$this->workshopKey,$id])->fetch(PDO::FETCH_ASSOC);$this->authorize($guard);$now=($this->clock)();if(!$row||(int)$row['created_at']<=$now-self::RETRY_WINDOW_MS||!$this->enabled($state,$this->payload($row)??[]))return false;return $this->query("UPDATE rp_repair_notifications SET status='pending',attempts=0,next_attempt_at=?,claim_token='',lease_until=0,error='' WHERE workshop_id=? AND id=? AND status='failed'",[$now,$this->workshopKey,$id])->rowCount()>0;});
         if(!$changed)throw new NotificationError(409,'Cet envoi ne peut pas être relancé. Vérifiez son état et l’activation des notifications.');return ['ok'=>true];
     }
+    /** Immediate mail outside the dossier queue (password links), through the same transport. */
+    public static function transmit(array $request,?callable $transport=null): array {return $transport===null?self::send($request):$transport($request);}
     /** Fixed destination, no redirects and certificate verification always enabled. */
     private static function send(array $request): array {
         if(!function_exists('curl_init'))throw new RuntimeException('Le transport d’e-mail est indisponible.');

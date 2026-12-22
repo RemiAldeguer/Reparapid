@@ -36,7 +36,7 @@ const googleReviewsUrl = 'https://www.google.com/maps/search/?api=1&query=Repara
 const googleDirectionsUrl = 'https://www.google.com/maps/dir/?api=1&destination=Reparapid%20Le%20Kremlin-Bicetre&destination_place_id=ChIJIxKphttx5kcRw7EU2fbERBg';
 const repairJourneySteps = [
   {number: '01', kind: 'request', title: 'Faites votre demande', text: 'Choisissez votre console, décrivez la panne, puis créez votre compte ou connectez-vous.', tags: []},
-  {number: '02', kind: 'shipping', title: 'Envoyez votre console', text: 'Imprimez et découpez la fiche. Gardez le talon, puis envoyez la console protégée avec la fiche atelier, à l’adresse confirmée.', tags: ['Talon chez vous', 'Fiche dans le colis']},
+  {number: '02', kind: 'shipping', title: 'Déposez ou envoyez votre console', text: 'Au magasin, donnez votre numéro de dossier : ni carton, ni frais d’envoi. Par colis, protégez la console et joignez la fiche à imprimer.', tags: ['Au magasin', 'Ou par colis']},
   {number: '03', kind: 'quote', title: 'Validez le devis', text: 'L’atelier examine votre console et détaille son devis dans votre dossier. Vous l’acceptez ou le refusez avant toute réparation.', tags: []},
   {number: '04', kind: 'workshop', title: 'Suivez la réparation', text: 'Suivez l’avancement avec Maxxi Games dans votre compte. Quand la console est prête, convenez de son retrait ou de son retour.', tags: []},
 ] as const;
@@ -60,7 +60,7 @@ function HomeRepairJourney({interactive = true}: {interactive?: boolean}) {
   return <section className="rp-how" id="rp-how" tabIndex={-1} aria-labelledby="rp-how-title">
     <div className="rp-shell rp-how-layout">
       <div className="rp-section-heading rp-how-intro">
-        <div><span className="rp-eyebrow">RÉPARATION À DISTANCE · PARTOUT EN FRANCE</span><h2 id="rp-how-title">Comment ça marche ?</h2></div>
+        <div><span className="rp-eyebrow">AU MAGASIN OU PAR COLIS · PARTOUT EN FRANCE</span><h2 id="rp-how-title">Comment ça marche ?</h2></div>
         <p>Quatre étapes, de votre demande en ligne au retour de votre console réparée.</p>
       </div>
       <HomeRepairVideo interactive={interactive}/>
@@ -212,7 +212,8 @@ export function PublicHome({interactive = true}: {interactive?: boolean} = {}) {
       <a className="rp-hero-postal rp-hero-prices" href="/grille-tarifaire/">
         <Icon name="euro" size={23}/><span>Prix des réparations PS5, PS4, Xbox et Switch&nbsp;: <strong>Voir les tarifs</strong></span><Icon name="right" size={17}/>
       </a>
-      <p>L’atelier Maxxi Games reçoit votre colis au Kremlin-Bicêtre. Suivez votre dossier en ligne.</p>
+      <p className="rp-hero-handoff"><strong>Déposez-la au magasin ou envoyez-la par colis.</strong></p>
+      <p>L’atelier Maxxi Games vous accueille au Kremlin-Bicêtre, tous les jours de 10 h à 20 h. Suivez votre dossier en ligne.</p>
       <div className="rp-hero-actions"><a className="rp-text-link" href="#rp-how" onClick={event => sectionLink(event, 'rp-how')}>Comment ça marche<Icon name="down" size={16}/></a><a className="rp-text-link rp-home-full-form" href="#/demande-reparation">Ouvrir le formulaire complet<Icon name="arrow" size={16}/></a></div>
     </div><HomeConsolePicker interactive={interactive}/><a className="rp-hero-photo-credit" href="https://www.gamepedia.fr/magasins-de-jeux-video/94043-le-kremlin-bicetre/cjhccaffbcfhddjhbij.htm" target="_blank" rel="noopener noreferrer">Photo de la devanture : Google User Content</a></section>
     <HomeRepairJourney interactive={interactive}/>

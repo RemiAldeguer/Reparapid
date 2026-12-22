@@ -86,6 +86,29 @@ final class Accounts {
         });
         $r=Response::json(200,$this->userView($result,$kind),$this->secure);$r->headers['Set-Cookie']=$this->cookie($kind,$result['value'],intdiv($this->sessionMs,1000));return $r;
     }
+    /** Validates the address and the limits; the account is only looked up after the response. */
+    public function forgotPassword(Request $req): string {
+        $req->assertOrigin($this->origin);$at=$this->now();
+        $this->throttle('client-reset-ip:'.Security::digest($req->ip),10,self::HOUR,$at);$this->throttle('client-reset-global',60,self::HOUR,$at);
+        $body=$this->json($req);Request::exact($body,['email'],'La demande');$address=Security::email($body['email']??null);if($address==='')throw new HttpError(400,'Adresse e-mail invalide.');
+        $this->throttle('client-reset-email:'.Security::digest($address),3,self::HOUR,$at);return $address;
+    }
+    public function resettableAccount(string $address): ?array {return $this->db->query("SELECT * FROM rp_client_accounts WHERE workshop_id='root' AND email=? AND enabled=1",[$address])->fetch()?:null;}
+    public function resetPassword(Request $req,#[\SensitiveParameter] string $secret): Response {
+        $req->assertOrigin($this->origin);$at=$this->now();$this->throttle('client-reset-confirm-ip:'.Security::digest($req->ip),20,self::HOUR,$at);
+        $body=$this->json($req);Request::exact($body,['token','password'],'La demande');$link=PasswordReset::read($body['token']??null,$at);
+        try{Security::checkPassword($body['password']??null,Security::CLIENT_PASSWORD_MIN);}catch(\InvalidArgumentException $e){throw new HttpError(400,$e->getMessage());}
+        $sql="SELECT * FROM rp_client_accounts WHERE workshop_id='root' AND client_id=?";
+        if($secret===''||!PasswordReset::matches($secret,$link,$this->db->query($sql,[$link['clientId']])->fetch()?:null))throw PasswordReset::invalid();
+        $encoded=$this->withHash(fn()=>Security::hashPassword($body['password'],Security::CLIENT_PASSWORD_MIN),$at);
+        $this->db->transaction(function()use($secret,$link,$sql,$encoded){
+            $this->lockWorkshop('root');$account=$this->db->query($sql.' FOR UPDATE',[$link['clientId']])->fetch()?:null;
+            if(!PasswordReset::matches($secret,$link,$account))throw PasswordReset::invalid();$changedAt=$this->now();
+            $this->db->query("UPDATE rp_client_accounts SET password_hash=?,updated_at=? WHERE workshop_id='root' AND client_id=?",[$encoded,$changedAt,$account['client_id']]);
+            $this->revokeClient('root',$account['client_id'],$changedAt);$this->db->clearLimit('root','client-email:'.Security::digest($account['email']));
+        });
+        return Response::json(200,['ok'=>true],$this->secure);
+    }
     public function session(Request $req,string $kind,bool $touch=true,bool $lock=false): array {
         $this->kind($kind);$req->assertOrigin($this->origin);if($lock&&!$this->db->pdo()->inTransaction())throw new \LogicException('La garde verrouillée exige une transaction.');
         $value=$req->cookie($this->cookieName($kind));if($value===null)throw new HttpError(401,$kind==='client'?'Connexion client requise.':'Connexion administrateur requise.');$hash=Security::digest($value);$at=$this->now();
@@ -180,7 +203,7 @@ final class Accounts {
         $req->assertOrigin($this->origin);Domain::id($clientId);$wid=$adminRow['workshop_id'];$current=$this->session($req,'admin',false);if($current['token_hash']!==$adminRow['token_hash']||$current['workshop_id']!==$wid)throw new HttpError(401,'La session a changé.');$store=$this->db->readWorkshop($wid);if(!$store||!Domain::find($store['clients']??[],$clientId))throw new HttpError(404,'Client introuvable.');
         if($req->method==='GET')return Response::json(200,['access'=>$this->accessView($this->db->query('SELECT * FROM rp_client_accounts WHERE workshop_id=? AND client_id=?',[$wid,$clientId])->fetch())],$this->secure);
         if(!in_array($req->method,['POST','DELETE'],true))throw new HttpError(405,'Méthode non autorisée.');$this->csrf($req,$current);$at=$this->now();$address=$encoded=null;
-        if($req->method==='POST'){$this->throttle('client-access:'.$this->actor($current),30,self::HOUR/4,$at,$wid);$body=$this->json($req);Request::exact($body,['email','password'],'L’accès client');$address=Security::email($body['email']??null);if(!$address)throw new HttpError(400,'Adresse e-mail invalide.');$admin=$this->db->query('SELECT email FROM rp_admin WHERE workshop_id=? AND id=1',[$wid])->fetch();if(($admin!==false&&$address===$admin['email'])||$this->staffEmailReserved($address,$wid))throw new HttpError(400,'L’adresse administrateur ne peut pas servir d’accès client.');try{Security::checkPassword($body['password']??null);}catch(\InvalidArgumentException $e){throw new HttpError(400,$e->getMessage());}$encoded=$this->withHash(fn()=>Security::hashPassword($body['password']),$at);}
+        if($req->method==='POST'){$this->throttle('client-access:'.$this->actor($current),30,self::HOUR/4,$at,$wid);$body=$this->json($req);Request::exact($body,['email','password'],'L’accès client');$address=Security::email($body['email']??null);if(!$address)throw new HttpError(400,'Adresse e-mail invalide.');$admin=$this->db->query('SELECT email FROM rp_admin WHERE workshop_id=? AND id=1',[$wid])->fetch();if(($admin!==false&&$address===$admin['email'])||$this->staffEmailReserved($address,$wid))throw new HttpError(400,'L’adresse administrateur ne peut pas servir d’accès client.');try{Security::checkPassword($body['password']??null,Security::CLIENT_PASSWORD_MIN);}catch(\InvalidArgumentException $e){throw new HttpError(400,$e->getMessage());}$encoded=$this->withHash(fn()=>Security::hashPassword($body['password'],Security::CLIENT_PASSWORD_MIN),$at);}
         $changedAt=$this->now();$result=$this->db->transaction(function()use($req,$adminRow,$clientId,$wid,$address,$encoded,$changedAt){
             $this->lockWorkshop($wid);$this->fresh($req,$adminRow,'admin');$store=$this->db->readWorkshop($wid);if(!$store||!Domain::find($store['clients']??[],$clientId))throw new HttpError(404,'Client introuvable.');
             if($req->method==='DELETE')$this->db->query('UPDATE rp_client_accounts SET enabled=0,updated_at=? WHERE workshop_id=? AND client_id=?',[$changedAt,$wid,$clientId]);

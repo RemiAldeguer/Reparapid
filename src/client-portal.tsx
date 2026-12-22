@@ -11,7 +11,8 @@ import {RepairProposalClient, ProposalOutcomeJourney, proposalClientStatus, prop
 import {downloadProposalReceipt, type ProposalReceiptKind} from './legal-receipts';
 import {RepairDeliveryClient} from './repair-delivery-client';
 import {DeviceHandoff} from './device-handoff';
-import {recalledShopProximity} from './shop-proximity';
+import {ClientPasswordReset} from './client-password-reset';
+import {recalledHandoff, recalledShopProximity} from './shop-proximity';
 import './repair-intake.css';
 import './client-portal.css';
 
@@ -62,6 +63,7 @@ function PortalRepairStage({repair}: {repair: PortalRepair}) {
   if(canArrangeRepairDelivery(repair))return <Badge tone={repair.delivery?.completedAt?'green':'amber'}>{repairDeliveryLabel(repair.delivery)}</Badge>;
   const proposalStatus = proposalClientStatus(repair.proposal, repair.stage);
   if (proposalStatus) return <Badge tone={proposalStatus.tone}>{proposalStatus.label}</Badge>;
+  if (repair.stage === 'attente-envoi') return <Badge tone={stageInfo(repair.stage).color}>Appareil attendu</Badge>;
   return repair.intakeSubmitted && repair.stage === 'terminee' ? <Badge tone="green">Prête à récupérer</Badge> : <StageBadge stage={repair.stage}/>;
 }
 function RepairJourney({repair}: {repair: PortalRepair}) {
@@ -82,7 +84,7 @@ function RepairJourney({repair}: {repair: PortalRepair}) {
   if (repair.proposal && (repair.proposal.decision === 'return' || repair.proposal.decision === 'buyback')) return <section className="portal-tracking-panel" aria-labelledby="portal-tracking-title">{heading}<ProposalOutcomeJourney proposal={repair.proposal}/></section>;
   if (repair.stage === 'irreparable' || repair.stage === 'abandonnee') return <section className="portal-tracking-panel" aria-labelledby="portal-tracking-title">{heading}<div className="portal-closed-journey"><Icon name="archive" size={19}/><span>Dossier clôturé · {stageInfo(repair.stage).short}</span></div></section>;
   const steps: {stage: Stage|'delivery'; label: string; text: string; icon: string}[] = [
-    ...(repair.intakeSubmitted || repair.stage === 'attente-envoi' ? [{stage: 'attente-envoi' as Stage, label: 'Préparer et envoyer', text: 'Votre fiche accompagne la console.', icon: 'package'}] : []),
+    ...(repair.intakeSubmitted || repair.stage === 'attente-envoi' ? [{stage: 'attente-envoi' as Stage, label: 'Déposer ou envoyer', text: 'Au magasin, ou par colis avec la fiche d’envoi.', icon: 'package'}] : []),
     {stage: 'reception', label: 'Réception à l’atelier', text: 'Le magasin confirme l’arrivée de la console.', icon: 'inbox'},
     {stage: 'diagnostic', label: repair.proposal?.decision === 'pending' ? 'Votre réponse' : 'Diagnostic', text: repair.proposal?.decision === 'pending' ? 'La proposition du magasin vous attend.' : repair.proposal?.decision === 'repair' ? 'Votre accord est enregistré.' : 'La panne et l’intervention sont précisées.', icon: 'stethoscope'},
     ...(repair.stage === 'attente-pieces' ? [{stage: 'attente-pieces' as Stage, label: 'Attente des pièces', text: 'Les pièces nécessaires sont attendues.', icon: 'package'}] : []),
@@ -143,7 +145,22 @@ function PortalCollection({data, selectedId, onSelect, tenant}: {data: PortalDat
 
 function ClientLogin({busy, error, message, onLogin}: {busy: boolean; error: string; message: string; onLogin: (event: React.FormEvent<HTMLFormElement>) => void}) {
   const tenant = !!new URLSearchParams(window.location.search).get('atelier');
-  return <StorefrontShell compact enableIntake={!tenant}><main className="rp-shell ri-login" id="rp-main" tabIndex={-1}><section className="ri-login-copy"><span className="rp-eyebrow">MON ESPACE CLIENT</span><h1>La suite de votre<br/>réparation est ici.</h1><p>Retrouvez vos dossiers, imprimez la fiche d’envoi et suivez l’avancement de vos consoles.</p>{!tenant && <a className="rp-text-link" href="#/demande-reparation">Une nouvelle panne ?<Icon name="arrow" size={17}/></a>}</section><section className="ri-form-card ri-login-card"><h2>Connectez-vous à votre compte.</h2><p className="ri-intro">Utilisez l’adresse e-mail et le mot de passe de votre compte client.</p>{message && <p className="ri-notice" role="status">{message}</p>}<form onSubmit={onLogin}><fieldset disabled={busy}><label className="ri-field"><span>Adresse e-mail</span><input type="email" name="email" autoComplete="username" maxLength={254} required autoFocus/></label><label className="ri-field"><span>Mot de passe</span><input type="password" name="password" autoComplete="current-password" maxLength={128} required/></label>{error && <p className="ri-error" role="alert">{error}</p>}<button className="rp-button rp-primary ri-login-submit" disabled={busy}>{busy ? 'Connexion…' : 'Ouvrir mon espace client'}<Icon name="arrow" size={18}/></button></fieldset></form><p className="ri-hint">Mot de passe oublié ? Contactez l’atelier pour rétablir votre accès.</p><div className="ri-login-links"><a className="rp-text-link" href="#/accueil"><Icon name="back" size={15}/>Accueil</a><a className="rp-text-link" href="#/connexion">Accès magasin<Icon name="arrow" size={15}/></a></div></section></main></StorefrontShell>;
+  const readReset = () => {
+    const query = new URLSearchParams(window.location.hash.split('?')[1]), token = query.get('reinitialiser') || '';
+    // The one-time token leaves the address bar as soon as it is read.
+    if (token) window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}#/espace-client`);
+    return tenant ? null : token ? {token} : query.get('motdepasse') === 'oublie' ? {token: ''} : null;
+  };
+  const [reset, setReset] = useState(readReset);
+  // The e-mail link may open in a tab that already shows this screen: no reload happens then.
+  useEffect(() => {
+    const opened = () => {const next = readReset(); if (next) setReset(next);};
+    window.addEventListener('hashchange', opened);
+    return () => window.removeEventListener('hashchange', opened);
+  }, []);
+  const [resetDone, setResetDone] = useState(false);
+  if (reset) return <ClientPasswordReset key={reset.token} token={reset.token} onDone={() => {setReset(null); setResetDone(true);}} onCancel={() => setReset(null)}/>;
+  return <StorefrontShell compact enableIntake={!tenant}><main className="rp-shell ri-login" id="rp-main" tabIndex={-1}><section className="ri-login-copy"><span className="rp-eyebrow">MON ESPACE CLIENT</span><h1>La suite de votre<br/>réparation est ici.</h1><p>Retrouvez vos dossiers, imprimez la fiche d’envoi et suivez l’avancement de vos consoles.</p>{!tenant && <a className="rp-text-link" href="#/demande-reparation">Une nouvelle panne ?<Icon name="arrow" size={17}/></a>}</section><section className="ri-form-card ri-login-card"><h2>Connectez-vous à votre compte.</h2><p className="ri-intro">Utilisez l’adresse e-mail et le mot de passe de votre compte client.</p>{resetDone ? <p className="ri-notice" role="status">Votre nouveau mot de passe est enregistré. Connectez-vous.</p> : message && <p className="ri-notice" role="status">{message}</p>}<form onSubmit={onLogin}><fieldset disabled={busy}><label className="ri-field"><span>Adresse e-mail</span><input type="email" name="email" autoComplete="username" maxLength={254} required autoFocus/></label><label className="ri-field"><span>Mot de passe</span><input type="password" name="password" autoComplete="current-password" maxLength={128} required/></label>{error && <p className="ri-error" role="alert">{error}</p>}<button className="rp-button rp-primary ri-login-submit" disabled={busy}>{busy ? 'Connexion…' : 'Ouvrir mon espace client'}<Icon name="arrow" size={18}/></button></fieldset></form>{tenant ? <p className="ri-hint">Mot de passe oublié ? Contactez l’atelier pour rétablir votre accès.</p> : <button className="rp-text-link ri-forgot" type="button" onClick={() => {setResetDone(false); setReset({token: ''});}}>Mot de passe oublié ?</button>}<div className="ri-login-links"><a className="rp-text-link" href="#/accueil"><Icon name="back" size={15}/>Accueil</a><a className="rp-text-link" href="#/connexion">Accès magasin<Icon name="arrow" size={15}/></a></div></section></main></StorefrontShell>;
 }
 
 export function ClientPortal() {
@@ -438,7 +455,7 @@ export function ClientPortal() {
     <main id="portal-content" tabIndex={-1} className="portal-content">
       <div className="portal-welcome"><div><span className="eyebrow">LE SUIVI DE VOS RÉPARATIONS</span><h1>Bonjour {data?.client.name || session.user.name}.</h1><p>Vos dossiers, les prochaines étapes et le suivi de vos consoles.</p></div><button className="btn primary" onClick={() => void refresh()} disabled={refreshing || !!partBusyKey || !!proposalBusyKey}><Icon name="restore" size={17}/>{refreshing ? 'Actualisation…' : 'Actualiser le suivi'}</button></div>
       {newlyCreated && <section className="portal-intake-success" role="status"><span><Icon name="check" size={25}/></span><div><strong>Votre demande {newlyCreated.code} est enregistrée.</strong><p>{newlyCreated.stage === 'attente-envoi' ? 'Il reste une étape : nous confier votre appareil, en boutique ou par colis. Les deux options sont juste en dessous.' : 'Retrouvez sa fiche et son avancement dans votre espace client.'}</p></div><button className="btn secondary" type="button" disabled={sheetBusy} onClick={() => void openSheet(newlyCreated.id)}><Icon name="print" size={16}/>Voir ma fiche d’envoi</button></section>}
-      {handoffRepair && <DeviceHandoff repairCode={handoffRepair.code} deviceLabel={handoffItem ? consoleName(handoffItem) : 'appareil'} onPrint={() => void openSheet(handoffRepair.id)} printBusy={sheetBusy} proximity={recalledShopProximity(handoffRepair.id)}/>}
+      {handoffRepair && <DeviceHandoff repairCode={handoffRepair.code} deviceLabel={handoffItem ? consoleName(handoffItem) : 'appareil'} onPrint={() => void openSheet(handoffRepair.id)} printBusy={sheetBusy} proximity={recalledShopProximity(handoffRepair.id)} chosen={recalledHandoff(handoffRepair.id)}/>}
       {sheetError && !sheet && <p className="auth-error portal-error" role="alert">{sheetError}</p>}
       {error && <p className="auth-error portal-error" role="alert">{error}</p>}
       <AvailabilityFeedback/>

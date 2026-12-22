@@ -38,15 +38,18 @@ final class Security {
         return $utf16Length <= 254 && preg_match('/\A[^\s@]+@[^\s@]+\.[^\s@]+\z/u', $result) === 1 ? $result : '';
     }
 
-    public static function checkPassword(#[\SensitiveParameter] mixed $value): void {
+    /** Client accounts; the shop's own accounts keep the default of 15. */
+    public const CLIENT_PASSWORD_MIN = 12;
+
+    public static function checkPassword(#[\SensitiveParameter] mixed $value, int $minimum = 15): void {
         $length = self::passwordLength($value);
-        if ($length < 15 || $length > 128) {
-            throw new InvalidArgumentException('Choisissez une phrase de passe de 15 à 128 caractères.');
+        if ($length < $minimum || $length > 128) {
+            throw new InvalidArgumentException($minimum === 15 ? 'Choisissez une phrase de passe de 15 à 128 caractères.' : 'Choisissez un mot de passe de ' . $minimum . ' à 128 caractères.');
         }
     }
 
-    public static function hashPassword(#[\SensitiveParameter] mixed $value): string {
-        self::checkPassword($value);
+    public static function hashPassword(#[\SensitiveParameter] mixed $value, int $minimum = 15): string {
+        self::checkPassword($value, $minimum);
         // Existing implementations pass this 32-byte ASCII string to scrypt.
         // Decoding it as 16 binary bytes would invalidate migrated passwords.
         $salt = bin2hex(random_bytes(16));

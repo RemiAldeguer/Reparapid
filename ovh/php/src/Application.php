@@ -2,7 +2,7 @@
 declare(strict_types=1);
 namespace Reparapid\Ovh;
 
-foreach(['Http','Security','Storage','Domain','Proposals','Deliveries','Intakes','Notifications','Accounts'] as $module)require_once __DIR__.'/'.$module.'.php';
+foreach(['Http','Security','PasswordReset','Storage','Domain','Proposals','Deliveries','Intakes','Notifications','Accounts'] as $module)require_once __DIR__.'/'.$module.'.php';
 
 /** Same HTTP contract as the Node/Worker hosts; no implicit install or public setup. */
 final class Application
@@ -11,6 +11,7 @@ final class Application
     private Accounts $accounts;
     private bool $secure;
     private array $pendingWorkshops=[];
+    private array $pendingResets=[];
     public function __construct(private readonly Database $db,private readonly array $config,?callable $clock=null,private readonly mixed $transport=null)
     {
         $origin=$config['origin']??'';$url=parse_url($origin);
@@ -74,10 +75,20 @@ final class Application
         if($count>0)$this->pendingWorkshops['root']=true;
         return $count;
     }
+    /** The account is looked up after the response, so its timing reveals nothing. */
+    private function sendPasswordResets():void
+    {
+        $addresses=$this->pendingResets;$this->pendingResets=[];
+        foreach($addresses as $address)try{
+            $account=$this->accounts->resettableAccount($address);
+            if($account!==null)PasswordReset::send(notificationConfiguration($this->config['notificationEnv']??[],null),$account,$this->now(),$this->transport);
+        }catch(\Throwable $error){error_log('Réparapid : lien de mot de passe non envoyé ('.get_class($error).').');}
+    }
     /** Called after the response, preferably after fastcgi_finish_request(). */
     public function flushNotifications(int $limit=5):array
     {
         $results=[];
+        $this->sendPasswordResets();
         try{$this->scheduleDeviceReminders();}catch(\Throwable $error){error_log('Réparapid : relances différées ('.get_class($error).').');}
         if($this->migrationReadOnly()){$this->pendingWorkshops=[];return $results;}
         foreach(array_keys($this->pendingWorkshops) as $wid){
@@ -149,6 +160,15 @@ final class Application
         if(isset($r->headers['x-workshop-id']))throw new HttpError(403,'Origine de la demande invalide.');
         if($r->path==='/api/public/repair-intake'&&$r->method==='GET'){$store=$this->store();return $this->response(['shop'=>Intakes::publicSettings($store),'repairPackages'=>Intakes::publicPackages($store)]);}
         if($r->path==='/api/public/repair-intake/register'&&$r->method==='POST')return $this->register($r);
+        if($r->path==='/api/public/repair-intake/forgot-password'&&$r->method==='POST'){
+            $address=$this->accounts->forgotPassword($r);
+            if(!(notificationConfiguration($this->config['notificationEnv']??[],null)['configured']??false))throw new HttpError(503,'L’envoi d’e-mails est indisponible. Contactez l’atelier pour rétablir votre accès.');
+            $this->pendingResets[]=$address;return $this->response(['accepted'=>true],202);
+        }
+        if($r->path==='/api/public/repair-intake/reset-password'&&$r->method==='POST'){
+            $configuration=notificationConfiguration($this->config['notificationEnv']??[],null);
+            return $this->accounts->resetPassword($r,($configuration['configured']??false)?$configuration['apiKey']:'');
+        }
         throw new HttpError(404,'Route introuvable.');
     }
     private function admin(Request $r,array $auth):Response
@@ -213,11 +233,13 @@ final class Application
         $this->throttle('repair-signup-global',30,3600000);
         $body=$this->body($r,48*1024);Request::exact($body,['customer','password','intake'],'L’inscription');
         $customer=Domain::record($body['customer']??null,['name','email','phone','address']);
-        $details=['name'=>Domain::text($customer['name']??null,200,true),'email'=>Security::email(Domain::text($customer['email']??null,254,true)),'phone'=>Domain::text($customer['phone']??null,80,true),'address'=>Domain::text($customer['address']??null,1000,true),'notes'=>''];
+        $details=['name'=>Domain::text($customer['name']??null,200,true),'email'=>Security::email(Domain::text($customer['email']??null,254,true)),'phone'=>Domain::text($customer['phone']??null,80,true),'address'=>Domain::text($customer['address']??null,1000),'notes'=>''];
         if($details['email']==='')throw new HttpError(400,'Adresse e-mail invalide.');
-        Security::checkPassword($body['password']??null);$input=Intakes::validateInput($body['intake']??null);
+        Security::checkPassword($body['password']??null,Security::CLIENT_PASSWORD_MIN);$input=Intakes::validateInput($body['intake']??null);
+        // A device dropped off at the shop needs no postal address.
+        if($details['address']===''&&($input['handoff']??null)!=='shop')throw new HttpError(400,'L’adresse invalide.');
         $this->throttle('repair-signup-email:'.Security::digest($details['email']),3,3600000);
-        $hash=$this->db->withHashLease('root',fn()=>Security::hashPassword($body['password']),$this->now());
+        $hash=$this->db->withHashLease('root',fn()=>Security::hashPassword($body['password'],Security::CLIENT_PASSWORD_MIN),$this->now());
         $value=Security::token();$csrf=Security::token();$expires=$this->now()+28800000;
         $result=$this->db->transaction(function()use($details,$input,$hash,$value,$csrf,$expires){
             $before=$this->lockedStore('root');

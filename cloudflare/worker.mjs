@@ -3,6 +3,7 @@ import { initWorkshop, limit, readWorkshop as readStoredWorkshop, saveWorkshop, 
 import { validateStore, normalizeRepairStages, emptyStore, repairTotalCost, markClientPartAvailable, createClient,
   publishRepairProposal, decideRepairProposal, declareRepairReturnTransfer, confirmRepairReturnPayment, dispatchRepairReturn, completeRepairBuyback, chooseRepairDelivery, completeRepairDelivery, validateRepairDeliveryInput, bankTransferInstructions } from '../src/domain.ts';
 import {validateIntakeInput, createPublicRepair, publicIntakeSettings, publicRepairPackages} from '../src/repair-intake-domain.ts';
+import {CLIENT_PASSWORD_MIN, forgotPasswordRequest, resetPasswordRequest, matchesResetToken, invalidResetLink, sendPasswordReset} from '../server/password-reset.mjs';
 import {REPAIR_INTAKE_BODY_LIMIT, RepairIntakeError, registrationIntakeRequest, intakeRequest, repairIntakeId, repairIntakeSheet, assertIntakeMetadataPreserved} from '../server/repair-intake.mjs';
 import { clientPortal, clientAccess, clientUser } from '../server/client-portal.mjs';
 import {ClientPartAvailabilityError, availablePartRequest, assertAvailablePart} from '../server/client-part-availability.mjs';
@@ -309,7 +310,7 @@ async function handle(request, env, headers, url, secure, configured, context) {
       await globalThrottle('repair-signup-global', 30, HOUR);
       const input = registrationIntakeRequest(await readJSON(request, REPAIR_INTAKE_BODY_LIMIT), {validateIntakeInput, email, checkPassword});
       await globalThrottle('repair-signup-email:' + await digest(input.customer.email), 3, HOUR);
-      const encoded = await withHash(() => hashPassword(input.password));
+      const encoded = await withHash(() => hashPassword(input.password, CLIENT_PASSWORD_MIN));
       const current = await readWorkshop(db), previousRevision = current.revision;
       const before = structuredClone(current);
       const reserved = await db.prepare('SELECT 1 FROM client_accounts WHERE email=? UNION ALL SELECT 1 FROM admin WHERE email=? UNION ALL SELECT 1 FROM saas_workshops WHERE email=? UNION ALL SELECT 1 FROM staff_admins WHERE email=? AND workshop_id=?')
@@ -331,6 +332,34 @@ async function handle(request, env, headers, url, secure, configured, context) {
       headers.set('Set-Cookie', clientCookie(value, Math.floor(SESSION_MS / 1000)));
       dispatchNotifications();
       return json(headers, 201, {session: clientUser({email: input.customer.email, client_id: client.id, csrf, expires_at: expires}, client.name), repairId: repair.id, repairCode: repair.code});
+    }
+    const resetIp = env.LOCAL_DEV !== 'true' && request.cf && typeof request.cf === 'object' ? request.headers.get('CF-Connecting-IP') || 'unknown' : 'unknown';
+    if (pathname === '/api/public/repair-intake/forgot-password' && request.method === 'POST') {
+      await globalThrottle('client-reset-ip:' + await digest(resetIp), 10, HOUR);
+      await globalThrottle('client-reset-global', 60, HOUR);
+      const address = forgotPasswordRequest(await readJSON(request, 4096), email);
+      await globalThrottle('client-reset-email:' + await digest(address), 3, HOUR);
+      if (!mailConfig.configured) throw new HttpError(503, 'L’envoi d’e-mails est indisponible. Contactez l’atelier pour rétablir votre accès.');
+      const task = (async () => {
+        const account = await db.prepare('SELECT * FROM client_accounts WHERE email=? AND enabled=1').bind(address).first();
+        if (account) await sendPasswordReset({config: mailConfig, account, now: Date.now()});
+      })().catch(error => console.error('Envoi du lien de mot de passe interrompu.', error.name));
+      if (context?.waitUntil) context.waitUntil(task);
+      return json(headers, 202, {accepted: true});
+    }
+    if (pathname === '/api/public/repair-intake/reset-password' && request.method === 'POST') {
+      await globalThrottle('client-reset-confirm-ip:' + await digest(resetIp), 20, HOUR);
+      const {parsed, password} = resetPasswordRequest(await readJSON(request, 4096), {checkPassword, now: Date.now()});
+      const account = await db.prepare('SELECT * FROM client_accounts WHERE client_id=?').bind(parsed.clientId).first();
+      if (!mailConfig.configured || !matchesResetToken(mailConfig.apiKey, parsed, account, equal)) throw invalidResetLink();
+      const encoded = await withHash(() => hashPassword(password, CLIENT_PASSWORD_MIN));
+      // The previous hash in the condition makes the link single-use under concurrency.
+      const saved = await db.prepare('UPDATE client_accounts SET password_hash=?,updated_at=? WHERE client_id=? AND enabled=1 AND email=? AND password_hash=?')
+        .bind(encoded, Date.now(), account.client_id, account.email, account.password_hash).run();
+      if (!saved.meta?.changes) throw invalidResetLink();
+      await db.batch([db.prepare('DELETE FROM client_sessions WHERE client_id=?').bind(account.client_id),
+        db.prepare('DELETE FROM limits WHERE key=?').bind('client-email:' + await digest(account.email))]);
+      return json(headers, 200, {ok: true});
     }
     throw new HttpError(404, 'Route introuvable.');
   }
@@ -668,8 +697,8 @@ async function handle(request, env, headers, url, secure, configured, context) {
       if(await platformDB.prepare('SELECT 1 FROM staff_admins WHERE email=? AND workshop_id=?').bind(address,workshopKey(workshopId)).first())throw new HttpError(400,'Adresse administrateur réservée.');
       const duplicate = await db.prepare('SELECT client_id FROM client_accounts WHERE email=? AND client_id!=?').bind(address, clientId).first();
       if (duplicate) throw new HttpError(409, 'Cette adresse possède déjà un accès client.');
-      try { checkPassword(body.password); } catch (error) { throw new HttpError(400, error.message); }
-      const encoded = await withHash(() => hashPassword(body.password)), at = Date.now();
+      try { checkPassword(body.password, CLIENT_PASSWORD_MIN); } catch (error) { throw new HttpError(400, error.message); }
+      const encoded = await withHash(() => hashPassword(body.password, CLIENT_PASSWORD_MIN)), at = Date.now();
       let results;
       try {
         results = await db.batch([

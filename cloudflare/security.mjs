@@ -36,17 +36,17 @@ export function email(value) {
   return result.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(result) ? result : '';
 }
 
-export function checkPassword(value) {
+export function checkPassword(value, minimum = 15) {
   const length = typeof value === 'string' ? [...value].length : 0;
-  if (length < 15 || length > 128) throw new Error('Choisissez une phrase de passe de 15 à 128 caractères.');
+  if (length < minimum || length > 128) throw new Error(minimum === 15 ? 'Choisissez une phrase de passe de 15 à 128 caractères.' : `Choisissez un mot de passe de ${minimum} à 128 caractères.`);
 }
 
 async function derive(value, salt) {
   return promisify(nodeCrypto.scrypt)(value, salt, 64, cost);
 }
 
-export async function hashPassword(value) {
-  checkPassword(value);
+export async function hashPassword(value, minimum = 15) {
+  checkPassword(value, minimum);
   const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
   return `${prefix}${salt}$${hex(await derive(value, salt))}`;
 }

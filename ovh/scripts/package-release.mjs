@@ -54,7 +54,7 @@ export async function packageRelease(buildDirectory,outputDirectory,{legacyMedia
   if(output===build||output.startsWith(build+path.sep))throw Error('La publication doit utiliser un nouveau dossier séparé du build.');
   const publicFiles=await verifyPublicAssets(build,{guides:true});
   const origin=originFromSitemap(await readFile(path.join(build,'sitemap.xml'),'utf8'));
-  for(const required of ['bootstrap.php','schema.sql','src/Application.php','src/Http.php','src/Security.php','src/Storage.php','src/Domain.php','src/Intakes.php','src/Proposals.php','src/Deliveries.php','src/Notifications.php','src/PublicAssets.php','public/index.php','public/.htaccess','public/.ovhconfig','bin/process-notifications.php','config.php.example'])await lstat(path.join(phpSource,required));
+  for(const required of ['bootstrap.php','schema.sql','src/Application.php','src/Http.php','src/Security.php','src/PasswordReset.php','src/Storage.php','src/Domain.php','src/Intakes.php','src/Proposals.php','src/Deliveries.php','src/Notifications.php','src/PublicAssets.php','public/index.php','public/.htaccess','public/.ovhconfig','bin/process-notifications.php','config.php.example'])await lstat(path.join(phpSource,required));
   const media=await verifiedLegacyMedia(legacyMediaManifest);
   try{await mkdir(output,{mode:0o700});}catch(error){if(error.code==='EEXIST')throw Error('Le dossier de publication existe déjà.');throw error;}
   await mkdir(path.join(output,'private'),{mode:0o700});await mkdir(path.join(output,'public'),{mode:0o755});await mkdir(path.join(output,'app'),{mode:0o750});

@@ -27,12 +27,14 @@ export function registrationIntakeRequest(body, {validateIntakeInput, email, che
   const customer = exactObject(body.customer, ['name', 'email', 'phone', 'address'], 'Les coordonnées');
   const address = email(text(customer.email, 'L’adresse e-mail', 254));
   if (!address) throw new RepairIntakeError(400, 'Adresse e-mail invalide.');
-  try {checkPassword(body.password);} catch (error) {throw new RepairIntakeError(400, error.message);}
+  try {checkPassword(body.password, 12);} catch (error) {throw new RepairIntakeError(400, error.message);}
   let intake;
   try {intake = validateIntakeInput(body.intake);} catch (error) {throw new RepairIntakeError(400, error.message);}
+  // A device dropped off at the shop needs no postal address.
+  const postal = intake.handoff === 'shop' && customer.address === '' ? '' : text(customer.address, 'L’adresse', 1000);
   return {
     customer: {name: text(customer.name, 'Le nom', 200), email: address,
-      phone: text(customer.phone, 'Le téléphone', 80), address: text(customer.address, 'L’adresse', 1000), notes: ''},
+      phone: text(customer.phone, 'Le téléphone', 80), address: postal, notes: ''},
     password: body.password, intake,
   };
 }

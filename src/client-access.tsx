@@ -61,7 +61,7 @@ function AccessForm({client, access, onClose, onSaved}: {client: Client; access:
       <div className="modal-body client-access-form">
         <p>{reset ? 'Enregistrez un nouveau mot de passe pour cet accès. Le précédent mot de passe et les sessions ouvertes seront invalidés.' : 'Le client pourra consulter uniquement ses consoles et le suivi de ses demandes de réparation.'}</p>
         <Field label="Adresse e-mail de connexion"><input value={email} onChange={event => setEmail(event.target.value)} type="email" autoComplete="off" maxLength={254} required autoFocus disabled={busy}/></Field>
-        <Field label="Mot de passe" hint="De 15 à 128 caractères. Vous pouvez utiliser une phrase ou générer un mot de passe."><input value={password} onChange={event => setPassword(event.target.value)} type={visible ? 'text' : 'password'} autoComplete="new-password" minLength={15} maxLength={128} required disabled={busy}/></Field>
+        <Field label="Mot de passe" hint="De 12 à 128 caractères. Vous pouvez utiliser une phrase ou générer un mot de passe."><input value={password} onChange={event => setPassword(event.target.value)} type={visible ? 'text' : 'password'} autoComplete="new-password" minLength={12} maxLength={128} required disabled={busy}/></Field>
         <div className="button-row"><button type="button" className="btn secondary small" onClick={() => {setPassword(generatePassword()); setVisible(true);}} disabled={busy}>Générer un mot de passe</button><button type="button" className="text-link" onClick={() => setVisible(value => !value)} disabled={busy}>{visible ? 'Masquer' : 'Afficher'}</button></div>
         {error && <p className="auth-error" role="alert">{error}</p>}
       </div>

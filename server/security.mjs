@@ -14,13 +14,14 @@ export function email(value) {
   const result = value.trim().toLowerCase();
   return result.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(result) ? result : '';
 }
-export function checkPassword(value) {
-  if (typeof value !== 'string' || [...value].length < 15 || [...value].length > 128) {
-    throw new Error('Choisissez une phrase de passe de 15 à 128 caractères.');
+/** Shop accounts keep 15 characters; client accounts pass their own minimum. */
+export function checkPassword(value, minimum = 15) {
+  if (typeof value !== 'string' || [...value].length < minimum || [...value].length > 128) {
+    throw new Error(minimum === 15 ? 'Choisissez une phrase de passe de 15 à 128 caractères.' : `Choisissez un mot de passe de ${minimum} à 128 caractères.`);
   }
 }
-export async function hashPassword(value) {
-  checkPassword(value);
+export async function hashPassword(value, minimum = 15) {
+  checkPassword(value, minimum);
   const salt = randomBytes(16).toString('hex');
   const derived = await scrypt(value, salt, 64, cost);
   return `scrypt$131072$8$1$${salt}$${derived.toString('hex')}`;
