@@ -365,7 +365,7 @@ export const LEGAL_DOCUMENTS = {
         id: 'credits-photos',
         title: '7. Crédits des photos de consoles',
         paragraphs: [
-          'Les photos de consoles du site viennent de Wikimedia Commons. Elles ont été détourées, recadrées et éclaircies pour RépaRapid, et la Switch Lite a été déclinée en plusieurs couleurs. La plupart sont dans le domaine public ou sous licence CC0 ; leurs auteurs sont Evan-Amos, Gunnar.offel (Dreamcast), Howardcorn33 (PlayStation 5) et LBDCOM12 (New 2DS XL).',
+          'Les photos de consoles du site viennent de Wikimedia Commons. Elles ont été détourées, recadrées et éclaircies pour RépaRapid, la Switch Lite a été déclinée en plusieurs couleurs, et les consoles de la famille DS ont été redressées de face, avec des écrans allumés et de nouvelles couleurs pour la DS Lite et la DSi. La plupart sont dans le domaine public ou sous licence CC0 ; leurs auteurs sont Evan-Amos, Gunnar.offel (Dreamcast), Howardcorn33 (PlayStation 5) et LBDCOM12 (New 2DS XL).',
           'Les photos suivantes sont utilisées sous licence Creative Commons. Les versions adaptées des photos CC BY-SA restent disponibles sous la même licence.',
         ],
         credits: consolePhotoCredits,
