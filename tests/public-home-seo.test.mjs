@@ -27,6 +27,8 @@ test('homepage HTML contains the real visible service and workshop without JavaS
   for (const text of ['Maxxi Games', 'Réparation de consoles', '30 bis, avenue de Fontainebleau', '94270', 'Le Kremlin-Bicêtre', '01 58 46 82 51', 'contact@reparapid.fr', 'Comment ça marche ?', 'Nos engagements.', '7 jours sur 7']) assert.ok(html.includes(text), text);
   for (const href of ['/guides/', '/consoles/', '/accueil/smartphones/', '/a-propos/']) assert.ok(html.includes(`href="${href}"`), href);
   assert.ok(!html.includes('rp-home-guide'), 'tutorials stay in the menu and footer, not in a homepage section');
+  assert.equal((html.match(/<img src="\/maxxi-video-[a-z0-9-]+\.jpg"/g) || []).length, 4, 'video covers are served from this site');
+  assert.doesNotMatch(html, /tiktokcdn|<iframe/);
   assert.ok(!html.includes('rp-bench'), 'no workshop photo mosaic');
   assert.ok(!html.includes('rp-shop-service'), 'the shop section keeps the photo and the presentation only');
   assert.match(html, /type="search"/);

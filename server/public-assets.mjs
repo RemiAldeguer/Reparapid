@@ -13,6 +13,11 @@ const fixedAssets = new Map([
   ['/maxxi-games-atelier.jpg', 'image/jpeg'],
   // Devanture agrandie pour le fond de l’accueil.
   ['/maxxi-games-devanture-large.jpg', 'image/jpeg'],
+  // Miniatures des vidéos TikTok du magasin, hébergées ici pour ne rien demander à TikTok avant un clic.
+  ['/maxxi-video-ps5-hdmi.jpg', 'image/jpeg'],
+  ['/maxxi-video-dualsense-hall.jpg', 'image/jpeg'],
+  ['/maxxi-video-switch-150.jpg', 'image/jpeg'],
+  ['/maxxi-video-ps5-nettoyage.jpg', 'image/jpeg'],
   ['/favicon-reparapid.png', 'image/png'],
   ['/favicon.png', 'image/png'],
   // Adresses classiques des icônes : même image PNG, déclarée avec son vrai type.

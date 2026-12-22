@@ -1,17 +1,16 @@
 import './maxxi-social.css';
-import {GuideDeviceArt} from './guide-device-art';
 
 const maxxiSocialAccounts = [
   {network: 'Instagram', handle: '@maxxigames_kremlinbicetre', url: 'https://www.instagram.com/maxxigames_kremlinbicetre/', kind: 'instagram', followers: 'Plus de 2 000 abonnés'},
   {network: 'TikTok', handle: '@maxxigameskremlinbicetre', url: 'https://www.tiktok.com/@maxxigameskremlinbicetre', kind: 'tiktok', followers: 'Plus de 5 000 abonnés'},
 ] as const;
 
-/* Plain links to the shop's own videos: no TikTok player, so no third-party request before a click. */
+/* Plain links to the shop's own videos, with their TikTok covers served from this site: no third-party request before a click. */
 const maxxiVideos = [
-  {id: '7715887931864517921', topic: 'Réparation', title: 'Le port HDMI d’une PS5, en tuto', device: {family: 'PlayStation', model: 'PlayStation 5'}},
-  {id: '7708020095309663521', topic: 'Manettes', title: 'DualSense qui dérive : les joysticks à effet Hall', device: {family: 'PlayStation', model: 'DualSense'}},
-  {id: '7519177354204253462', topic: 'Conseil', title: 'La Switch à 150 € : ça vaut le coup ?', device: {family: 'Nintendo', model: 'Nintendo Switch'}},
-  {id: '7708804041697971488', topic: 'Entretien', title: 'Nettoyer sa PS5 tous les 2 à 3 ans', device: {family: 'PlayStation', model: 'PlayStation 5'}},
+  {id: '7715887931864517921', topic: 'Réparation', title: 'Le port HDMI d’une PS5, en tuto', cover: '/maxxi-video-ps5-hdmi.jpg'},
+  {id: '7708020095309663521', topic: 'Manettes', title: 'DualSense qui dérive : les joysticks à effet Hall', cover: '/maxxi-video-dualsense-hall.jpg'},
+  {id: '7519177354204253462', topic: 'Conseil', title: 'La Switch à 150 € : ça vaut le coup ?', cover: '/maxxi-video-switch-150.jpg'},
+  {id: '7708804041697971488', topic: 'Entretien', title: 'Nettoyer sa PS5 tous les 2 à 3 ans', cover: '/maxxi-video-ps5-nettoyage.jpg'},
 ] as const;
 
 function SocialLogo({kind}: {kind: typeof maxxiSocialAccounts[number]['kind']}) {
@@ -29,7 +28,7 @@ export function MaxxiSocial() {
       <ul className="rp-social-videos">
         {maxxiVideos.map(video => <li key={video.id}>
           <a className="rp-social-video" href={`https://www.tiktok.com/@maxxigameskremlinbicetre/video/${video.id}`} target="_blank" rel="noopener noreferrer" aria-describedby="rp-social-note">
-            <span className="rp-social-video-art" aria-hidden="true"><GuideDeviceArt device={video.device}/><span className="rp-social-play"><svg viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.8l10-6.8c.6-.4.6-1.2 0-1.6l-10-6.8c-.7-.5-1.6 0-1.6.8Z"/></svg></span></span>
+            <span className="rp-social-video-art" aria-hidden="true"><img src={video.cover} width={640} height={852} alt="" loading="lazy" decoding="async"/><span className="rp-social-play"><svg viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.8l10-6.8c.6-.4.6-1.2 0-1.6l-10-6.8c-.7-.5-1.6 0-1.6.8Z"/></svg></span></span>
             <span className="rp-social-video-copy"><span className="rp-social-topic">{video.topic}</span><h3>{video.title}</h3><span className="rp-social-video-link">Voir sur TikTok</span></span>
           </a>
         </li>)}
