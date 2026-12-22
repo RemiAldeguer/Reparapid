@@ -1,40 +1,60 @@
-.reparapid-site .rv-home.rp-shell {
-  display: grid;
-  grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr);
-  margin-bottom: clamp(2.5rem, 5vw, 4.5rem);
-  padding: 0;
+/* Full-width poster: broken consoles stand grey, then get their colours back. */
+.reparapid-site .rv-home {
+  position: relative;
+  isolation: isolate;
   overflow: hidden;
-  border-radius: .8rem;
-  background: #211b18;
-  color: #fff9f0;
-  scroll-margin-top: 6rem;
+  margin: 0 0 clamp(2.5rem, 5vw, 4.5rem);
+  background: #b21414;
+  color: #fff;
+  scroll-margin-top: 5rem;
 }
 .rv-home:focus {outline: none}
-.rv-home-copy {align-self: center; padding: clamp(1.4rem, 4vw, 3.6rem)}
-.rv-home .rv-kicker {display: flex; align-items: center; gap: .6rem; margin: 0 0 .75rem; color: #f8c5b5; font: 680 .75rem/1.5 'Oxanium', Arial, sans-serif; letter-spacing: .13em}
-.rv-home h2 {margin: 0; font-size: clamp(1.75rem, 3.1vw, 2.9rem); font-weight: 720; line-height: 1.08; letter-spacing: -.035em}
-.rv-home-copy>p:not(.rv-kicker) {margin: .9rem 0 0; max-width: 54ch; color: #ead9cd; font-size: 1rem; line-height: 1.6}
-.rv-home-copy strong {color: #fff}
-.rv-home-outcomes {display: grid; gap: .6rem; margin: 1.1rem 0 0; padding: 0; list-style: none}
-.rv-home-outcomes li {display: flex; align-items: flex-start; gap: .7rem; color: #ead9cd; font-size: 1rem; line-height: 1.5}
-.rv-home-outcomes svg {flex: 0 0 auto; margin-top: .15rem; color: #ff7464}
-.rv-home-actions {display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.3rem}
-.rv-button {display: inline-flex; align-items: center; justify-content: center; gap: .7rem; min-height: 3rem; padding: .75rem 1.15rem; border: 1px solid transparent; border-radius: .45rem; font: 720 .95rem/1.4 'Oxanium', Arial, sans-serif; transition: background-color .18s ease, color .18s ease, border-color .18s ease}
-.rv-button svg {flex: 0 0 auto}
-.reparapid-site .rv-button-light {background: #f6f1e8; color: #1d1916}
-.reparapid-site .rv-button-light:hover {background: #fff; color: #ac2019}
-.reparapid-site .rv-button-ghost {border-color: #ffffff59; color: #fff9f0}
-.reparapid-site .rv-button-ghost:hover {border-color: #fff; background: #ffffff14}
+.rv-home::before {content: ''; position: absolute; z-index: -1; inset: 0 0 0 46%; background: #8e0d0d; clip-path: polygon(24% 0, 100% 0, 100% 100%, 0 100%)}
+.rv-home-top {display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); align-items: center; gap: clamp(1rem, 3vw, 3rem); padding-top: clamp(2.6rem, 5vw, 4.6rem)}
+.rv-home h2 {margin: 0; font-family: 'Oxanium', Arial, sans-serif; font-weight: 800; letter-spacing: -.045em}
+.rv-home h2 span {display: block}
+.rv-home-shout {font-size: clamp(3.5rem, 7.6vw, 7.2rem); line-height: .86}
+.rv-home-shout span {white-space: nowrap}
+.rv-home-promise {margin-top: 1.1rem; font-size: clamp(1.5rem, 2.5vw, 2.25rem); line-height: 1.1; letter-spacing: -.03em; text-wrap: balance}
+.rv-home-lead {max-width: 42ch; margin: 1.1rem 0 0; font-size: 1.0625rem; line-height: 1.6}
+.rv-home-actions {display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.5rem; margin-top: 1.6rem}
+.rv-button {display: inline-flex; align-items: center; justify-content: center; gap: .7rem; min-height: 3.35rem; padding: .85rem 1.5rem; border-radius: .45rem; font: 740 1.03rem/1.3 'Oxanium', Arial, sans-serif; transition: background-color .18s ease, transform .18s ease}
+.reparapid-site .rv-button {background: #fff; color: #8e0d0d}
+.reparapid-site .rv-button:hover {background: #1d1512; color: #fff; transform: translateY(-2px)}
+.reparapid-site .rv-home-write {color: #fff; font-weight: 650; font-size: 1rem; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3rem}
+.reparapid-site .rv-home-write:hover {text-decoration-thickness: 2px}
 .reparapid-site .rv-home a:focus-visible {outline-color: #fff}
-.rv-home-copy>p.rv-home-note:not(.rv-kicker) {margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid #ffffff24; font-size: .875rem}
-.reparapid-site .rv-home-note a {color: #fff; text-decoration: underline; text-underline-offset: .2rem; white-space: nowrap}
-.rv-home-image {position: relative; min-width: 0; margin: 0; overflow: hidden}
-.rv-home-image img {position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 40% 50%}
-.rv-home-image figcaption {position: absolute; right: .65rem; bottom: .65rem; padding: .18rem .55rem; border-radius: .25rem; background: #211b18ed; font-size: .75rem}
 
-@media (max-width: 760px) {
-  .reparapid-site .rv-home.rp-shell {grid-template-columns: minmax(0, 1fr)}
-  .rv-home-image {order: -1; aspect-ratio: 1.75}
+.rv-pile {position: relative; aspect-ratio: 1.16; min-width: 0}
+.rv-pile img {position: absolute; width: var(--w); height: auto; left: var(--x); top: var(--y); rotate: var(--r); transition: translate .35s cubic-bezier(.2, .8, .3, 1)}
+.rv-pile:hover img {translate: 0 var(--lift, -6px)}
+
+.rv-fates {display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: clamp(1.4rem, 3vw, 2.4rem) auto 0; padding: 0; border-top: 1px solid #ffffff59; list-style: none}
+.rv-fates li {padding: 1.35rem clamp(1rem, 2vw, 1.8rem) 1.5rem 0}
+.rv-fates li + li {padding-left: clamp(1rem, 2vw, 1.8rem); border-left: 1px solid #ffffff59}
+.rv-fates strong {display: block; font: 780 clamp(1.3rem, 2vw, 1.7rem)/1.15 'Oxanium', Arial, sans-serif; letter-spacing: -.03em}
+.rv-fates span {display: block; margin-top: .4rem; font-size: 1rem; line-height: 1.5}
+.rv-home-practical {background: #1d1512}
+.rv-home-practical > div {display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: .8rem clamp(1.5rem, 4vw, 4rem); padding-block: 1.3rem}
+.rv-home-practical p {margin: 0; color: #eadfd8; font-size: .9375rem; line-height: 1.6}
+.rv-home-practical strong {color: #fff}
+.reparapid-site .rv-home-practical a {color: #fff; text-decoration: underline; text-underline-offset: .2rem; white-space: nowrap}
+
+@media (max-width: 860px) {
+  .rv-home::before {inset: 34% 0 0; clip-path: polygon(0 16%, 100% 0, 100% 100%, 0 100%)}
+  .rv-home-top {grid-template-columns: minmax(0, 1fr); padding-top: 2.4rem}
+  .rv-home-shout {font-size: clamp(3.6rem, 19vw, 7rem)}
   .rv-home-actions .rv-button {flex: 1 1 100%}
+  .rv-pile {width: min(94%, 33rem); margin: 1rem auto 0}
+  .rv-fates {grid-template-columns: minmax(0, 1fr)}
+  .rv-fates li, .rv-fates li + li {padding: 1rem 0; border-left: 0}
+  .rv-fates li + li {border-top: 1px solid #ffffff59}
+  .rv-home-practical > div {grid-template-columns: minmax(0, 1fr)}
 }
-@media (prefers-reduced-motion: reduce) {.rv-button {transition: none}}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .rv-pile img {animation: rv-revive linear both; animation-timeline: view(); animation-range: entry 55% cover var(--end, 48%)}
+    @keyframes rv-revive {from {filter: grayscale(1) brightness(.72) contrast(.9)} 60% {filter: grayscale(1) brightness(.72) contrast(.9)} to {filter: none}}
+  }
+}
+@media (prefers-reduced-motion: reduce) {.rv-button, .rv-pile img {transition: none} .rv-pile:hover img {translate: none}}

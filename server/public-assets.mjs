@@ -13,7 +13,6 @@ const fixedAssets = new Map([
   ['/maxxi-games-logo-original.png', 'image/png'],
   ['/maxxi-games-devanture.jpg', 'image/jpeg'],
   ['/maxxi-games-atelier.jpg', 'image/jpeg'],
-  ['/seconde-vie-etabli.webp', 'image/webp'],
   // Devanture agrandie pour le fond de l’accueil.
   ['/maxxi-games-devanture-large.jpg', 'image/jpeg'],
   // Miniatures des vidéos TikTok du magasin, hébergées ici pour ne rien demander à TikTok avant un clic.
