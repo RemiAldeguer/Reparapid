@@ -1,22 +1,37 @@
-.rp-social{padding:68px 0;background:#181818;color:#fff;scroll-margin-top:24px}
+.rp-social{padding:76px 0;background:#181818;color:#fff;scroll-margin-top:24px}
 .rp-social .rp-eyebrow{color:#e4a7a2}
 .rp-social .rp-section-heading>p{color:#c5c5c5;max-width:430px}
-.rp-social-accounts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;list-style:none;margin:0;padding:0}
-.rp-social-accounts>li{min-width:0}
-.rp-social-account{height:100%;display:grid;grid-template-columns:56px minmax(0,1fr);gap:20px;padding:28px;border:1px solid #ffffff25;border-radius:10px;background:#ffffff04;transition:border-color .15s,background .15s}
-.rp-social-logo{display:grid;place-items:center;width:56px;height:56px;border-radius:10px;background:#b2141424;color:#f09389}
-.rp-social-logo>svg{display:block;width:32px;height:32px}
+.rp-social ul{list-style:none;margin:0;padding:0}
+.rp-social li{min-width:0}
+.rp-social-videos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.rp-social-video{height:100%;display:flex;flex-direction:column;border-radius:12px;overflow:hidden;background:#242424;transition:background .15s,transform .15s}
+.rp-social-video-art{position:relative;display:grid;place-items:center;height:230px;padding:24px 24px 44px;background:radial-gradient(circle at 50% 42%,#fff 0,#f3e9e7 62%,#e9d6d3 100%)}
+.rp-social-video-art>svg{width:100%;height:100%;max-width:190px}
+.rp-social-play{position:absolute;left:18px;bottom:-24px;display:grid;place-items:center;width:50px;height:50px;border-radius:50%;background:#b21414;color:#fff;box-shadow:0 0 0 5px #242424;transition:box-shadow .15s,transform .15s}
+.rp-social-play>svg{width:22px;height:22px;margin-left:2px}
+.rp-social-video-copy{flex:1;display:flex;flex-direction:column;padding:40px 20px 20px}
+.rp-social-topic{color:#f09389;font-size:13px;font-weight:650}
+.rp-social-video h3{margin:4px 0 16px;font-size:18px;line-height:1.35;font-weight:650;letter-spacing:-.2px;text-wrap:balance}
+.rp-social-video-link{margin-top:auto;color:#d0d0d0;font-size:14px;text-decoration:underline;text-decoration-color:#ffffff50;text-underline-offset:4px}
+.rp-social-video:hover{background:#2d2d2d;transform:translateY(-3px)}
+.rp-social-video:hover .rp-social-play{transform:scale(1.07);box-shadow:0 0 0 5px #2d2d2d}
+.rp-social-accounts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px!important}
+.rp-social-account{height:100%;display:grid;grid-template-columns:60px minmax(0,1fr) auto;align-items:center;gap:18px;padding:22px;border-radius:12px;background:#242424;transition:background .15s}
+.rp-social-logo{display:grid;place-items:center;width:60px;height:60px;border-radius:14px;color:#fff}
+.rp-social-instagram .rp-social-logo{background:linear-gradient(45deg,#f58529,#dd2a7b 50%,#8134af 78%,#515bd4)}
+.rp-social-tiktok .rp-social-logo{background:#000;box-shadow:inset 0 0 0 1px #ffffff30}
+.rp-social-tiktok .rp-social-logo>svg{filter:drop-shadow(-1.4px -1px 0 #25f4ee) drop-shadow(1.4px 1px 0 #fe2c55)}
+.rp-social-logo>svg{display:block;width:34px;height:34px}
 .rp-social-account-copy{min-width:0}
-.rp-social-account h3{font-size:25px;line-height:1.4;font-weight:650;letter-spacing:-.3px}
-.rp-social-store{display:block;color:#d0d0d0;font-size:11px;margin-top:6px}
-.rp-social-handle{display:block;color:#aaa;font-size:12px;overflow-wrap:anywhere;margin-top:3px}
-.rp-social-account-action{grid-column:2;display:flex;align-items:center;gap:10px;min-height:24px;color:#f09389;font-family:'Oxanium',Arial,sans-serif;font-size:12px;font-weight:650}
-.rp-social-account-action>svg{width:17px;height:17px;flex-shrink:0}
-.rp-social-account:hover{border-color:#e17f73;background:#ffffff09}
-.rp-social-account:hover .rp-social-account-action{text-decoration:underline;text-underline-offset:4px}
-.reparapid-site .rp-social-account:focus-visible{outline-color:#fff}
-.rp-social-note{margin-top:20px;font-size:10px;color:#aaa}
-@media(max-width:1000px){.rp-social-accounts{gap:20px}.rp-social-account{padding:24px;column-gap:16px}}
-@media(max-width:680px){.rp-social{padding:43px 0;scroll-margin-top:16px}.rp-social-accounts{grid-template-columns:minmax(0,1fr);gap:16px}.rp-social-account{padding:24px}.rp-social-account h3{font-size:23px}.rp-social .rp-section-heading>p{font-size:12px}.rp-social-store{font-size:11px}.rp-social-note{margin-top:16px}}
-@media(max-width:360px){.rp-social-account{padding:20px;grid-template-columns:44px minmax(0,1fr);column-gap:12px}.rp-social-logo{width:44px;height:44px;border-radius:8px}.rp-social-logo>svg{width:28px;height:28px}.rp-social-account-action{grid-column:1/-1}.rp-social-handle{font-size:11px}}
-@media(prefers-reduced-motion:reduce){.rp-social-account{transition:none}}
+.rp-social-account h3{font-size:21px;line-height:1.3;font-weight:650;letter-spacing:-.3px}
+.rp-social-count{display:block;color:#fff}
+.rp-social-handle{display:block;color:#b5b5b5;overflow-wrap:anywhere}
+.rp-social-account-action{display:flex;align-items:center;gap:9px;min-height:44px;padding:0 18px;border-radius:7px;background:#fff;color:#222;font-family:'Oxanium',Arial,sans-serif;font-weight:650}
+.rp-social-account-action>svg{width:16px;height:16px;flex-shrink:0}
+.rp-social-account:hover{background:#2d2d2d}
+.rp-social-account:hover .rp-social-account-action{background:#f3dcd9}
+.reparapid-site :is(.rp-social-account,.rp-social-video):focus-visible{outline-color:#fff}
+.rp-social-note{margin-top:20px;color:#aaa}
+@media(max-width:1000px){.rp-social-videos{grid-template-columns:repeat(2,minmax(0,1fr))}.rp-social-account{grid-template-columns:56px minmax(0,1fr)}.rp-social-logo{width:56px;height:56px}.rp-social-account-action{grid-column:1/-1;justify-content:center}}
+@media(max-width:680px){.rp-social{padding:48px 0;scroll-margin-top:16px}.rp-social-videos{gap:12px}.rp-social-video-art{height:138px;padding:14px 14px 30px}.rp-social-play{left:13px;bottom:-19px;width:40px;height:40px;box-shadow:0 0 0 4px #242424}.rp-social-play>svg{width:18px;height:18px}.rp-social-video-copy{padding:30px 13px 15px}.rp-social-video h3{font-size:15.5px;margin-bottom:12px}.rp-social-accounts{grid-template-columns:minmax(0,1fr);gap:12px;margin-top:12px!important}.rp-social-account{padding:18px;gap:14px}.rp-social-note{margin-top:16px}}
+@media(prefers-reduced-motion:reduce){.rp-social-account,.rp-social-video,.rp-social-play{transition:none}.rp-social-video:hover,.rp-social-video:hover .rp-social-play{transform:none}}

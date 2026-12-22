@@ -385,7 +385,7 @@
 .reparapid-site .rp-commitment-grid p{max-width:370px}
 .reparapid-site :is(.rp-commitment-kicker,.rp-home-guide-copy>span){font-size:12px;letter-spacing:.8px}
 .reparapid-site :is(.rp-commitment-footnote,.rp-social-note,.rp-contact-mail-note,.rp-contact-hours p){font-size:12.5px}
-.reparapid-site :is(.rp-reputation-selection,.rp-reputation-count,.rp-reputation-google,.rp-reputation-author>span:last-child>span,.rp-social-store,.rp-social-handle,.rp-reputation-shop-link>span>span){font-size:13px}
+.reparapid-site :is(.rp-reputation-selection,.rp-reputation-count,.rp-reputation-google,.rp-reputation-author>span:last-child>span,.rp-social-count,.rp-social-handle,.rp-reputation-shop-link>span>span){font-size:13px}
 .reparapid-site .rp-reputation-excerpt{font-size:12px}
 .reparapid-site .rp-reputation-scope p{font-size:15px}
 .reparapid-site .rp-reputation-scope p+p{font-size:13px}
