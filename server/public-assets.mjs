@@ -2,6 +2,7 @@ import {guideCatalog, guideManifest, guideCollections} from '../src/repair-guide
 import {repairServiceDocuments} from '../src/repair-services-manifest.mjs';
 import {priceGridScreens} from '../src/price-grid-manifest.mjs';
 import {legacyPages, legacyRedirects} from '../src/legacy-site-manifest.mjs';
+import {consolePhotoFiles} from '../src/console-photos.mjs';
 
 // Only the interface build is public. A file placed beside it must never become
 // downloadable merely because its extension happens to be browser-readable.
@@ -30,6 +31,8 @@ const fixedAssets = new Map([
   ['/reparapid-comment-ca-marche.vtt', 'text/vtt; charset=utf-8'],
   ['/fonts/oxanium.ttf', 'font/ttf'],
   ['/fonts/oxanium-OFL.txt', 'text/plain; charset=utf-8'],
+  // Vraies photos des consoles, en deux tailles ; auteurs et licences dans les mentions légales.
+  ...consolePhotoFiles.map(filename => [filename, 'image/webp']),
 ]);
 const bundledAsset = /^\/assets\/[A-Za-z0-9][A-Za-z0-9_-]*-[A-Za-z0-9_-]{8}\.(js|css)$/;
 const publicPages = [guideCatalog, ...guideCollections, ...guideManifest, ...legacyPages, ...repairServiceDocuments, ...priceGridScreens];

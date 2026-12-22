@@ -26,7 +26,7 @@
 .rp-guides .rp-guide-card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:23px}
 .rp-guides .rp-guide-card{display:flex;flex-direction:column;min-width:0;border:1px solid #e0e0e0;border-radius:10px;overflow:hidden;background:#fff}
 .rp-guides .rp-guide-card-art{display:flex;align-items:center;justify-content:center;min-width:0;background:#f2f2f2;padding:18px 28px;height:188px;overflow:hidden}
-.rp-guides .rp-guide-card-art svg{width:100%;max-width:270px;height:100%;max-height:100%;min-height:0;min-width:0;overflow:hidden}
+.rp-guides .rp-guide-card-art :is(svg,img){width:100%;max-width:270px;height:100%;max-height:100%;min-height:0;min-width:0;overflow:hidden}
 .rp-guides .rp-guide-card-copy{display:flex;flex-direction:column;flex:1;padding:22px;min-width:0}
 .rp-guides .rp-guide-tags{display:flex;flex-wrap:wrap;gap:6px;font-size:9px;line-height:1.7;color:#777}
 .rp-guides .rp-guide-tags span{padding:4px 7px;border:1px solid #e6e6e6;border-radius:4px;background:#fafafa;overflow-wrap:anywhere}
@@ -39,8 +39,8 @@
 .rp-guides .rp-guide-article-hero>.rp-shell{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:45px;align-items:center}
 .rp-guides .rp-guide-article-hero h1{font-size:clamp(32px,3.6vw,49px);line-height:1.23}
 .rp-guides .rp-guide-article-hero p{font-size:14px}
-.rp-guides .rp-guide-hero-art{border:1px solid #ffffff22;border-radius:10px;background:#781e1a;padding:12px;min-width:0}
-.rp-guides .rp-guide-hero-art svg{width:100%;height:auto;max-width:100%}
+.rp-guides .rp-guide-hero-art{border:1px solid #ffffff22;border-radius:10px;background:#f2f1ee;padding:12px;min-width:0}
+.rp-guides .rp-guide-hero-art :is(svg,img){width:100%;height:auto;max-width:100%}
 .rp-guides .rp-guide-article-meta{display:flex;flex-wrap:wrap;gap:7px 16px;margin-top:25px;color:#f1c4be;font-size:10px;line-height:1.8}
 .rp-guides .rp-guide-article-meta span:first-child{font-weight:600;color:#fff}
 .rp-guides .rp-guide-layout{display:grid;grid-template-columns:225px minmax(0,1fr);gap:65px;align-items:start;padding-top:49px;padding-bottom:40px}

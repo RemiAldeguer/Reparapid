@@ -58,7 +58,7 @@ function ServicePageBody({page}:{page:ServicePage}){
       <p className="rl-postal-summary">{repairByMailSummary}</p>
     </div>
     <div className="rl-hero-art">
-      <ShopConsoleArt item={{brand: page.brand, model: page.modelId === 'xbox-series' ? 'Xbox Series X' : page.model}}/>
+      <ShopConsoleArt item={{brand: page.brand, model: page.model}} eager/>
       <span className="rl-art-caption">Un diagnostic, un devis, votre décision.</span>
     </div>
   </section>

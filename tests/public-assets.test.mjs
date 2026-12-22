@@ -32,6 +32,14 @@ const publicFiles = [
   ['reparapid-comment-ca-marche.mp4', 'video/mp4'],
   ['reparapid-comment-ca-marche.webp', 'image/webp'],
   ['reparapid-comment-ca-marche.vtt', 'text/vtt; charset=utf-8'],
+  // Vraies photos des consoles, en deux tailles.
+  ...[
+    'ps5', 'ps5-digital', 'ps5-slim', 'ps5-pro', 'ps4', 'ps4-slim', 'ps4-pro', 'ps3', 'ps2', 'ps1', 'psp', 'vita', 'switch', 'switch-2', 'switch-oled',
+    'switch-lite', 'switch-lite-jaune', 'switch-lite-corail', 'switch-lite-bleu', 'xbox-series', 'xbox-series-x', 'xbox-series-s', 'xbox-one',
+    'xbox-one-s', 'xbox-one-x', 'xbox-360', 'xbox-360-s', 'wii-u', 'wii', 'gamecube', 'n64', 'snes', 'nes', '2ds', '2ds-xl', '3ds', '3ds-xl', 'ds',
+    'ds-original', 'dsi', 'gameboy', 'gameboy-pocket', 'gameboy-color', 'advance', 'advance-sp', 'megadrive', 'dreamcast', 'gamegear', 'saturn',
+    'steam-deck', 'other',
+  ].flatMap(name => [[`console-${name}.webp`, 'image/webp'], [`console-${name}-320.webp`, 'image/webp']]),
   ['fonts/oxanium.ttf', 'font/ttf'],
   ['fonts/oxanium-OFL.txt', 'text/plain; charset=utf-8'],
   ['assets/index-Abcd1234.js', 'text/javascript; charset=utf-8'],

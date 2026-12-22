@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {consoleAppearance, workshopConsoleArtItem} from '../src/console-appearance.ts';
-import {shopConsoleKind} from '../src/shop-console-kind.ts';
+import {readFile} from 'node:fs/promises';
+import {shopConsoleKind, shopConsolePhoto} from '../src/shop-console-kind.ts';
+import {consolePhotoNames, consolePhotoFiles} from '../src/console-photos.mjs';
 import {INTAKE_MODELS} from '../src/repair-intake-domain.ts';
 
 test('Nintendo handheld revisions resolve to their own silhouette', () => {
@@ -144,10 +146,10 @@ test('Workshop model aliases resolve to storefront art without losing brand or v
   for (const [model, expected] of [
     ['PS 5 Digital Edition', 'ps5-digital'], ['PS5 Slim', 'ps5-slim'], ['PlayStation 5 Pro', 'ps5-pro'],
     ['PS4 Pro', 'ps4-pro'], ['PS2', 'ps2'], ['PS Vita', 'vita'], ['Sony PlayStation Portable', 'psp'],
-    ['Microsoft Xbox Series', 'xbox-series-x'], ['Microsoft Xbox Series X', 'xbox-series-x'], ['Xbox Series S', 'xbox-series-s'], ['Xbox One S', 'xbox-one-s'],
+    ['Microsoft Xbox Series', 'xbox-series'], ['Microsoft Xbox Series X', 'xbox-series-x'], ['Xbox Series S', 'xbox-series-s'], ['Xbox One S', 'xbox-one-s'],
     ['Nintendo Switch OLED', 'switch-oled'], ['Switch 2', 'switch-2'], ['GameBoy Color', 'gameboy-color'],
     ['GBA SP', 'advance-sp'], ['New Nintendo 2DS XL', '2ds-xl'], ['New 3DS LL', '3ds-xl'],
-    ['DS Lite', 'ds'], ['DSi XL', 'ds'], ['Super NES', 'snes'], ['Mega Drive II', 'megadrive'],
+    ['DS Lite', 'ds'], ['DSi', 'dsi'], ['DSi XL', 'dsi'], ['Game Boy Pocket', 'gameboy-pocket'], ['Sega Saturn', 'saturn'], ['Super NES', 'snes'], ['Mega Drive II', 'megadrive'],
   ]) {
     const item = {model, brand: 'Marque saisie', variant: 'Édition saisie'};
     const mapped = workshopConsoleArtItem(item);
@@ -161,8 +163,40 @@ test('Workshop model aliases resolve to storefront art without losing brand or v
 test('Accessories outside the intake catalogue, unsupported revisions and unknown models retain their existing workshop drawings', () => {
   for (const model of [
     'Manette Pro Wii U', 'Switch Pro', 'Joy-Con Switch gauche', 'Wii U GamePad', 'Télécommande Wii',
-    'Manette Xbox 360', 'Manette GameCube', 'Game Boy Pocket', 'Game Boy Light', 'Game Boy Micro',
+    'Manette Xbox 360', 'Manette GameCube', 'Manette Saturn', 'Game Boy Light', 'Game Boy Micro',
     'Atari 2600', 'Prototype', 'Xbox originale',
   ]) assert.equal(workshopConsoleArtItem({model, illustration: 'switch'}), null, model);
   assert.equal(consoleAppearance({model: 'Atari 2600', illustration: 'megadrive'}).kind, 'megadrive');
+});
+
+test('A tutorial or catalogue name shows the console it names first', () => {
+  for (const [model, expected] of [
+    ['PS5, PS5 Slim et PS5 Pro', 'ps5'], ['PS5, PS5 Digital et variantes', 'ps5'], ['PS5 · modèle CFI à identifier avant ouverture du panneau', 'ps5'],
+    ['PS4, PS4 Slim et PS4 Pro · procédure CUH correspondante', 'ps4'], ['PS4 Slim · CUH-2015, autres CUH : consulter leur procédure', 'ps4-slim'],
+    ['Nintendo Switch, Switch Lite et Switch OLED · hors Switch 2', 'switch'], ['Nintendo Switch OLED et Switch avec station', 'switch-oled'],
+    ['Nintendo Switch 2 · échange avec Switch 2 ou Switch compatible', 'switch-2'], ['Steam Deck LCD et OLED sous SteamOS · jeux Steam', 'steam-deck'],
+    ['Xbox Series X et Xbox Series S · stockage USB externe', 'xbox-series'], ['Xbox Series X et S', 'xbox-series'], ['Xbox Series', 'xbox-series'],
+    ['Xbox Series X équipée d’un lecteur de disques', 'xbox-series-x'], ['Xbox Series S · montage original illustré par iFixit', 'xbox-series-s'],
+    ['Xbox One S équipée d’un lecteur · hors All Digital Edition', 'xbox-one-s'], ['Xbox One originale avec bloc d’alimentation externe', 'xbox-one'],
+    ['Xbox 360 S · disque dans son boîtier amovible compatible', 'xbox-360-s'], ['Xbox 360 Fat avec anneau lumineux', 'xbox-360'],
+    ['Nintendo DS / DS Lite / DSi', 'ds'], ['Nintendo DS originale · NTR-001', 'ds-original'], ['Nintendo DSi · TWL-001', 'dsi'],
+    ['Nintendo 2DS / New 2DS XL', '2ds'], ['Nintendo 3DS XL / New 3DS XL', '3ds-xl'], ['Nintendo 3DS / New 3DS', '3ds'],
+    ['Game Boy / Game Boy Color', 'gameboy'], ['Game Boy Pocket · MGB-001', 'gameboy-pocket'], ['Game Boy Advance / Advance SP', 'advance'],
+    ['Game Boy Advance SP · AGS-001 et AGS-101', 'advance-sp'], ['Sega Saturn · trappe arrière de pile accessible', 'saturn'], ['Autre console', 'other'],
+  ]) assert.equal(shopConsoleKind({brand: '', model}), expected, model);
+});
+
+test('Every offered console has its own declared photo, delivered in both sizes', async () => {
+  for (const item of INTAKE_MODELS.filter(item => !item.deviceType || item.deviceType === 'console')) assert.ok(consolePhotoNames.includes(shopConsolePhoto(item)), item.id);
+  assert.equal(shopConsolePhoto({brand: 'Sony', model: 'PlayStation 5 Slim'}), 'ps5-slim');
+  assert.equal(shopConsolePhoto({brand: 'Nintendo', model: 'Switch Lite', variant: 'Corail'}), 'switch-lite-corail');
+  assert.equal(shopConsolePhoto({brand: 'Nintendo', model: 'Switch Lite', variant: 'Turquoise'}), 'switch-lite');
+  assert.equal(consolePhotoFiles.length, 2 * new Set(consolePhotoNames).size);
+  for (const filename of consolePhotoFiles) {
+    const body = await readFile(new URL('../public' + filename, import.meta.url));
+    assert.equal(body.toString('latin1', 0, 4) + body.toString('latin1', 8, 16), 'RIFFWEBPVP8X', filename);
+    const size = [body.readUIntLE(24, 3) + 1, body.readUIntLE(27, 3) + 1];
+    assert.deepEqual(size, filename.endsWith('-320.webp') ? [320, 220] : [800, 550], filename);
+    assert.ok(body.length < 60_000, `${filename} : ${body.length} octets`);
+  }
 });

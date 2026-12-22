@@ -135,11 +135,11 @@ export function workshopConsoleArtItem(item: ConsoleVisualItem): ShopConsoleItem
   const device = INTAKE_MODELS.find(candidate => candidate.deviceType && normalized(candidate.model) === model);
   if (device) return {brand: item.brand || device.brand, model: item.model, variant: item.variant};
   if (/(^|[^a-z0-9])(?:manette|controller|controleur|dualsense|dual[ -]*shock|joy[ -]*con|game[ -]*pad|wiimote|wii[ -]*remote|telecommande|nunchu[ck]k?)(?=$|[^a-z0-9])/.test(model)) return null;
-  if (kind?.startsWith('controller-') || ['wii-remote', 'nunchuk', 'wii-u-gamepad', 'joy-con-left', 'joy-con-right', 'joy-con-pair', 'gameboy-pocket', 'gameboy-light', 'micro'].includes(kind ?? '')) return null;
+  if (kind?.startsWith('controller-') || ['wii-remote', 'nunchuk', 'wii-u-gamepad', 'joy-con-left', 'joy-con-right', 'joy-con-pair', 'gameboy-light', 'micro'].includes(kind ?? '')) return null;
   // The catalogue groups some revisions with a slash: retain exactly its chosen silhouette.
   const aliases: Partial<Record<ConsoleKind, string>> = {
-    gameboy: 'Game Boy', 'gameboy-color': 'Game Boy Color', advance: 'Game Boy Advance', 'advance-sp': 'Game Boy Advance SP',
-    ds: 'Nintendo DS', 'ds-lite': 'Nintendo DS', dsi: 'Nintendo DS', 'dsi-xl': 'Nintendo DS',
+    gameboy: 'Game Boy', 'gameboy-pocket': 'Game Boy Pocket', 'gameboy-color': 'Game Boy Color', advance: 'Game Boy Advance', 'advance-sp': 'Game Boy Advance SP',
+    ds: 'Nintendo DS', 'ds-lite': 'Nintendo DS', dsi: 'Nintendo DSi', 'dsi-xl': 'Nintendo DSi',
     '3ds': 'Nintendo 3DS', 'new-3ds': 'Nintendo 3DS', '3ds-xl': 'Nintendo 3DS XL', 'new-3ds-xl': 'Nintendo 3DS XL',
     '2ds': 'Nintendo 2DS', 'new-2ds-xl': 'New 2DS XL', 'switch-lite': 'Switch Lite', psp: 'PSP',
     nes: 'NES', snes: 'Super Nintendo', n64: 'Nintendo 64', gamecube: 'GameCube', 'wii-u': 'Wii U', wii: 'Wii',
@@ -147,7 +147,8 @@ export function workshopConsoleArtItem(item: ConsoleVisualItem): ShopConsoleItem
   };
   const modernSony = /(^|[^a-z0-9])(?:playstation[ -]*[1-5]|ps[ -]*[1-5]|(?:ps[ -]*)?vita)(?=$|[^a-z0-9])/.test(model);
   const xbox = /(^|[^a-z0-9])xbox[ -]*(?:360|one|series(?:[ -]*[sx])?)(?=$|[^a-z0-9])/.test(model);
-  if (!kind && !modernSony && !xbox && model !== 'autre console') return null;
+  const saturn = /(^|[^a-z0-9])saturn(?=$|[^a-z0-9])/.test(model);
+  if (!kind && !modernSony && !xbox && !saturn && model !== 'autre console') return null;
   // The storefront's generic Xbox fallback is an Xbox One, never the original Xbox.
   if (/xbox/.test(model) && !xbox) return null;
   const mapped: ShopConsoleItem = {brand: item.brand ?? '', model: !model.includes('/') && kind && aliases[kind] ? aliases[kind]! : item.model, variant: item.variant};

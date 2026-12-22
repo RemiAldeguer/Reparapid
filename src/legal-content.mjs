@@ -1,3 +1,5 @@
+import {consolePhotoCredits} from './console-photos.mjs';
+
 /**
  * Public legal content shared by the storefront and contract snapshots.
  * Keep previous accepted snapshots in their records when updating this version.
@@ -359,6 +361,15 @@ export const LEGAL_DOCUMENTS = {
           'Une erreur peut être signalée au contact de l’exploitant. Les informations contractuelles propres à une prestation sont celles remises au client et convenues avec lui ; une modification de cette page ne modifie pas rétroactivement le contrat accepté.',
         ],
       },
+      {
+        id: 'credits-photos',
+        title: '7. Crédits des photos de consoles',
+        paragraphs: [
+          'Les photos de consoles du site viennent de Wikimedia Commons. Elles ont été détourées, recadrées et éclaircies pour RépaRapid, et la Switch Lite a été déclinée en plusieurs couleurs. La plupart sont dans le domaine public ou sous licence CC0 ; leurs auteurs sont Evan-Amos, Gunnar.offel (Dreamcast), Howardcorn33 (PlayStation 5) et LBDCOM12 (New 2DS XL).',
+          'Les photos suivantes sont utilisées sous licence Creative Commons. Les versions adaptées des photos CC BY-SA restent disponibles sous la même licence.',
+        ],
+        credits: consolePhotoCredits,
+      },
     ],
   },
 };
@@ -385,7 +396,7 @@ export const LEGAL_SOURCES = Object.freeze([
 /** Updating a notice does not change the version of accepted contract terms. */
 export function legalDocumentVersion(kind) {
   if (!Object.hasOwn(LEGAL_DOCUMENTS, kind)) throw new RangeError('Document juridique inconnu.');
-  return kind === 'mentions' ? '2026-12-14' : LEGAL_VERSION;
+  return kind === 'mentions' ? '2026-12-22' : LEGAL_VERSION;
 }
 
 /** A deterministic, self-contained text copy for downloads and accepted snapshots. */
@@ -397,6 +408,7 @@ export function legalDocumentText(kind) {
     section.title,
     ...section.paragraphs,
     ...(section.bullets ?? []).map((item) => `• ${item}`),
+    ...(section.credits ?? []).map((credit) => `• ${credit.subject} : photo par ${credit.author}, licence ${credit.licence} (${credit.licenceUrl}). Source : ${credit.source}`),
   ].join('\n\n'));
   return [document.title, `Version du ${legalDocumentVersion(kind)}`, operator, document.intro, ...sections].join('\n\n');
 }

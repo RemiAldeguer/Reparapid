@@ -1,3 +1,5 @@
+import type {PhotoCredit} from './console-photos.mjs';
+
 export type LegalDocumentKind = 'cgu' | 'cgv' | 'mentions';
 
 export interface LegalSection {
@@ -5,6 +7,7 @@ export interface LegalSection {
   readonly title: string;
   readonly paragraphs: readonly string[];
   readonly bullets?: readonly string[];
+  readonly credits?: readonly PhotoCredit[];
 }
 
 export interface LegalDocument {

@@ -325,6 +325,7 @@ test('guide renderer emits complete indexable articles, honest metadata, visible
     assert.ok(html.includes('name="description"'));
     assert.ok(html.includes('name="robots" content="index,follow"'));
     assert.ok(html.includes('data-console-kind=') || html.includes('data-guide-device='));
+    for (const [, photo] of html.matchAll(/(?:src="|srcSet="|, )(\/console-[^" ]+\.webp)/gi)) assert.ok(publicSourceAsset(photo), photo);
     assert.ok(html.includes(`dateTime="${page.publishedAt}"`) || html.includes(`datetime="${page.publishedAt}"`));
     assert.ok(html.includes(({'2026-10-13':'13 octobre 2026','2026-10-14':'14 octobre 2026','2026-12-05':'5 décembre 2026'})[page.publishedAt]));
     if (guide.deviceType === 'smartphone') assert.ok(html.includes('href="/#/accueil?section=rp-contact"'));
