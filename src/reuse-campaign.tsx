@@ -45,8 +45,8 @@ export function ReuseInvitation({directionsUrl}: {directionsUrl: string}) {
   return <section className="rv-home" id="rp-don" tabIndex={-1} aria-labelledby="rv-home-title">
     <div className="rp-shell rv-home-top">
       <div>
-        <h2 id="rv-home-title"><span className="rv-home-shout">Console <span>HS ?</span></span> <span className="rv-home-promise">Donnez-la, nous lui offrons une seconde vie.</span></h2>
-        <p className="rv-home-lead">Elle ne s’allume plus et dort dans un placard ? Déposez-la au magasin, l’atelier Maxxi Games s’en occupe.</p>
+        <h2 id="rv-home-title"><span className="rv-home-shout">Console <span>HS ?</span></span> <span className="rv-home-promise">Donnez-la, nous lui offrons une <em>seconde vie.</em></span></h2>
+        <p className="rv-home-lead">Une console en panne n’a rien à faire à la poubelle. Déposez-la au magasin : chaque console réparée, c’est un déchet électronique en moins.</p>
         <div className="rv-home-actions">
           <a className="rv-button" href={directionsUrl} target="_blank" rel="noopener noreferrer">Venir au magasin<Icon name="arrow" size={18}/></a>
           <a className="rv-home-write" href={donationMail}>Écrire à l’atelier</a>
@@ -54,14 +54,17 @@ export function ReuseInvitation({directionsUrl}: {directionsUrl: string}) {
       </div>
       <RevivalFilm/>
     </div>
-    <ul className="rp-shell rv-fates">
-      <li><strong>Elle revit</strong><span>Si elle est réparable, on la remet en état.</span></li>
-      <li><strong>Elle en dépanne d’autres</strong><span>Sinon, ses pièces servent à réparer d’autres consoles.</span></li>
-      <li><strong>Elle est recyclée</strong><span>Ce qui ne peut plus servir part au recyclage.</span></li>
-    </ul>
-    <div className="rv-home-practical"><div className="rp-shell">
-      <p><strong>Où la déposer</strong><br/>{contact.address}, {contact.city}, tous les jours de 10 h à 20 h. Vous habitez loin ? Écrivez-nous avant tout envoi.</p>
-      <p><strong>Avant de venir</strong><br/>Le don est gratuit et définitif. Retirez vos jeux et cartes mémoire et, si la console démarre, effacez vos données. Batterie gonflée ou qui fuit : appelez-nous d’abord au <a href={contact.phoneUrl}>{contact.phone}</a>.</p>
+    <div className="rv-after"><div className="rp-shell">
+      <h3>Réparer d’abord. Recycler en dernier.</h3>
+      <ul className="rv-fates">
+        <li><strong><em>D’abord,</em> on la répare</strong><span>Si c’est possible, elle est remise en état et rejoue.</span></li>
+        <li><strong><em>Sinon,</em> on sauve ses pièces</strong><span>Elles servent à réparer d’autres consoles.</span></li>
+        <li><strong><em>En dernier,</em> on recycle</strong><span>Seulement ce qui ne peut plus servir.</span></li>
+      </ul>
+      <div className="rv-practical">
+        <p><strong>Où la déposer</strong><br/>{contact.address}, {contact.city}, tous les jours de 10 h à 20 h. Vous habitez loin ? Écrivez-nous avant tout envoi.</p>
+        <p><strong>Avant de venir</strong><br/>Le don est gratuit et définitif. Retirez vos jeux et cartes mémoire et, si la console démarre, effacez vos données. Batterie gonflée ou qui fuit : appelez-nous d’abord au <a href={contact.phoneUrl}>{contact.phone}</a>.</p>
+      </div>
     </div></div>
   </section>;
 }
