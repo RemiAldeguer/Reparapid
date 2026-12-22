@@ -1,4 +1,4 @@
-import type {CSSProperties} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {Icon} from './ui';
 import {publishedWorkshopContact as contact} from './site-identity.mjs';
 import './reuse-campaign.css';
@@ -7,17 +7,39 @@ import './reuse-campaign.css';
 // first: no prepaid label is offered on the site.
 const donationMail = `mailto:${contact.email}?subject=${encodeURIComponent('Don d’une console hors service')}`;
 
-/** The heap of consoles, from back to front. Each one gets its colours back at its own point of the scroll. */
-const pile = [
-  {photo: 'xbox-360', width: 58, left: 52, top: -7, turn: 5, revived: '42%'},
-  {photo: 'ps2', width: 66, left: -6, top: 0, turn: -5, revived: '38%'},
-  {photo: 'n64', width: 62, left: 20, top: 14, turn: 3, revived: '41%'},
-  {photo: 'megadrive', width: 70, left: 40, top: 29, turn: -4, revived: '47%'},
-  {photo: 'gamecube', width: 64, left: -10, top: 33, turn: 3, revived: '44%'},
-  {photo: 'psp', width: 56, left: 50, top: 57, turn: -8, revived: '52%'},
-  {photo: 'gameboy-color', width: 56, left: 22, top: 43, turn: 9, revived: '50%'},
-  {photo: 'ds', width: 46, left: -2, top: 61, turn: -7, revived: '48%'},
-];
+/**
+ * A broken console opens, gets repaired and lights up again, once, when the visitor reaches it.
+ * The repaired console stays as a still picture without scripts, with reduced motion or
+ * data saving on, and wherever the browser refuses to play the film.
+ */
+function RevivalFilm() {
+  const film = useRef<HTMLVideoElement>(null), frame = useRef<HTMLElement>(null);
+  const [mode, setMode] = useState<'still' | 'film'>('still');
+  useEffect(() => {
+    const saving = (navigator as Navigator & {connection?: {saveData?: boolean}}).connection?.saveData;
+    if (!frame.current || !('IntersectionObserver' in window) || saving || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const near = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { near.disconnect(); setMode('film'); }
+    }, {rootMargin: '900px 0px'});
+    near.observe(frame.current);
+    return () => near.disconnect();
+  }, []);
+  useEffect(() => {
+    const video = film.current;
+    if (mode !== 'film' || !video) return;
+    // React leaves the attribute out, and phones only autoplay a muted film.
+    video.muted = true;
+    const seen = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { seen.disconnect(); video.play().catch(() => setMode('still')); }
+    }, {threshold: .5});
+    seen.observe(video);
+    return () => seen.disconnect();
+  }, [mode]);
+  return <figure className="rv-film" ref={frame}>
+    <img src="/console-seconde-vie.webp" width={1000} height={1000} alt="Console portable remise en état, un cœur allumé à l’écran." loading="lazy" decoding="async" hidden={mode === 'film'}/>
+    {mode === 'film' && <video ref={film} src="/console-seconde-vie.mp4" poster="/console-hs.webp" width={800} height={800} muted playsInline preload="auto" disablePictureInPicture tabIndex={-1} aria-hidden="true" onError={() => setMode('still')}/>}
+  </figure>;
+}
 
 export function ReuseInvitation({directionsUrl}: {directionsUrl: string}) {
   return <section className="rv-home" id="rp-don" tabIndex={-1} aria-labelledby="rv-home-title">
@@ -30,8 +52,7 @@ export function ReuseInvitation({directionsUrl}: {directionsUrl: string}) {
           <a className="rv-home-write" href={donationMail}>Écrire à l’atelier</a>
         </div>
       </div>
-      <div className="rv-pile" aria-hidden="true">{pile.map(({photo, width, left, top, turn, revived}) => <img key={photo} src={`/console-${photo}.webp`} width={800} height={550} alt="" loading="lazy" decoding="async"
-        style={{'--w': `${width}%`, '--x': `${left}%`, '--y': `${top}%`, '--r': `${turn}deg`, '--end': revived} as CSSProperties}/>)}</div>
+      <RevivalFilm/>
     </div>
     <ul className="rp-shell rv-fates">
       <li><strong>Elle revit</strong><span>Si elle est réparable, on la remet en état.</span></li>

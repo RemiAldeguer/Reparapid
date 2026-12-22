@@ -1,4 +1,4 @@
-/* Full-width poster: broken consoles stand grey, then get their colours back. */
+/* Full-width poster: a broken console opens, gets repaired and lights up again. */
 .reparapid-site .rv-home {
   position: relative;
   isolation: isolate;
@@ -9,7 +9,6 @@
   scroll-margin-top: 5rem;
 }
 .rv-home:focus {outline: none}
-.rv-home::before {content: ''; position: absolute; z-index: -1; inset: 0 0 0 46%; background: #8e0d0d; clip-path: polygon(24% 0, 100% 0, 100% 100%, 0 100%)}
 .rv-home-top {display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); align-items: center; gap: clamp(1rem, 3vw, 3rem); padding-top: clamp(2.6rem, 5vw, 4.6rem)}
 .rv-home h2 {margin: 0; font-family: 'Oxanium', Arial, sans-serif; font-weight: 800; letter-spacing: -.045em}
 .rv-home h2 span {display: block}
@@ -25,9 +24,15 @@
 .reparapid-site .rv-home-write:hover {text-decoration-thickness: 2px}
 .reparapid-site .rv-home a:focus-visible {outline-color: #fff}
 
-.rv-pile {position: relative; aspect-ratio: 1.16; min-width: 0}
-.rv-pile img {position: absolute; width: var(--w); height: auto; left: var(--x); top: var(--y); rotate: var(--r); transition: translate .35s cubic-bezier(.2, .8, .3, 1)}
-.rv-pile:hover img {translate: 0 var(--lift, -6px)}
+/* The film carries the poster's own red: its edges fade out so that no frame shows. */
+.rv-film {position: relative; aspect-ratio: 1; min-width: 0; margin: clamp(-3.4rem, -3vw, -1rem) 0 .6rem}
+.rv-film img, .rv-film video {
+  position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none;
+  -webkit-mask: linear-gradient(90deg, #0000, #000 5% 95%, #0000), linear-gradient(#0000, #000 2% 98%, #0000);
+  -webkit-mask-composite: source-in;
+  mask: linear-gradient(90deg, #0000, #000 5% 95%, #0000) intersect, linear-gradient(#0000, #000 2% 98%, #0000);
+}
+.rv-film [hidden] {display: none}
 
 .rv-fates {display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: clamp(1.4rem, 3vw, 2.4rem) auto 0; padding: 0; border-top: 1px solid #ffffff59; list-style: none}
 .rv-fates li {padding: 1.35rem clamp(1rem, 2vw, 1.8rem) 1.5rem 0}
@@ -41,20 +46,13 @@
 .reparapid-site .rv-home-practical a {color: #fff; text-decoration: underline; text-underline-offset: .2rem; white-space: nowrap}
 
 @media (max-width: 860px) {
-  .rv-home::before {inset: 34% 0 0; clip-path: polygon(0 16%, 100% 0, 100% 100%, 0 100%)}
   .rv-home-top {grid-template-columns: minmax(0, 1fr); padding-top: 2.4rem}
   .rv-home-shout {font-size: clamp(3.6rem, 19vw, 7rem)}
   .rv-home-actions .rv-button {flex: 1 1 100%}
-  .rv-pile {width: min(94%, 33rem); margin: 1rem auto 0}
+  .rv-film {width: min(100%, 30rem); margin: 0 auto .6rem}
   .rv-fates {grid-template-columns: minmax(0, 1fr)}
   .rv-fates li, .rv-fates li + li {padding: 1rem 0; border-left: 0}
   .rv-fates li + li {border-top: 1px solid #ffffff59}
   .rv-home-practical > div {grid-template-columns: minmax(0, 1fr)}
 }
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .rv-pile img {animation: rv-revive linear both; animation-timeline: view(); animation-range: entry 55% cover var(--end, 48%)}
-    @keyframes rv-revive {from {filter: grayscale(1) brightness(.72) contrast(.9)} 60% {filter: grayscale(1) brightness(.72) contrast(.9)} to {filter: none}}
-  }
-}
-@media (prefers-reduced-motion: reduce) {.rv-button, .rv-pile img {transition: none} .rv-pile:hover img {translate: none}}
+@media (prefers-reduced-motion: reduce) {.rv-button {transition: none}}

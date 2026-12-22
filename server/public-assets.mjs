@@ -28,6 +28,9 @@ const fixedAssets = new Map([
   ['/logo-clinique-retro.svg', 'image/svg+xml'],
   // Vidéo « comment ça marche » de l’accueil, son affiche et ses sous-titres.
   ['/reparapid-comment-ca-marche.mp4', 'video/mp4'],
+  ['/console-hs.webp', 'image/webp'],
+  ['/console-seconde-vie.webp', 'image/webp'],
+  ['/console-seconde-vie.mp4', 'video/mp4'],
   ['/reparapid-comment-ca-marche.webp', 'image/webp'],
   ['/reparapid-comment-ca-marche.vtt', 'text/vtt; charset=utf-8'],
   ['/fonts/oxanium.ttf', 'font/ttf'],
