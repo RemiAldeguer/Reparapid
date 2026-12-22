@@ -5,6 +5,7 @@ import {build} from 'esbuild';
 import {createElement} from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {INTAKE_MODELS} from '../src/repair-intake-catalog.ts';
+import {phonePictureNames} from '../src/device-pictures.mjs';
 import {PHONE_FAMILIES, phoneFamilyModels, resolveIntakeSelection} from '../src/intake-phone-families.ts';
 
 const resolve = query => resolveIntakeSelection(new URLSearchParams(query));
@@ -39,13 +40,10 @@ test('Family tiles and exact models render distinct phone artwork through the sh
   const {ShopConsoleArt} = imported.exports;
 
   function drawing(item) {
-    const svg = renderToStaticMarkup(createElement(ShopConsoleArt, {item, small: true}));
-    assert.match(svg, /^<svg[^>]+data-guide-device="smartphone"/, item.model);
-    // Compare the drawing itself. Ignore words, accessibility metadata and generated paint IDs.
-    const paintIds = new Map([...svg.matchAll(/\sid="([^"]+)"/g)].map((match, index) => [match[1], index]));
-    return svg.replace(/<(text|title|desc|metadata)\b[^>]*>[\s\S]*?<\/\1>/g, '')
-      .replace(/\s(?:id|data-[\w-]+|aria-[\w-]+|class)="[^"]*"/g, '')
-      .replace(/url\(#([^)]+)\)/g, (_, id) => `url(#paint-${paintIds.get(id)})`);
+    const html = renderToStaticMarkup(createElement(ShopConsoleArt, {item, small: true}));
+    const name = /^<img[^>]+src="\/device-([a-z0-9-]+)-320\.webp"[^>]+data-device-picture="\1"/.exec(html)?.[1];
+    assert.ok(phonePictureNames.includes(name), `${item.model}: ${html}`);
+    return name;
   }
   function distinct(items) {
     const seen = new Map();
