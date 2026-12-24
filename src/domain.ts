@@ -2,10 +2,10 @@
 import {INTAKE_MODELS, faultSuggestions} from './repair-intake-catalog.ts';
 import {validateBankTransferSettings,bankTransferInstructions,createTransferReference,type BankTransferSettings} from './bank-transfer-domain.ts';
 export {validateBankTransferSettings,bankTransferInstructions,type BankTransferSettings} from './bank-transfer-domain.ts';
-import {validateRepairDeliveryInput,validateRepairDelivery,type RepairDelivery,type RepairDeliveryInput} from './repair-delivery-domain.ts';
+import {deliveredAtCounter,validateRepairDeliveryInput,validateRepairDelivery,type RepairDelivery,type RepairDeliveryInput} from './repair-delivery-domain.ts';
 export type {RepairDelivery,RepairDeliveryInput} from './repair-delivery-domain.ts';
 export {validateRepairDeliveryInput} from './repair-delivery-domain.ts';
-export {repairDeliveryLabel} from './repair-delivery-domain.ts';
+export {deliveredAtCounter,repairDeliveryLabel} from './repair-delivery-domain.ts';
 
 export const SCHEMA = 1;
 export const STORAGE_KEY = 'la-clinique-retro:v1';
@@ -358,6 +358,11 @@ export function moveRepair(s: Store,id: string,stage: Stage) {
     if(c.archived) throw Error('Restaurez d’abord cette console dans l’inventaire.');
     if(s.repairs.some(x=>x.id!==id&&x.consoleId===c.id&&active(x))) throw Error('Cette console possède déjà une réparation ouverte.');
   }
+  applyStage(s,r,stage);
+}
+/** Record a stage already checked by the caller, with its tests, timer, console state and journal. */
+function applyStage(s: Store,r: Repair,stage: Stage) {
+  const c=s.consoles.find(x=>x.id===r.consoleId)!;
   const previous=stageInfo(r.stage).label;
   if(r.stage==='attente-envoi'&&stage==='reception'&&c.location==='En attente d’envoi')c.location='À l’atelier';
   const targetOpen=!['terminee','irreparable','abandonnee'].includes(stage);
@@ -420,6 +425,24 @@ export function completeRepairDelivery(s:Store,id:string,deliveryId:string,track
     const completed=validateRepairDelivery({...r.delivery,completedAt:now(),tracking});
     r.delivery=completed;
     proposalEvent(draft,r,completed.method==='pickup'?'Le magasin confirme la remise de la console au client.':'Le magasin confirme l’expédition incluse de la console réparée.');
+    return true;
+  });
+}
+/** A site request whose customer had the console repaired at the counter, with nothing left for them to answer online. */
+export function canCloseRepairInShop(r:Pick<Repair,'stage'|'proposal'|'delivery'|'publicRequestId'>):boolean {
+  return Boolean(r.publicRequestId)&&!r.delivery&&!['irreparable','abandonnee'].includes(r.stage)
+    &&!r.proposal?.withdrawal&&(!r.proposal||r.proposal.decision==='repair');
+}
+/** Close such a request in one step: repair finished, console handed back. Never records a payment. */
+export function closeRepairInShop(s:Store,id:string):boolean {
+  return proposalMutation(s,id,(draft,r)=>{
+    if(deliveredAtCounter(r.delivery))return false;
+    if(!canCloseRepairInShop(r))throw Error('Ce dossier ne peut pas être clôturé en boutique : une réponse, un retour ou une récupération est déjà en cours.');
+    if(active(r))applyStage(draft,r,'terminee');
+    const c=draft.consoles.find(item=>item.id===r.consoleId)!,at=now();
+    if(c.location==='En attente d’envoi')c.location='Remise au client';
+    r.delivery={id:uid(),method:'pickup',recipient:'',address:'',phone:'',requestedAt:at,completedAt:at,tracking:''};
+    proposalEvent(draft,r,'Client venu en boutique : réparation faite et console remise, dossier clôturé par le magasin.');
     return true;
   });
 }

@@ -132,7 +132,10 @@ function repairEvents(previous, repair) {
   if (proposal && !sameProposal) events.push('proposal-published');
   const decided = sameProposal && oldProposal.decision === 'pending' && proposal.decision !== 'pending';
   if (decided) events.push('proposal-decided');
-  if(!previous.delivery&&repair.delivery)events.push('delivery-chosen');
+  // Closed at the counter: one message about the handover, nothing about a choice left to make.
+  const closedInShop = !previous.delivery && !!repair.delivery?.completedAt;
+  if (closedInShop) events.push('delivery-completed');
+  else if(!previous.delivery&&repair.delivery)events.push('delivery-chosen');
   if(previous.delivery?.id===repair.delivery?.id&&repair.delivery?.completedAt&&!previous.delivery?.completedAt)events.push('delivery-completed');
   if (sameProposal && !oldProposal.withdrawal && proposal.withdrawal) events.push('withdrawal-requested');
   if (sameProposal) for (const [field, event] of [
@@ -140,7 +143,7 @@ function repairEvents(previous, repair) {
     ['returnedAt', 'return-dispatched'], ['buybackCompletedAt', 'buyback-completed'],
   ]) if (!oldProposal[field] && proposal[field]) events.push(event);
   const canonical = stage => stage === 'a-commander' ? 'attente-pieces' : stage;
-  if (canonical(previous.stage) !== canonical(repair.stage) && !decided) events.push(canonical(repair.stage));
+  if (canonical(previous.stage) !== canonical(repair.stage) && !decided && !closedInShop) events.push(canonical(repair.stage));
   return events;
 }
 

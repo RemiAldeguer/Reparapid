@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
+import {adminDeliveryRequest,applyAdminDelivery} from '../server/repair-deliveries.mjs';
+import {repairNotifications} from '../server/repair-notifications.mjs';
 const require=createRequire(import.meta.url),d=require('./.compiled/domain.cjs');
 const shipping={method:'shipping',recipient:'Camille Exemple',address:'Adresse de recette fictive\n94270 Ville exemple',phone:''};
 const pickup={method:'pickup',recipient:'',address:'',phone:''};
@@ -49,4 +51,38 @@ test('Backups reject inconsistent handover records without removing valid histor
   for(const change of [x=>x.method='unknown',x=>x.id='',x=>x.address='',x=>x.requestedAt='today',x=>x.completedAt='2000-01-01T00:00:00.000Z',x=>x.tracking='Sans expédition',x=>x.extra='forged']){
     const data=structuredClone(f.s);change(data.repairs[0].delivery);assert.throws(()=>d.validateStore(data));
   }
+});
+
+function siteRequest(stage='attente-envoi'){
+  const f=fixture();f.r.publicRequestId=d.uid();f.r.stage=stage;f.r.completedAt='';f.r.tests=[];f.s.consoles[0].state=stage==='attente-envoi'?'en-panne':'en-reparation';f.s.consoles[0].location='En attente d’envoi';
+  d.validateStore(f.s);return f;
+}
+test('A site request repaired at the counter closes in one step, without inventing a payment',()=>{
+  for(const stage of ['attente-envoi','reception','diagnostic','reparation','tests']){
+    const f=siteRequest(stage);assert.equal(d.canCloseRepairInShop(f.r),true,stage);assert.equal(d.closeRepairInShop(f.s,f.r.id),true);
+    assert.equal(f.r.stage,'terminee');assert.ok(f.r.completedAt);assert.equal(f.r.payment,null);assert.equal(f.r.proposal,undefined);
+    assert.equal(f.r.delivery.method,'pickup');assert.equal(d.deliveredAtCounter(f.r.delivery),true);
+    assert.equal(f.s.consoles[0].state,'fonctionnelle');assert.equal(f.s.consoles[0].location,'Remise au client');
+    assert.match(f.s.events[0].text,/venu en boutique/);d.validateStore(f.s);
+    const before=JSON.stringify(f.s);assert.equal(d.closeRepairInShop(f.s,f.r.id),false,'a retry changes nothing');assert.equal(JSON.stringify(f.s),before);
+    unchanged(f,()=>d.moveRepair(f.s,f.r.id,'diagnostic'));
+  }
+});
+test('Closing at the counter never overrides an answer, a return, a chosen delivery or a workshop file',()=>{
+  const own=fixture();unchanged(own,()=>d.closeRepairInShop(own.s,own.r.id));
+  const pending=siteRequest('diagnostic');d.publishRepairProposal(pending.s,pending.r.id,{kind:'repair',description:'Intervention fictive',repairAmount:50,buybackAmount:null,returnFee:0,bankInstructions:'Consignes fictives'});
+  const proposal=pending.r.proposal;assert.equal(d.canCloseRepairInShop(pending.r),false);unchanged(pending,()=>d.closeRepairInShop(pending.s,pending.r.id));
+  assert.equal(d.canCloseRepairInShop({...pending.r,proposal:{...proposal,decision:'repair'}}),true);
+  for(const decision of ['return','buyback'])assert.equal(d.canCloseRepairInShop({...pending.r,proposal:{...proposal,decision}}),false);
+  for(const stage of ['irreparable','abandonnee'])assert.equal(d.canCloseRepairInShop({...pending.r,proposal:undefined,stage}),false);
+  const ready=fixture();ready.r.publicRequestId=d.uid();assert.equal(d.canCloseRepairInShop(ready.r),true,'finished, nothing chosen online yet');
+  const chosen=fixture();chosen.r.publicRequestId=d.uid();d.chooseRepairDelivery(chosen.s,chosen.client.id,chosen.r.id,shipping);
+  unchanged(chosen,()=>d.closeRepairInShop(chosen.s,chosen.r.id));
+});
+test('The counter request is strict and sends one handover message, not a choice to make online',()=>{
+  assert.deepEqual(adminDeliveryRequest({revision:3,action:'close-in-shop'}),{revision:3,action:'close-in-shop'});
+  for(const body of [{action:'close-in-shop'},{revision:-1,action:'close-in-shop'},{revision:3,action:'close-in-shop',cost:5},{revision:3,action:'other'}])assert.throws(()=>adminDeliveryRequest(body));
+  const f=siteRequest(),before=structuredClone(f.s);assert.equal(applyAdminDelivery(f.s,f.r.id,{revision:0,action:'close-in-shop'},d),true);f.s.revision=before.revision+1;
+  const rows=repairNotifications(before,f.s,{origin:'https://atelier.example.invalid'}).map(row=>JSON.parse(row.payload)).filter(item=>item.audience==='client');
+  assert.deepEqual(rows.map(item=>[item.eventType,item.deliveryMethod]),[['delivery-completed','pickup']]);
 });

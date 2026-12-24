@@ -41,6 +41,7 @@ function domainScenario(object $in): array {
    'delivery'=>Deliveries::applyClient($s,$cid,$rid,$action->input),
    'part-available'=>Domain::markClientPartAvailable($s,$action->foreign??false?'foreign-client':$cid,$rid,$action->partId),
    'complete-delivery'=>Deliveries::applyAdmin($s,$rid,['deliveryId'=>$s['repairs'][$ri]['delivery']['id']??'missing','tracking'=>$action->tracking??'']),
+   'close-in-shop'=>Deliveries::applyAdmin($s,$rid,['revision'=>0,'action'=>'close-in-shop']),
    default=>throw new RuntimeException('Unknown scenario operation')
   };
   Domain::validateStore($s);$results[]=['ok'=>true,'changed'=>is_bool($value)?$value:json_encode($s)!==$before];

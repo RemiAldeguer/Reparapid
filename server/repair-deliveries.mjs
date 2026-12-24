@@ -3,6 +3,10 @@ export function clientDeliveryRequest(body,validate){
   try{return validate(body);}catch(error){throw new RepairProposalError(400,error.message);}
 }
 export function adminDeliveryRequest(body){
+  if(body&&typeof body==='object'&&!Array.isArray(body)&&body.action==='close-in-shop'){
+    if(Object.keys(body).some(key=>!['revision','action'].includes(key))||!Number.isSafeInteger(body.revision)||body.revision<0||body.revision>=1e9)throw new RepairProposalError(400,'Clôture en boutique invalide.');
+    return {revision:body.revision,action:'close-in-shop'};
+  }
   if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).some(key=>!['revision','action','deliveryId','tracking'].includes(key))
     ||body.action!=='complete'||!Number.isSafeInteger(body.revision)||body.revision<0||body.revision>=1e9
     ||typeof body.deliveryId!=='string'||!/^[A-Za-z0-9_-]{1,120}$/.test(body.deliveryId)
@@ -15,7 +19,7 @@ export function applyClientDelivery(store,clientId,repairId,input,actions){
 }
 export function applyAdminDelivery(store,repairId,input,actions){
   if(!store.repairs.some(repair=>repair.id===repairId))throw new RepairProposalError(404,'Dossier introuvable.');
-  try{return actions.completeRepairDelivery(store,repairId,input.deliveryId,input.tracking);}catch(error){throw new RepairProposalError(409,error.message);}
+  try{return input.action==='close-in-shop'?actions.closeRepairInShop(store,repairId):actions.completeRepairDelivery(store,repairId,input.deliveryId,input.tracking);}catch(error){throw new RepairProposalError(409,error.message);}
 }
 export function publicRepairDelivery(delivery){
   if(!delivery)return undefined;

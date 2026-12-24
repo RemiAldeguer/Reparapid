@@ -588,3 +588,22 @@ for (const platform of ['node', 'worker']) {
     });
   }
 }
+
+for (const platform of ['node', 'worker']) {
+  test(`${platform}: the workshop closes a site request repaired at the counter, once, and never from a client session`, async t => {
+    const f = await fixture(t, platform), path = `/api/admin/repairs/${f.repairId}/delivery`;
+    const close = (credentials, body = {}) => f.request(path, {...credentials, method: 'POST', body: {revision: f.read().revision, action: 'close-in-shop', ...body}});
+    const before = f.read();
+    for (const [credentials, body] of [[f.client], [{cookie: f.admin.cookie}], [f.admin, {revision: before.revision + 5}], [f.admin, {cost: 5}]]) {
+      assert.ok((await close(credentials, body)).status >= 400); assert.deepEqual(f.read(), before);
+    }
+    assert.equal((await close(f.admin)).status, 200);
+    const saved = f.read(), repair = saved.repairs.find(item => item.id === f.repairId);
+    assert.equal(repair.stage, 'terminee'); assert.ok(repair.delivery.completedAt); assert.equal(repair.payment ?? null, null);
+    assert.equal(saved.revision, before.revision + 1);
+    assert.equal((await close(f.admin)).status, 200); assert.equal(f.read().revision, saved.revision, 'a retry writes nothing');
+    const portal = await f.request('/api/client/portal', f.client);
+    assert.equal(portal.data.repairs.find(item => item.id === f.repairId).delivery.method, 'pickup');
+    assert.equal((await f.publish()).status, 409, 'a closed request takes no new quote');
+  });
+}

@@ -4,7 +4,7 @@ import path from 'node:path';
 import { openDatabase, limit } from './database.mjs';
 import { token, digest, equal, email, checkPassword, hashPassword, verifyPassword } from './security.mjs';
 import { validateStore, normalizeRepairStages, emptyStore, repairTotalCost, markClientPartAvailable, createClient,
-  publishRepairProposal, decideRepairProposal, declareRepairReturnTransfer, confirmRepairReturnPayment, dispatchRepairReturn, completeRepairBuyback, chooseRepairDelivery, completeRepairDelivery, validateRepairDeliveryInput, bankTransferInstructions } from '../tests/.compiled/domain.cjs';
+  publishRepairProposal, decideRepairProposal, declareRepairReturnTransfer, confirmRepairReturnPayment, dispatchRepairReturn, completeRepairBuyback, chooseRepairDelivery, completeRepairDelivery, closeRepairInShop, validateRepairDeliveryInput, bankTransferInstructions } from '../tests/.compiled/domain.cjs';
 import {validateIntakeInput, createPublicRepair, publicIntakeSettings, publicRepairPackages} from '../tests/.compiled/repair-intake-domain.cjs';
 import {CLIENT_PASSWORD_MIN, forgotPasswordRequest, resetPasswordRequest, matchesResetToken, invalidResetLink, sendPasswordReset} from './password-reset.mjs';
 import {REPAIR_INTAKE_BODY_LIMIT, RepairIntakeError, registrationIntakeRequest, intakeRequest, repairIntakeId, repairIntakeSheet, assertIntakeMetadataPreserved} from './repair-intake.mjs';
@@ -25,7 +25,7 @@ import {scopedDatabase, provisioningStatements, workshopId as validateWorkshopId
 import {StaffAdminError,staffSessionSQL,isPrincipal,workshopKey,staffAdminRequest} from './staff-admins.mjs';
 const HOUR = 3600000;
 const proposalActions = {publishRepairProposal, decideRepairProposal, declareRepairReturnTransfer,
-  confirmRepairReturnPayment, dispatchRepairReturn, completeRepairBuyback, chooseRepairDelivery, completeRepairDelivery, validateRepairDeliveryInput};
+  confirmRepairReturnPayment, dispatchRepairReturn, completeRepairBuyback, chooseRepairDelivery, completeRepairDelivery, closeRepairInShop, validateRepairDeliveryInput};
 class HttpError extends Error {
   constructor(status, message) { super(message); this.status = status; }
 }

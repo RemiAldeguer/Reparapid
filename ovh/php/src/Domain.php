@@ -161,6 +161,11 @@ final class Domain {
         if(!empty($r['publicRequestId'])&&$r['stage']==='diagnostic'&&!isset($r['proposal'])&&in_array($stage,['irreparable','abandonnee'],true))throw new \DomainException('Publiez le diagnostic pour laisser le client choisir le retour ou le rachat proposé.');
         if(isset($r['proposal'])){$p=$r['proposal'];if($p['decision']==='pending')throw new \DomainException('La réponse du client à la proposition est attendue avant de changer d’étape.');if(in_array($stage,['attente-pieces','reparation','tests','terminee'],true)&&$p['decision']!=='repair')throw new \DomainException('Le client doit accepter la réparation avant sa prise en charge.');if(in_array($p['decision'],['return','buyback'],true)&&$stage!==($p['kind']==='repair'?'abandonnee':'irreparable'))throw new \DomainException('Le choix de retour ou de rachat du client ne permet plus de rouvrir cette réparation.');}
         $ci=self::index($s['consoles'],$r['consoleId']);$c=&$s['consoles'][$ci];$targetOpen=!in_array($stage,['terminee','abandonnee','irreparable'],true);if($targetOpen){if($c['archived'])throw new \DomainException('Restaurez d’abord cette console dans l’inventaire.');foreach($s['repairs'] as $other)if($other['id']!==$id&&$other['consoleId']===$c['id']&&self::active($other))throw new \DomainException('Cette console possède déjà une réparation ouverte.');}
+        self::applyStage($s,$ri,$stage);
+    }
+    /** Record a stage already checked by the caller, with its tests, timer, console state and journal. */
+    public static function applyStage(array &$s,int $ri,string $stage): void {
+        $r=&$s['repairs'][$ri];$id=$r['id'];$ci=self::index($s['consoles'],$r['consoleId']);$c=&$s['consoles'][$ci];$targetOpen=!in_array($stage,['terminee','abandonnee','irreparable'],true);
         $previous=self::STAGE_LABELS[$r['stage']];if($r['stage']==='attente-envoi'&&$stage==='reception'&&$c['location']==='En attente d’envoi')$c['location']='À l’atelier';
         if($targetOpen&&(!self::active($r)||($r['stage']==='tests'&&$stage!=='tests')))foreach($r['tests'] as &$t)$t['result']='pending';unset($t);
         if($stage==='terminee'){if(!$r['tests'])$r['tests']=self::defaultTests();foreach($r['tests'] as &$t)$t['result']='pass';unset($t);self::addEvent($s,'Tests marqués OK lors de la clôture directe.','test',['consoleId'=>$c['id'],'repairId'=>$r['id']]);}

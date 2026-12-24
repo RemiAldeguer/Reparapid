@@ -1,7 +1,7 @@
 import { token, digest, equal, email, checkPassword, hashPassword, verifyPassword } from './security.mjs';
 import { initWorkshop, limit, readWorkshop as readStoredWorkshop, saveWorkshop, saveClientWorkshop, saveRegistrationWorkshop, StoreSizeError } from './database.mjs';
 import { validateStore, normalizeRepairStages, emptyStore, repairTotalCost, markClientPartAvailable, createClient,
-  publishRepairProposal, decideRepairProposal, declareRepairReturnTransfer, confirmRepairReturnPayment, dispatchRepairReturn, completeRepairBuyback, chooseRepairDelivery, completeRepairDelivery, validateRepairDeliveryInput, bankTransferInstructions } from '../src/domain.ts';
+  publishRepairProposal, decideRepairProposal, declareRepairReturnTransfer, confirmRepairReturnPayment, dispatchRepairReturn, completeRepairBuyback, chooseRepairDelivery, completeRepairDelivery, closeRepairInShop, validateRepairDeliveryInput, bankTransferInstructions } from '../src/domain.ts';
 import {validateIntakeInput, createPublicRepair, publicIntakeSettings, publicRepairPackages} from '../src/repair-intake-domain.ts';
 import {CLIENT_PASSWORD_MIN, forgotPasswordRequest, resetPasswordRequest, matchesResetToken, invalidResetLink, sendPasswordReset} from '../server/password-reset.mjs';
 import {REPAIR_INTAKE_BODY_LIMIT, RepairIntakeError, registrationIntakeRequest, intakeRequest, repairIntakeId, repairIntakeSheet, assertIntakeMetadataPreserved} from '../server/repair-intake.mjs';
@@ -24,7 +24,7 @@ import {scopedDatabase, provisioningStatements, workshopId as validateWorkshopId
 import {StaffAdminError,staffSessionSQL,isPrincipal,workshopKey,staffAdminRequest,adminGuardSQL,adminGuardValues} from '../server/staff-admins.mjs';
 const HOUR = 3600000;
 const proposalActions = {publishRepairProposal, decideRepairProposal, declareRepairReturnTransfer,
-  confirmRepairReturnPayment, dispatchRepairReturn, completeRepairBuyback, chooseRepairDelivery, completeRepairDelivery, validateRepairDeliveryInput};
+  confirmRepairReturnPayment, dispatchRepairReturn, completeRepairBuyback, chooseRepairDelivery, completeRepairDelivery, closeRepairInShop, validateRepairDeliveryInput};
 const SESSION_MS = 8 * HOUR;
 const IDLE_MS = HOUR / 2;
 let hashing = 0;

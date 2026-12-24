@@ -138,12 +138,15 @@ function notificationRepairEvents(?array $previous,array $repair): array {
     if($proposal!==null&&!$same)$events[]='proposal-published';
     $decided=$same&&($old['decision']??null)==='pending'&&($proposal['decision']??null)!=='pending';
     if($decided)$events[]='proposal-decided';
-    if(!notificationTruthy($previous['delivery']??null)&&notificationTruthy($repair['delivery']??null))$events[]='delivery-chosen';
+    // Closed at the counter: one message about the handover, nothing about a choice left to make.
+    $closedInShop=!notificationTruthy($previous['delivery']??null)&&notificationTruthy($repair['delivery']['completedAt']??null);
+    if($closedInShop)$events[]='delivery-completed';
+    elseif(!notificationTruthy($previous['delivery']??null)&&notificationTruthy($repair['delivery']??null))$events[]='delivery-chosen';
     if(($previous['delivery']['id']??null)===($repair['delivery']['id']??null)&&notificationTruthy($repair['delivery']['completedAt']??null)&&!notificationTruthy($previous['delivery']['completedAt']??null))$events[]='delivery-completed';
     if($same&&!notificationTruthy($old['withdrawal']??null)&&notificationTruthy($proposal['withdrawal']??null))$events[]='withdrawal-requested';
     if($same)foreach(['transferDeclaredAt'=>'return-transfer-declared','returnPaidAt'=>'return-payment-confirmed','returnedAt'=>'return-dispatched','buybackCompletedAt'=>'buyback-completed'] as $field=>$event)if(!notificationTruthy($old[$field]??null)&&notificationTruthy($proposal[$field]??null))$events[]=$event;
     $canonical=static fn($stage)=>$stage==='a-commander'?'attente-pieces':$stage;
-    if($canonical($previous['stage']??null)!==$canonical($repair['stage']??null)&&!$decided)$events[]=$canonical($repair['stage']??null);
+    if($canonical($previous['stage']??null)!==$canonical($repair['stage']??null)&&!$decided&&!$closedInShop)$events[]=$canonical($repair['stage']??null);
     return $events;
 }
 function repairNotifications(array $before,array $after,array $options): array {

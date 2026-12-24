@@ -1,5 +1,5 @@
 import React,{useState} from 'react';
-import {dateFmt,repairDeliveryLabel,type RepairDelivery,type RepairDeliveryInput} from './domain';
+import {dateFmt,deliveredAtCounter,repairDeliveryLabel,type RepairDelivery,type RepairDeliveryInput} from './domain';
 import {Icon,Modal} from './ui';
 import type {ProposalFeedback} from './repair-proposal-client';
 import './repair-delivery.css';
@@ -25,7 +25,7 @@ export function RepairDeliveryClient({repairId,delivery,clientName,disabled,feed
       :<><p>{delivery.completedAt?delivery.method==='pickup'?`Le magasin confirme la remise de votre console le ${dateFmt(delivery.completedAt)}.`:`Votre console a été expédiée le ${dateFmt(delivery.completedAt)}.`
         :delivery.method==='pickup'?'Votre choix est enregistré. Contactez l’atelier pour convenir du retrait de votre console.':'Votre adresse est enregistrée. Le magasin prépare votre colis ; l’envoi est inclus, sans virement supplémentaire.'}</p>
         {delivery.method==='shipping'&&<div className="delivery-address"><strong>Adresse de livraison confirmée</strong><address>{delivery.recipient}<br/>{delivery.address}</address>{delivery.phone&&<p>{delivery.phone}</p>}{delivery.tracking&&<p><strong>Suivi communiqué par le magasin</strong><br/><span className="prewrap">{delivery.tracking}</span></p>}</div>}
-        <p className="form-hint">Choix enregistré le {dateFmt(delivery.requestedAt)}. Pour toute question, contactez l’atelier.</p></>}
+        <p className="form-hint">{deliveredAtCounter(delivery)?'':`Choix enregistré le ${dateFmt(delivery.requestedAt)}. `}Pour toute question, contactez l’atelier.</p></>}
     {ownFeedback&&feedback.message&&<p className="portal-proposal-feedback success" role="status">{feedback.message}</p>}
     {ownFeedback&&feedback.error&&!method&&<p className="portal-proposal-feedback error" role="alert">{feedback.error}</p>}
     {method&&!delivery&&<Modal title={method==='pickup'?'Confirmer le retrait en magasin ?':'Où envoyer votre console ?'} onClose={()=>{if(!disabled)setMethod(null);}}>

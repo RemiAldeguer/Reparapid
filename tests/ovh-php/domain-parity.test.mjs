@@ -65,6 +65,7 @@ function scenario(s,actions){const store=structuredClone(s),rid=store.repairs[0]
   else if(a.op==='delivery')changed=applyClientDelivery(store,cid,rid,a.input,d);
   else if(a.op==='part-available')changed=d.markClientPartAvailable(store,a.foreign?'foreign-client':cid,rid,a.partId);
   else if(a.op==='complete-delivery')changed=applyAdminDelivery(store,rid,{deliveryId:store.repairs[0].delivery?.id||'missing',tracking:a.tracking||''},d);
+  else if(a.op==='close-in-shop')changed=applyAdminDelivery(store,rid,{revision:0,action:'close-in-shop'},d);
   else throw Error('Unknown fixture action');d.validateStore(store);results.push({ok:true,changed});
  }catch{results.push({ok:false,unchanged:JSON.stringify(store)===before});}}
  return {results,store,portal:clientPortal(store,cid,d.repairTotalCost,d.bankTransferInstructions)};
@@ -72,7 +73,7 @@ function scenario(s,actions){const store=structuredClone(s),rid=store.repairs[0]
 test('PHP boundary parsers reject retired actions, forged fields and stale shapes like the canonical server',()=>{
  for(const x of [{proposalId:'p',action:'return'},{proposalId:'p',action:'repair',legal:consent},{proposalId:'p',action:'withdraw'},{proposalId:'p',action:'return',legal:consent},{proposalId:'p',action:'repair',legal:{...consent,accepted:false}},{proposalId:'p',action:'repair',legal:{...consent,secret:'x'}},{proposalId:'p',action:'return',clientId:'foreign'}])parity('proposal-client-request',x,clientProposalRequest);
  for(const x of [{revision:0,action:'publish',...terms()},{revision:0,action:'confirm-return-payment',proposalId:'p'},{revision:0,action:'dispatch-return',proposalId:'p',tracking:'TEST'},{revision:0,action:'unknown',proposalId:'p'},{revision:1e9,action:'complete-buyback',proposalId:'p'},{revision:'0',action:'complete-buyback',proposalId:'p'},{revision:0,action:'complete-buyback',proposalId:'p',tracking:'FORGED'}])parity('proposal-admin-request',x,adminProposalRequest);
- for(const x of [{revision:0,action:'complete',deliveryId:'d',tracking:''},{revision:0,action:'complete',deliveryId:'d',tracking:' TEST '},{revision:0,action:'complete',deliveryId:'d',tracking:'x\0y'},{revision:0,action:'complete',deliveryId:'d',tracking:'',cost:5}])parity('delivery-admin-request',x,adminDeliveryRequest);
+ for(const x of [{revision:0,action:'complete',deliveryId:'d',tracking:''},{revision:0,action:'complete',deliveryId:'d',tracking:' TEST '},{revision:0,action:'complete',deliveryId:'d',tracking:'x\0y'},{revision:0,action:'complete',deliveryId:'d',tracking:'',cost:5},{revision:0,action:'close-in-shop'},{revision:0,action:'close-in-shop',cost:5},{action:'close-in-shop'}])parity('delivery-admin-request',x,adminDeliveryRequest);
 });
 test('PHP proposals and included delivery mirror canonical accepted repair, snapshots, retries and owners',()=>{
  const s=diagnostic();s.settings.bankTransfer=bank;
@@ -157,4 +158,10 @@ test('PHP treats tracking text zero as a present reference for returns and inclu
 });
 test('PHP inventory references apply the same Unicode case folding as canonical Store validation',()=>{
  const s=fixture(),base={id:'part-a',reference:'PIÈCE-TEST',name:'Pièce fictive',category:'',compatibility:'',quantity:1,threshold:0,unitCost:1,location:'',supplier:''};s.parts=[base,{...base,id:'part-b',reference:'pièce-test'}];parity('store',s,d.validateStore);
+});
+test('PHP closes a site request at the counter exactly like the canonical domain, once and only when nothing is pending',()=>{
+ const close={op:'close-in-shop'},waiting=fixture();waiting.repairs[0].publicRequestId=d.uid();waiting.repairs[0].stage='attente-envoi';waiting.repairs[0].tests=[];waiting.consoles[0].state='en-panne';waiting.consoles[0].location='En attente d’envoi';
+ const cases=[[waiting,[close,close,{op:'move',stage:'diagnostic'}]],[diagnostic(),[close]],[fixture(),[close]],[diagnostic(),[{op:'publish',input:terms()},close,{op:'client',action:'repair',legal:consent},{op:'move',stage:'terminee'},close]],[diagnostic(),[{op:'publish',input:terms()},{op:'client',action:'return'},close]]];
+ for(const [s,actions] of cases){const actual=php({op:'scenario',store:s,actions});assert.equal(actual.ok,true,actual.error);assert.deepEqual(sanitize(actual.value),sanitize(scenario(s,actions)));}
+ assert.equal(scenario(waiting,[close]).store.consoles[0].location,'Remise au client');
 });

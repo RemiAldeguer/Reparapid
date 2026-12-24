@@ -6,6 +6,9 @@ export function repairDeliveryLabel(delivery:RepairDelivery|undefined):string{
   return delivery.completedAt?(delivery.method==='pickup'?'Console remise':'Console expédiée')
     :delivery.method==='pickup'?'Retrait en magasin':'Envoi en préparation';
 }
+/** Closed in one step at the counter: the shop recorded the handover, the customer never chose anything online. */
+export const deliveredAtCounter=(delivery:RepairDelivery|undefined):boolean=>
+  delivery?.method==='pickup'&&!!delivery.completedAt&&delivery.requestedAt===delivery.completedAt;
 function record(raw:unknown,fields:string[]):Record<string,unknown>{
   if(!raw||typeof raw!=='object'||Array.isArray(raw)||Object.keys(raw).some(key=>!fields.includes(key)))throw Error('Choix de récupération invalide.');
   return raw as Record<string,unknown>;
