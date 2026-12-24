@@ -31,7 +31,7 @@ test('homepage HTML contains the real visible service and workshop without JavaS
   assert.doesNotMatch(html, /tiktokcdn|<iframe/);
   assert.ok(!html.includes('rp-bench'), 'no workshop photo mosaic');
   assert.ok(!html.includes('rp-shop-service'), 'the shop section keeps the photo and the presentation only');
-  assert.match(html, /type="search"/);
+  assert.doesNotMatch(html, /type="search"|Rechercher une console/, 'consoles are chosen from the pictures, without a search bar');
   assert.match(html, /value="ps5"/);
   for (const label of ['Console','Accessoire','Téléphone / Tablette']) assert.ok(html.includes(`>${label}</span>`));
   for (const label of ['Téléphone','Tablette']) assert.ok(!html.includes(`>${label}</span>`), 'phones and tablets share one tab');
@@ -99,7 +99,7 @@ test('static forms cannot submit personal information into a URL before JavaScri
   for (const [tag, name] of controls) assert.match(tag, /\bdisabled(?:=|\s|>)/, name);
   assert.match(contact, /<button\b[^>]*\bdisabled=/);
   const picker = /<section class="rp-home-picker"[\s\S]*?<\/section>/.exec(html)[0];
-  assert.match(picker, /<input\b[^>]*\btype="search"[^>]*\bdisabled=/);
+  assert.doesNotMatch(picker, /type="search"/);
   assert.match(picker, /<fieldset\b[^>]*\bdisabled=/);
   assert.doesNotMatch(picker, /type="submit"|Choisir la panne/);
   assert.ok(html.includes('Activez JavaScript'));

@@ -32,7 +32,7 @@ function normalizeSearch(value: string) {
 }
 
 /** A visible, searchable group of native radios; typing never chooses a console.
- *  With `searchable` off, a short list is shown whole, without the search field. */
+ *  With `searchable` off, the list is shown whole, without the search field. */
 export function ConsolePickerSearch({label = 'Votre console', placeholder = 'PS5, Switch, Xbox…', deviceType = 'console', searchable = true, value, options, onChange, onConfirm, inputRef, disabled = false, descriptionId}: Props) {
   const wordsFor = {console:{search:'Rechercher une console',none:'Aucune console trouvée',one:'console proposée',many:'consoles proposées',all:'Voir toutes les consoles',selected:'Console sélectionnée',change:'Changer de console'},mobile:{search:'Rechercher un téléphone ou une tablette',none:'Aucun appareil trouvé',one:'appareil proposé',many:'appareils proposés',all:'Voir tous les appareils',selected:'Appareil sélectionné',change:'Changer d’appareil'},accessory:{search:'Rechercher un accessoire',none:'Aucun accessoire trouvé',one:'accessoire proposé',many:'accessoires proposés',all:'Voir tous les accessoires',selected:'Accessoire sélectionné',change:'Changer d’accessoire'}}[deviceType];
   const id = useId(), groupRef = useRef<HTMLFieldSetElement>(null);
@@ -48,7 +48,7 @@ export function ConsolePickerSearch({label = 'Votre console', placeholder = 'PS5
   const selected = options.find(option => option.value === value);
   const others = options.filter(option => ['other', 'other-phone', 'other-tablet', 'other-accessory'].includes(option.value));
   const searchId = `${id}-search`, countId = `${id}-count`;
-  function clearSearch() {setQuery(''); inputRef.current?.focus({preventScroll: true});}
+  function clearSearch() {setQuery(''); (inputRef.current || groupRef.current?.querySelector<HTMLInputElement>('input[type="radio"]'))?.focus({preventScroll: true});}
   function changeConsole() {onChange(''); clearSearch();}
   function searchKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === 'Enter') {
