@@ -42,28 +42,40 @@ function RevivalFilm() {
   </figure>;
 }
 
+const steps = [
+  {image: '/don-1-vider.webp', title: 'Gardez vos jeux', text: 'Retirez aussi les cartes mémoire. Si la console démarre encore, effacez vos données.'},
+  {image: '/don-2-deposer.webp', title: 'Déposez-la', text: 'Au comptoir, dites simplement que c’est un don. Il est gratuit et définitif.'},
+  {image: '/don-3-suite.webp', title: 'On s’occupe du reste', text: 'On la répare si possible. Sinon, on sauve ses pièces et on recycle le reste.'},
+];
+
 /** How to hand a console over, and how to recognise the shop. Shared by the homepage and the donation page. */
 export function DonationVisit({directionsUrl, more = false}: {directionsUrl: string; more?: boolean}) {
   const Title = more ? 'h3' : 'h2';
   return <div className="rv-after"><div className="rp-shell rv-visit">
-    <div>
-      <Title>Un passage au magasin suffit.</Title>
-      <ol className="rv-steps">
-        <li><strong>Videz-la</strong><span>Gardez vos jeux et cartes mémoire. Si elle démarre encore, effacez vos données.</span></li>
-        <li><strong>Déposez-la</strong><span>Dites à l’équipe que c’est un don. Il est gratuit et définitif.</span></li>
-        <li><strong>On s’occupe du reste</strong><span>Réparer d’abord, sauver les pièces sinon, recycler en dernier.</span></li>
-      </ol>
-      {more && <a className="rv-more" href={DONATION_PAGE}>Ce que devient votre console<Icon name="arrow" size={17}/></a>}
-    </div>
+    <Title>Un passage au magasin suffit.</Title>
+    <ol className="rv-steps">{steps.map((step, index) => <li key={step.title}>
+      <img src={step.image} width={480} height={480} alt="" loading="lazy" decoding="async"/>
+      <div>
+        <strong>{step.title}</strong>
+        <span>{step.text}</span>
+        {more && index === steps.length - 1 && <a className="rv-more" href={DONATION_PAGE}>Ce qu’elle devient<Icon name="arrow" size={17}/></a>}
+      </div>
+    </li>)}</ol>
     <figure className="rv-shop">
       <img src="/maxxi-games-devanture.jpg" width={1000} height={750} alt="La devanture bleue du magasin Maxxi Games, où déposer votre console." loading="lazy" decoding="async"/>
       <figcaption>
-        <strong>Repérez la devanture Maxxi Games</strong>
-        <span>{contact.address}<br/>{contact.postalCode} {contact.city}</span>
-        <a href={directionsUrl} target="_blank" rel="noopener noreferrer">Voir l’itinéraire<Icon name="arrow" size={17}/></a>
+        <strong>Repérez la devanture bleue Maxxi Games</strong>
+        <ul>
+          <li><Icon name="location" size={20}/><span>{contact.address}<br/>{contact.postalCode} {contact.city}<br/>Métro 7, station Le Kremlin-Bicêtre</span></li>
+          <li><Icon name="clock" size={20}/><span>Tous les jours, de 10 h à 20 h</span></li>
+        </ul>
+        <a className="rv-button rv-button-red" href={directionsUrl} target="_blank" rel="noopener noreferrer">Voir l’itinéraire<Icon name="arrow" size={18}/></a>
       </figcaption>
     </figure>
-    <p className="rv-notes">Batterie gonflée ou qui fuit : ne la transportez pas, appelez-nous d’abord au <a href={contact.phoneUrl}>{contact.phone}</a>. Vous habitez loin ? <a href={donationMail}>Écrivez-nous</a> avant tout envoi.</p>
+    <div className="rv-notes">
+      <p><Icon name="alert" size={24}/><span><strong>Batterie gonflée ou qui fuit ?</strong> Ne la transportez pas. Appelez-nous d’abord au <a href={contact.phoneUrl}>{contact.phone}</a>.</span></p>
+      <p><Icon name="mail" size={24}/><span><strong>Vous habitez loin ?</strong> <a href={donationMail}>Écrivez-nous</a> avant tout envoi.</span></p>
+    </div>
   </div></div>;
 }
 
